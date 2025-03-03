@@ -1,0 +1,194 @@
+/*******************************************************************************
+ * \copyright   This file is part of the GADGET4 N-body/SPH code developed
+ * \copyright   by Volker Springel. Copyright (C) 2014-2020 by Volker Springel
+ * \copyright   (vspringel@mpa-garching.mpg.de) and all contributing authors.
+ *******************************************************************************/
+
+/*! \file  gwalk.h
+ *
+ *  \brief defines a class for walking the gravitational tree
+ */
+
+#ifndef GRAVTREE_WALK_H
+#define GRAVTREE_WALK_H
+
+#include "gadgetconfig.h"
+
+#include "../mpi_utils/shared_mem_handler.h"
+
+#define MAX_NGBS_SIDM_GRAV 500000
+
+class gwalk : public gravtree<simparticles>
+{
+ public:
+  void gravity_tree(int timebin, int &totscat);
+  void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount);
+  void get_rand_list(int *randList, int tot);
+  void check_rand_list(int *randList, int tot);
+
+ private:
+  long long interactioncountPP;
+  long long interactioncountPN;
+
+  MyReal theta2;
+  MyReal thetamax2;
+  MyReal errTolForceAcc;
+
+#ifdef PRESERVE_SHMEM_BINARY_INVARIANCE
+  bool skip_actual_force_computation;
+#endif
+
+  struct pinfo
+  {
+    MyIntPosType *intpos;
+    MyReal aold;
+    MyReal h_i;
+    int Type;                   /* flags particle type.  0=gas, 1=halo, 2=disk, 3=bulge, 4=stars, 5=bndry */
+#if NSOFTCLASSES > 1
+    int SofteningClass;
+#endif
+#if defined(PMGRID) && defined(PLACEHIGHRESREGION)
+    int InsideOutsideFlag;
+#endif
+
+    vector<MyFloat> *acc;
+    MyFloat *pot;
+    int *GravCost;
+
+    int bullet;
+    int idx_pre;                  /* only use for index(active + non active) in treepoint particles */
+    int numngb;
+    MyFloat *bulletVel;
+    MyDouble mass;          /* particle mass */
+    signed char timeBinGrav;
+    double typicalDist;     /* force softening length */
+    int parType;            /* particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE ... */
+    int foreignTask;
+  };
+
+  inline int get_pinfo(int i, pinfo &pdat)
+  {
+    int ptype;
+
+    if(i < Tp->NumPart)
+      {
+        ptype = NODE_TYPE_LOCAL_PARTICLE;
+        pdat.parType = NODE_TYPE_LOCAL_PARTICLE;
+
+        pdat.intpos = Tp->P[i].IntPos;
+
+        pdat.Type = Tp->P[i].getType();
+#if NSOFTCLASSES > 1
+        pdat.SofteningClass = Tp->P[i].getSofteningClass();
+#endif
+        pdat.aold = Tp->P[i].OldAcc;
+#if defined(PMGRID) && defined(PLACEHIGHRESREGION)
+        pdat.InsideOutsideFlag = Tp->P[i].InsideOutsideFlag;
+#endif
+
+        pdat.acc = &Tp->P[i].GravAccel;
+#ifdef EVALPOTENTIAL
+        pdat.pot = &Tp->P[i].Potential;
+#endif
+        pdat.GravCost = &Tp->P[i].GravCost;
+
+        pdat.bullet = i;
+        pdat.bulletVel = Tp->P[i].Vel;
+        pdat.mass = Tp->P[i].getMass();
+        pdat.numngb = 0;
+        pdat.timeBinGrav = Tp->P[i].getTimeBinGrav();
+        if (Tp->P[i].getType() != 1) {
+            Terminate("SIDM: Tp->P[i].getType() != 1");
+        }
+        if (All.ForceSoftening[Tp->P[i].getSofteningClass()] <= 0) {
+            Terminate("--- SIDM: All.ForceSoftening[Tp->P[i].getSofteningClass()] <= 0, ForceSoftLen=%g, SoftType=%d",
+                      All.ForceSoftening[Tp->P[i].getSofteningClass()], Tp->P[i].getSofteningClass());
+        }
+        pdat.typicalDist = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+      }
+    else
+      {
+        ptype = NODE_TYPE_TREEPOINT_PARTICLE;
+        pdat.parType = NODE_TYPE_TREEPOINT_PARTICLE;
+
+        int n = i - ImportedNodeOffset;
+
+        pdat.intpos = Points[n].IntPos;
+
+        pdat.Type = Points[n].Type;
+#if NSOFTCLASSES > 1
+        pdat.SofteningClass = Points[n].SofteningClass;
+#endif
+        pdat.aold = Points[n].OldAcc;
+#if defined(PMGRID) && defined(PLACEHIGHRESREGION)
+        pdat.InsideOutsideFlag = Points[n].InsideOutsideFlag;
+#endif
+
+        int idx  = ResultIndexList[n];
+        pdat.acc = &ResultsActiveImported[idx].GravAccel;
+#ifdef EVALPOTENTIAL
+        pdat.pot = &ResultsActiveImported[idx].Potential;
+#endif
+        pdat.GravCost = &ResultsActiveImported[idx].GravCost;
+
+        pdat.bullet = idx;
+        pdat.idx_pre = n;
+        pdat.bulletVel = Points[n].Vel;
+        pdat.mass = Points[n].Mass;
+        pdat.numngb = 0;
+        pdat.timeBinGrav = Points[n].TimeBinGrav;
+        pdat.foreignTask = Points[n].foreignTask;
+        if (Points[n].Type != 1) {
+            Terminate("SIDM: Points[n].Type != 1");
+        }
+        if (All.ForceSoftening[Points[n].SofteningLengthClass] <= 0) {
+            Terminate("--- SIDM: All.ForceSoftening[Points[n].SofteningLengthClass] <= 0, ForceSoftLen=%g, SoftType=%d",
+                      All.ForceSoftening[Points[n].SofteningLengthClass], Points[n].SofteningLengthClass);
+        }
+        pdat.typicalDist = All.ForceSoftening[Points[n].SofteningLengthClass];
+      }
+
+#if NSOFTCLASSES > 1
+    pdat.h_i = All.ForceSoftening[pdat.SofteningClass];
+#else
+    pdat.h_i = All.ForceSoftening[0];
+#endif
+
+    return ptype;
+  }
+
+    struct ngbdata_sidm_grav {
+        MyIntPosType IntPos[3];
+        MyFloat Vel[3];
+        MyDouble Mass;
+        unsigned char Type;
+        signed char TimeBinGrav;
+
+        int p_type;      /* particle type */
+        int foreigntask;
+        int shmrank;    /* corresponding local shared memory rank */
+        int handle;
+        int p;          /* this particle's position */
+    };
+
+    ngbdata_sidm_grav *Ngb_sidm_dat_grav;
+
+  inline void gwalk_open_node(const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
+                              int &expcount);
+  inline void sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed);
+  void gravity_force_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
+                              int committed, int &expcount);
+  void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
+                      int committed);
+  void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, int &nonactTP);
+
+  inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
+  inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
+
+  inline void evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype, int no_task,
+                                                     int &expcount);
+  inline void sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int no_task);
+  double get_Wij(double h, double dr);
+};
+
+#endif

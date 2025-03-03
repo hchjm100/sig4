@@ -1,0 +1,1 @@
+static const char *compiler_flags="mpicxx  -std=c++11  -ggdb -O3 -march=native  -Wall -Wno-format-security    -I/opt/linux/rocky/8.x/x86_64/pkgs/hdf5/1.12.1/include -I/usr/include/gsl -I/opt/linux/rocky/8.x/x86_64/pkgs/fftw/2.1.5/include    -Ibuild -Isrc";

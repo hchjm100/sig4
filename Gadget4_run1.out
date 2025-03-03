@@ -1,0 +1,228 @@
+Starting Gadget4 job on i35
+Date: Sun Feb 23 23:31:58 PST 2025
+Directory: /rhome/hsang012/bigdata/SIDM_mod_g4
+Shared memory islands host a minimum of 64 and a maximum of 64 MPI ranks.
+
+  ___    __    ____    ___  ____  ____       __
+ / __)  /__\  (  _ \  / __)( ___)(_  _)___  /. |
+( (_-. /(__)\  )(_) )( (_-. )__)   )( (___)(_  _)
+ \___/(__)(__)(____/  \___/(____) (__)       (_)
+
+This is Gadget, version 4.0.
+Git commit b5e2951b572aaf19ffd11f37334934fd4cf1068c, Sun Feb 23 23:17:07 2025 -0800
+
+Code was compiled with the following compiler and flags:
+mpicxx  -std=c++11  -ggdb -O3 -march=native  -Wall -Wno-format-security    -I/opt/linux/rocky/8.x/x86_64/pkgs/hdf5/1.12.1/include -I/usr/include/gsl -I/opt/linux/rocky/8.x/x86_64/pkgs/fftw/2.1.5/include    -Ibuild -Isrc
+
+
+Code was compiled with the following settings:
+    DOUBLEPRECISION=1
+    GADGET2_HEADER
+    HIERARCHICAL_GRAVITY
+    OUTPUT_TIMESTEP
+    SELFGRAVITY
+
+
+Running on 64 MPI tasks.
+
+
+BEGRUN: Size of particle structure        112  [bytes]
+BEGRUN: Size of sph particle structure    216  [bytes]
+BEGRUN: Size of gravity tree node         104  [bytes]
+BEGRUN: Size of neighbour tree node       192  [bytes]
+BEGRUN: Size of subfind auxiliary data     56  [bytes]
+BEGRUN: Size of neighbour sidm tree node        64  [bytes]
+
+
+-------------------------------------------------------------------------------------------------------------------------
+AvailMem:	 Largest =  506118.80 Mb (on task=   0), Smallest =  506118.80 Mb (on task=   0), Average =  506118.80 Mb
+Total Mem:	 Largest =  515875.34 Mb (on task=   0), Smallest =  515875.34 Mb (on task=   0), Average =  515875.34 Mb
+Committed_AS:	 Largest =    9756.54 Mb (on task=   0), Smallest =    9756.54 Mb (on task=   0), Average =    9756.54 Mb
+SwapTotal:	 Largest =   16384.00 Mb (on task=   0), Smallest =   16384.00 Mb (on task=   0), Average =   16384.00 Mb
+SwapFree:	 Largest =   16384.00 Mb (on task=   0), Smallest =   16384.00 Mb (on task=   0), Average =   16384.00 Mb
+AllocMem:	 Largest =    9756.54 Mb (on task=   0), Smallest =    9756.54 Mb (on task=   0), Average =    9756.54 Mb
+avail /dev/shm:	 Largest =  257933.14 Mb (on task=   0), Smallest =  257933.07 Mb (on task=  18), Average =  257933.14 Mb
+-------------------------------------------------------------------------------------------------------------------------
+Task=0 has the maximum commited memory and is host: i35
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Obtaining parameters from file 'param1_2.txt':
+
+        InitCondFile                                      /rhome/hsang012/bigdata/Gadget2/SIDM/input/input_testRun3/testRun3-gadget.bin
+        OutputDir                                         /rhome/hsang012/bigdata/SIDM_mod_g4/output_run2
+        SnapshotFileBase                                  snapshot
+        OutputListFilename                                sidm.txt
+        MaxFilesWithConcurrentIO                          1
+        TimeLimitCPU                                      7.2e+08
+        ICFormat                                          1
+        SnapFormat                                        1
+        ComovingIntegrationOn                             0
+        OutputListOn                                      0
+        TimeBegin                                         0
+        TimeMax                                           12
+        Omega0                                            0
+        OmegaLambda                                       0
+        OmegaBaryon                                       0
+        HubbleParam                                       1
+        Hubble                                            0
+        BoxSize                                           0
+        TimeBetSnapshot                                   0.2
+        TimeOfFirstSnapshot                               0
+        CpuTimeBetRestartFile                             2e+07
+        TimeBetStatistics                                 0.05
+        NumFilesPerSnapshot                               1
+        ErrTolIntAccuracy                                 0.01
+        CourantFac                                        0.15
+        MaxSizeTimestep                                   0.03
+        MinSizeTimestep                                   0
+        ErrTolTheta                                       0.5
+        ErrTolThetaMax                                    1
+        TypeOfOpeningCriterion                            1
+        ErrTolForceAcc                                    0.005
+        TopNodeFactor                                     2.5
+        ActivePartFracForNewDomainDecomp                  0.01
+        DesNumNgb                                         50
+        MaxNumNgbDeviation                                2
+        ArtBulkViscConst                                  0.8
+        InitGasTemp                                       0
+        MinEgySpec                                        0
+        MaxMemSize                                        2000
+        UnitLength_in_cm                                  3.08568e+21
+        UnitMass_in_g                                     1.989e+43
+        UnitVelocity_in_cm_per_s                          100000
+        GravityConstantInternal                           0
+        SofteningClassOfPartType0                         0
+        SofteningClassOfPartType1                         0
+        SofteningClassOfPartType2                         0
+        SofteningClassOfPartType3                         0
+        SofteningClassOfPartType4                         0
+        SofteningClassOfPartType5                         0
+        SofteningComovingClass0                           0.002
+        SofteningComovingClass1                           0
+        SofteningComovingClass2                           0
+        SofteningComovingClass3                           0
+        SofteningComovingClass4                           0
+        SofteningComovingClass5                           0
+        SofteningMaxPhysClass0                            0.002
+        SofteningMaxPhysClass1                            0
+        SofteningMaxPhysClass2                            0
+        SofteningMaxPhysClass3                            0
+        SofteningMaxPhysClass4                            0
+        SofteningMaxPhysClass5                            0
+
+MALLOC: Allocation of shared memory took 0.000861727 sec
+BEGRUN: Hubble (internal units)  = 0
+BEGRUN: h                        = 1
+BEGRUN: G (internal units)       = 43018.7
+BEGRUN: UnitMass_in_g            = 1.989e+43
+BEGRUN: UnitLenth_in_cm          = 3.08568e+21
+BEGRUN: UnitTime_in_s            = 3.08568e+16
+BEGRUN: UnitVelocity_in_cm_per_s = 100000
+BEGRUN: UnitDensity_in_cgs       = 6.76991e-22
+BEGRUN: UnitEnergy_in_cgs        = 1.989e+53
+
+
+READIC: filenr=0, '/rhome/hsang012/bigdata/Gadget2/SIDM/input/input_testRun3/testRun3-gadget.bin' contains:
+READIC: Type 0 (gas):          0  (tot=              0) masstab= 0
+READIC: Type 1:          5000000  (tot=        5000000) masstab= 6.5e-09
+READIC: Type 2:                0  (tot=              0) masstab= 0
+READIC: Type 3:                0  (tot=              0) masstab= 0
+READIC: Type 4:                0  (tot=              0) masstab= 0
+READIC: Type 5:                0  (tot=              0) masstab= 0
+
+READIC: Reading file `/rhome/hsang012/bigdata/Gadget2/SIDM/input/input_testRun3/testRun3-gadget.bin' on task=0 and distribute it to 0 to 63.
+READIC: reading block 0 (Coordinates)...
+READIC: reading block 1 (Velocities)...
+READIC: reading block 2 (ParticleIDs)...
+READIC: reading done. Took 0.68647 sec, total size 133.515 MB, corresponds to effective I/O rate of 194.495 MB/sec
+
+READIC: Total number of particles :  5000000
+
+READIC: Region covered with particles: (-41.8094 -42.6198 -44.4353) -> (41.8094 42.6198 44.4353)
+READIC: Initial root node size: 355.482
+INIT: Testing ID uniqueness...
+INIT: success.  took=0.0738262 sec
+
+DOMAIN: Begin domain decomposition (sync-point 0).
+DOMAIN: Sum=2  TotalCost=2  NumTimeBinsToBeBalanced=1  MultipleDomains=2
+DOMAIN: Increasing TopNodeAllocFactor=0.08  new value=0.104
+DOMAIN: Increasing TopNodeAllocFactor=0.104  new value=0.1352
+DOMAIN: Increasing TopNodeAllocFactor=0.1352  new value=0.17576
+DOMAIN: Increasing TopNodeAllocFactor=0.17576  new value=0.228488
+DOMAIN: Increasing TopNodeAllocFactor=0.228488  new value=0.297034
+DOMAIN: Increasing TopNodeAllocFactor=0.297034  new value=0.386145
+DOMAIN: Increasing TopNodeAllocFactor=0.386145  new value=0.501988
+DOMAIN: Increasing TopNodeAllocFactor=0.501988  new value=0.652585
+DOMAIN: Increasing TopNodeAllocFactor=0.652585  new value=0.84836
+DOMAIN: Increasing TopNodeAllocFactor=0.84836  new value=1.10287
+DOMAIN: Increasing TopNodeAllocFactor=1.10287  new value=1.43373
+DOMAIN: Increasing TopNodeAllocFactor=1.43373  new value=1.86385
+DOMAIN: Increasing TopNodeAllocFactor=1.86385  new value=2.423
+DOMAIN: Increasing TopNodeAllocFactor=2.423  new value=3.1499
+DOMAIN: Increasing TopNodeAllocFactor=3.1499  new value=4.09487
+DOMAIN: Increasing TopNodeAllocFactor=4.09487  new value=5.32333
+DOMAIN: NTopleaves=1408, determination of top-level tree involved 11 iterations and took 0.406326 sec
+DOMAIN: we are going to try at most 359 different settings for combining the domains on tasks=64, nnodes=1
+DOMAIN: total_cost=2  total_load=1
+DOMAIN: total_cost=2  total_load=1
+DOMAIN: best solution found after 2 iterations by task=39 for nextra=4, reaching maximum imbalance of 1.14469|1.14867
+DOMAIN: combining multiple-domains took 0.00840685 sec
+DOMAIN: exchange of 5000000 particles
+DOMAIN: particle exchange done. (took 0.253585 sec)
+DOMAIN: domain decomposition done. (took in total 0.682696 sec)
+PEANO: Begin Peano-Hilbert order...
+PEANO: done, took 0.0268031 sec.
+TREE: Full tree construction for all particles. (presently allocated=17.1779 MB)
+NGBTREESIDM: Ngb-tree-sidm construction done. took 0.102138 sec  <numnodes>=14096.9  NTopnodes=1609 NTopleaves=1408
+
+SNAPSHOT: Setting next time for snapshot file to Time_next= 0  (DumpFlag=1)
+
+
+
+Sync-Point 0, Time: 0, Systemstep: 0, Nsync-grv:    5000000, Nsync-hyd:          0
+DOMAIN: Begin domain decomposition (sync-point 0).
+DOMAIN: Sum=2  TotalCost=2  NumTimeBinsToBeBalanced=1  MultipleDomains=2
+DOMAIN: NTopleaves=1408, determination of top-level tree involved 11 iterations and took 0.0666581 sec
+DOMAIN: we are going to try at most 359 different settings for combining the domains on tasks=64, nnodes=1
+DOMAIN: total_cost=2  total_load=1
+DOMAIN: total_cost=2  total_load=1
+DOMAIN: best solution found after 2 iterations by task=39 for nextra=4, reaching maximum imbalance of 1.14469|1.14867
+DOMAIN: combining multiple-domains took 0.00704685 sec
+DOMAIN: exchange of 5000000 particles
+DOMAIN: particle exchange done. (took 0.0466707 sec)
+DOMAIN: domain decomposition done. (took in total 0.126032 sec)
+PEANO: Begin Peano-Hilbert order...
+PEANO: done, took 0.0109029 sec.
+TREE: Full tree construction for all particles. (presently allocated=16.5132 MB)
+NGBTREESIDM: Ngb-tree-sidm construction done. took 0.046882 sec  <numnodes>=14096.9  NTopnodes=1609 NTopleaves=1408
+ACCEL: Start tree gravity force computation... (5000000 particles)
+TREE: Full tree construction for all particles. (presently allocated=18.9621 MB)
+GRAVTREE: Tree construction done. took 0.0557218 sec  <numnodes>=14096.9  NTopnodes=1609 NTopleaves=1408 tree-build-scalability=0.887645
+GRAVTREE: Begin tree force. timebin=0 (presently allocated=19.6499 MB)
+GRAVTREE: tree-forces are calculated, with 1 cycles took 14.694 sec
+GRAVTREE: tree-force is done.
+GRAVTREE/FMM: Setting OldAcc!
+TREE: Full tree construction for all particles. (presently allocated=18.9621 MB)
+GRAVTREE: Tree construction done. took 0.0549468 sec  <numnodes>=14096.9  NTopnodes=1609 NTopleaves=1408 tree-build-scalability=0.887645
+GRAVTREE: Begin tree force. timebin=0 (presently allocated=19.6499 MB)
+GRAVTREE: tree-forces are calculated, with 1 cycles took 5.37602 sec
+GRAVTREE: tree-force is done.
+ACCEL: tree force computation done.
+KICKS: 2nd gravity for hierarchical timebin=0:  particles 5000000
+GRAVTREE/FMM: Setting OldAcc!
+SIDM-HANDLER: Begin SIDM handler.  (presently allocated=17.201 MB)
+SIDM-HANDLER: global NActive=5000000 (task zero: NumPart=49198, NActivePart=49198)
+TERMINATE: ******!!!!!******  Code termination on task=41, function sidm_scatter_kernel(), file src/sidm/sidm.cpp, line 263: SIDM: ti_step == 0
+TERMINATE: ******!!!!!******  Code termination on task=44, function sidm_scatter_kernel(), file src/sidm/sidm.cpp, line 263: SIDM: ti_step == 0
+TERMINATE: ******!!!!!******  Code termination on task=27, function sidm_scatter_kernel(), file src/sidm/sidm.cpp, line 263: SIDM: ti_step == 0
+TERMINATE: ******!!!!!******  Code termination on task=57, function sidm_scatter_kernel(), file src/sidm/sidm.cpp, line 263: SIDM: ti_step == 0
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 57 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+[i35:59488] 2 more processes have sent help message help-mpi-api.txt / mpi-abort
+[i35:59488] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+Finished at: Sun Feb 23 23:32:25 PST 2025

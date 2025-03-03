@@ -1,0 +1,11 @@
+GSL_INCL   =  -I/usr/include/gsl
+GSL_LIBS   =  -L/usr/lib64
+FFTW_INCL  =  -I/opt/linux/rocky/8.x/x86_64/pkgs/fftw/2.1.5/include
+FFTW_LIBS  =  -L/opt/linux/rocky/8.x/x86_64/pkgs/fftw/2.1.5/lib
+HDF5_INCL  =  -I/opt/linux/rocky/8.x/x86_64/pkgs/hdf5/1.12.1/include
+HDF5_LIBS  =  -L/opt/linux/rocky/8.x/x86_64/pkgs/hdf5/1.12.1/lib -lhdf5 -lz
+MPICHLIB =  -L/opt/linux/rocky/8.x/x86_64/pkgs/openmpi/4.1.2_slurm-21.08.5/lib -lmpi
+HWLOC_INCL =
+HWLOC_LIBS =
+MAPS_INCL  =
+MAPS_LIBS  =

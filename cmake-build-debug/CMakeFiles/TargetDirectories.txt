@@ -1,0 +1,3 @@
+/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/SIDM_g4_hiera.dir
+/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/edit_cache.dir
+/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/rebuild_cache.dir
