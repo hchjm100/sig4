@@ -189,6 +189,7 @@ class gwalk : public gravtree<simparticles>
 
   inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
   inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
+  inline int sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravnode *nop);
 
   inline void evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype, int no_task,
                                                      int &expcount);

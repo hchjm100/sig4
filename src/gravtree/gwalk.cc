@@ -281,6 +281,26 @@ inline void gwalk::evaluate_particle_particle_interaction(const pinfo &pdat, con
   interactioncountPP += 1;
 }
 
+inline int gwalk::sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravnode *nop) {
+
+    if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
+        return NODE_OPEN;
+
+    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
+    MyIntPosType intlen  = halflen << 1;
+
+    double posdiff[3];
+    /* converts the integer distance to double point */
+    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
+    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
+    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
+    double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
+    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
+        return NODE_DISCARD;
+
+    return NODE_OPEN;
+}
+
 inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop) {
 
     if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
@@ -833,7 +853,7 @@ void gwalk::grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char p
                 mintopleafnode = no;
             }
 
-        int openflag = sidm_grav_eval_node_opening_criterion(pdat, nop);
+        int openflag = sidm_pre_grav_node_opening_criterion(pdat, nop);
 
         if(openflag == NODE_OPEN) /* cell can't be used, need to open it */
         {
