@@ -304,6 +304,7 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
   /** Variables for gravitational tree */
 
   char MeasureCostFlag;
+  char costFlagSIDM;
 
   resultsactiveimported_data *ResultsActiveImported;
 
@@ -312,6 +313,7 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
         int n;            /* use for ResultIndexList[n] */
         int foreignTask;
         int index_foreign;   /* index of particle for remote rank */
+        int GravCost: -1;
     };
 
     export_vel_nonactive_treepoint_grav *resExpVelNonActiveTreePGra;

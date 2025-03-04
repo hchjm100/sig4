@@ -157,7 +157,10 @@ void sim::compute_grav_accelerations(int timebin)
     endrun();
 }
 
-void sim::do_scatter_sidm() {
+void sim::do_scatter_sidm(int timebin) {
+
+    if(timebin == All.HighestOccupiedGravTimeBin) GravTree.costFlagSIDM = 1;
+    else GravTree.costFlagSIDM = 0;
 
     GravTree.treeallocate(Sp.NumPart, &Sp, &Domain);
     GravTree.treebuild(Sp.NumPart, NULL);
@@ -241,14 +244,11 @@ void sim::gravity(int timebin)
 #endif
 
     int totscat = 0;
-    long long glob_totscat = 0;
 #ifdef FMM
       GravTree.gravity_fmm(timebin);
 #else
     GravTree.gravity_tree(timebin, totscat);
 #endif
-    sumup_large_ints(1, &totscat, &glob_totscat, Communicator);
-    mpi_printf("SIDM: whole step, total scattering number: %d\n", glob_totscat);
 
       GravTree.treefree();
     }
