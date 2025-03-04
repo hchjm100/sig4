@@ -472,15 +472,7 @@ void sim::do_sidm_step_second_half() {
 }
 
 void sim::do_sidm_whole_step() {
-    mpi_printf("SIDM: whole step\n");
-    int totscat = 0;
-    long long glob_totscat = 0;
-    Sp.TimeBinsGravity.timebin_make_list_of_active_particles_up_to_timebin(All.HighestSynchronizedTimeBin);
-    sumup_large_ints(1, &Sp.TimeBinsGravity.NActiveParticles, &Sp.TimeBinsGravity.GlobalNActiveParticles, Communicator);
-    NgbTreeSIDM.sidm_handler(
-            Sp.TimeBinsGravity.ActiveParticleList, Sp.TimeBinsGravity.NActiveParticles, WHOLE_STEP, totscat);
-    sumup_large_ints(1, &totscat, &glob_totscat, Communicator);
-    mpi_printf("SIDM: whole step, total scattering number: %d\n", glob_totscat);
+    do_scatter_sidm();
 }
 
 void sim::do_hydro_step_first_half(void)

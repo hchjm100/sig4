@@ -93,12 +93,13 @@ void gravtree<simparticles>::fill_in_export_points(gravpoint_data *exp_point, in
 #endif
   exp_point->no = no;
 #ifndef HIERARCHICAL_GRAVITY
-  // todo: need it for SIDM
   if(Tp->TimeBinSynchronized[Tp->P[i].TimeBinGrav])
     exp_point->ActiveFlag = 1;
   else
     exp_point->ActiveFlag = 0;
 #endif
+    if(Tp->TimeBinSynchronized[Tp->P[i].TimeBinGrav]) exp_point->ActiveFlagSIDM = 1;
+    else exp_point->ActiveFlagSIDM = 0;
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
   exp_point->InsideOutsideFlag = Tp->P[i].InsideOutsideFlag;
 #endif

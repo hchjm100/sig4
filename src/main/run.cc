@@ -200,8 +200,8 @@ void sim::run(void)
       Logs.log_debug_md5("B");
 #endif
 
-      /* sidm scattering, first half-step */
-//      do_sidm_step_first_half();
+      /* sidm scattering, whole step */
+      do_sidm_whole_step();
 
       /* Find new hydro timesteps. This will not change the set of active hydro particles at this synchronization point,
        * but it can change how they are distributed over timebins. */

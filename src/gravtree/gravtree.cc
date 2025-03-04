@@ -201,7 +201,7 @@ void gravtree<partset>::scatter_exchange_vel_grav(int expcount) {
 }
 
 template<typename partset>
-void gravtree<partset>::scatter_ex_vel_nonact_treep_grav(int nonactTP) {
+void gravtree<partset>::scatter_ex_vel_treep_grav(int nonactTP) {
 
     int *send_count = (int *) Mem.mymalloc_movable(&send_count, "send_count", sizeof(int) * D->NTask);
     int *send_offset = (int *) Mem.mymalloc_movable(&send_offset, "send_offset", sizeof(int) * D->NTask);

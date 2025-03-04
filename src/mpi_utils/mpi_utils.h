@@ -81,6 +81,8 @@
 
 #define TAG_INJECT_A 61
 
+#define TAG_EX_VEL_SIDM_C 62
+
 #define TAG_PDATA_SPH 70
 #define TAG_KEY_SPH 71
 
