@@ -154,6 +154,8 @@ inline void gwalk::eval_pre_pp_interaction(
         Terminate("SIDM-PRE: eval_pre_pp_interaction: unexpected particle type: %d ", jtype);
     }
 
+    if(costFlagSIDM) *pdat.GravCost += 1;
+
 }
 
 inline void gwalk::evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype,
@@ -298,6 +300,7 @@ inline int gwalk::sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravno
     if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
         return NODE_DISCARD;
 
+    if(costFlagSIDM) *pdat.GravCost += 1;
     return NODE_OPEN;
 }
 
@@ -1103,6 +1106,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
         }
         resExpVelNonActiveTreePGra[num].n = pdat.idx_pre;
         resExpVelNonActiveTreePGra[num].foreignTask = pdat.foreignTask;
+        resExpVelNonActiveTreePGra[num].GravCost = *pdat.GravCost;
     } else {
         Terminate("SIDM-Grav: illegal parType: %d", pdat.parType);
     }
@@ -1334,7 +1338,6 @@ void gwalk::grav_tree_sidm(int &totscat) {
         scatter_ex_vel_treep_grav(nonactTP);
     }
 
-    TIMER_STOP(CPU_SIDM_HANDLER);
     double tb_sidm = Logs.second();
     D->mpi_printf("SIDM: scattering computation done which took %8.3f\n", Logs.timediff(ta_sidm, tb_sidm));
 

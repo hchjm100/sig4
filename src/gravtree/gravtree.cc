@@ -263,6 +263,7 @@ void gravtree<partset>::scatter_ex_vel_treep_grav(int nonactTP) {
         int target = tmp_results[i].index_foreign;
         for (int k = 0; k < 3; k++) {
             Tp->P[target].Vel[k] = tmp_results[i].Vel[k];
+            if(costFlagSIDM && tmp_results[i].GravCost != -1) Tp->P[target].GravCost += tmp_results[i].GravCost;
         }
     }
 
