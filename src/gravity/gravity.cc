@@ -157,6 +157,20 @@ void sim::compute_grav_accelerations(int timebin)
     endrun();
 }
 
+void sim::do_scatter_sidm() {
+
+    GravTree.treeallocate(Sp.NumPart, &Sp, &Domain);
+    GravTree.treebuild(Sp.NumPart, NULL);
+
+    int totscat = 0;
+    long long glob_totscat = 0;
+    GravTree.grav_tree_sidm(totscat);
+    sumup_large_ints(1, &totscat, &glob_totscat, Communicator);
+    mpi_printf("SIDM: whole step, total scattering number: %d\n", glob_totscat);
+
+    GravTree.treefree();
+}
+
 /*! \brief main driver routine of gravity tree/fmm force calculation
  *
  *  This routine handles the whole tree force calculation. First it

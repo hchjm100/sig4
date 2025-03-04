@@ -116,6 +116,7 @@ struct gravpoint_data
 #ifndef HIERARCHICAL_GRAVITY
   unsigned char ActiveFlag : 1; /* we don't need this for hierarchical gravity as then the particles are always active */
 #endif
+    unsigned char ActiveFlagSIDM : 1;   /* mark if this imported particle is active or not, only use for SIDM */
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
   unsigned char InsideOutsideFlag : 1;
 #endif
@@ -354,7 +355,7 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
 
   void gravity_exchange_forces(void);
   void scatter_exchange_vel_grav(int expcount);
-  void scatter_ex_vel_nonact_treep_grav(int nonactTP);
+  void scatter_ex_vel_treep_grav(int nonactTP);
 
   /** public functions */
  public:

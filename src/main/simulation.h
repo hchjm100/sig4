@@ -177,6 +177,7 @@ class sim : public pinning, public test_io_bandwidth
 
   void hydro_force(int step_indicator);
   void compute_grav_accelerations(int timebin);
+  void do_scatter_sidm();
 #ifdef FORCETEST_TESTFORCELAW
   void gravity_forcetest_testforcelaw(void);
 #endif

@@ -22,7 +22,8 @@ class gwalk : public gravtree<simparticles>
 {
  public:
   void gravity_tree(int timebin, int &totscat);
-  void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount);
+  void grav_tree_sidm(int &totscat);
+  void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
 
@@ -175,9 +176,13 @@ class gwalk : public gravtree<simparticles>
 
   inline void gwalk_open_node(const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
                               int &expcount);
+    inline void pre_gwalk_open_node(
+            const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed, int &expcount);
   inline void sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed);
   void gravity_force_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                               int committed, int &expcount);
+    void grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
+                                int committed, int &expcount);
   void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                       int committed);
   void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, int &nonactTP);
@@ -187,6 +192,7 @@ class gwalk : public gravtree<simparticles>
 
   inline void evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype, int no_task,
                                                      int &expcount);
+    inline void eval_pre_pp_interaction(const pinfo &pdat, const int no, const char jtype, int no_task, int &expcount);
   inline void sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int no_task);
   double get_Wij(double h, double dr);
 };
