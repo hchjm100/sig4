@@ -159,7 +159,7 @@ void sim::compute_grav_accelerations(int timebin)
 
 void sim::do_scatter_sidm(int timebin) {
 
-    if(timebin == All.HighestOccupiedGravTimeBin) GravTree.costFlagSIDM = 1;
+    if(timebin == All.HighestActiveTimeBin) GravTree.costFlagSIDM = 1;
     else GravTree.costFlagSIDM = 0;
 
     GravTree.treeallocate(Sp.NumPart, &Sp, &Domain);

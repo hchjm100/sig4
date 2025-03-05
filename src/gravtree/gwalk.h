@@ -24,6 +24,7 @@ class gwalk : public gravtree<simparticles>
   void gravity_tree(int timebin, int &totscat);
   void grav_tree_sidm(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
+  void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
 
