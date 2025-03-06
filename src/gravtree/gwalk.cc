@@ -303,6 +303,7 @@ inline int gwalk::sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravno
     posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
     posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
     double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
+//    double eff_dist = TIMEBASE;
     if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
         return NODE_DISCARD;
 
@@ -324,6 +325,7 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *n
     posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
     posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
     double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
+//    double eff_dist = TIMEBASE;
     if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
         return NODE_DISCARD;
 
@@ -868,6 +870,7 @@ void gwalk::grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char p
         {
             if(nop->cannot_be_opened_locally.load(std::memory_order_acquire))
             {
+//                printf("SIDM-CHECK-WARN-PRE: only one rank, it shouldn't go there\n");
                 // are we in the same shared memory node?
                 if(Shmem.GetNodeIDForSimulCommRank[nop->OriginTask] == Shmem.GetNodeIDForSimulCommRank[D->ThisTask])
                 {
@@ -887,8 +890,11 @@ void gwalk::grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char p
 
                 if(min_buffer_space >= committed + 8 * TREE_NUM_BEFORE_NODESPLIT)
                     pre_gwalk_open_node(pdat, i, ptype, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT, expcount);
-                else
+                else {
+                    D->mpi_printf("SIDM-CHECK-WARN-PRE: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)\n",
+                           min_buffer_space, committed, TREE_NUM_BEFORE_NODESPLIT);
                     tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
+                }
             }
         }
     }
@@ -960,10 +966,10 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
     /* the particles needs to be active */
-    if (pdat.timeBinGrav > All.HighestActiveTimeBin) {
-        D->mpi_printf("SIDM: pdat->timeBinGrav(%d) > All.HighestActiveTimeBin(%d)", pdat.timeBinGrav,
-                      All.HighestActiveTimeBin);
-    }
+//    if (pdat.timeBinGrav > All.HighestActiveTimeBin) {
+//        D->mpi_printf("SIDM: pdat->timeBinGrav(%d) > All.HighestActiveTimeBin(%d)", pdat.timeBinGrav,
+//                      All.HighestActiveTimeBin);
+//    }
 
     bool zero_ti = false;
     int totNgb = pdat.numngb;
@@ -1031,7 +1037,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
         double vhatbp_y = sinthp * std::cos(phip) * cdy_y + sinthp * std::sin(phip) * cdz_y + costhp * cdx_y;
         double vhatbp_z = sinthp * std::cos(phip) * cdy_z + sinthp * std::sin(phip) * cdz_z + costhp * cdx_z;
 
-        double dt_sidm = ti_step * All.Timebase_interval;
+        double dt_sidm = All.TimeStep;
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
         Probij = Probij * get_Wij(pdat.typicalDist, dr);
@@ -1041,12 +1047,17 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
 
         double randgsl = gsl_rng_uniform(random_generator);
 
-        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f\n",
-               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
-               pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0], target_dat->Vel[1],
-               target_dat->Vel[2]);
+//        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
+//               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
+//               pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0], target_dat->Vel[1],
+//               target_dat->Vel[2], pdat.typicalDist);
 
         if (randgsl > Probij / 2) continue;
+
+//        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
+//               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
+//               pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0], target_dat->Vel[1],
+//               target_dat->Vel[2], pdat.typicalDist);
 
         double m1 = pdat.mass;
         double m2 = pdat.mass;
@@ -1070,17 +1081,19 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
         target_dat->Vel[1] = m1 / m2 * vcmy - 0.5 * vrp * vhatbp_y;
         target_dat->Vel[2] = m1 / m2 * vcmz - 0.5 * vrp * vhatbp_z;
 
-        if ((All.NumCurrentTiStep >= 1700 && All.NumCurrentTiStep <= 1750) ||
-            (All.NumCurrentTiStep >= 3300 && All.NumCurrentTiStep <= 3350) ||
-            (All.NumCurrentTiStep >= 4400 && All.NumCurrentTiStep <= 4450) ||
-            (All.NumCurrentTiStep >= 5500 && All.NumCurrentTiStep <= 5550) ||
-            (All.NumCurrentTiStep >= 11000 && All.NumCurrentTiStep <= 11050) ||
-            (All.NumCurrentTiStep >= 16400 && All.NumCurrentTiStep <= 16450)) {
-            D->mpi_printf("SIDM-CHECK-LAT: pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, "
-                          "target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f\n",
-                          pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0],
-                          target_dat->Vel[1], target_dat->Vel[2]);
-        }
+        totscat++;
+
+//        if ((All.NumCurrentTiStep >= 1700 && All.NumCurrentTiStep <= 1750) ||
+//            (All.NumCurrentTiStep >= 3300 && All.NumCurrentTiStep <= 3350) ||
+//            (All.NumCurrentTiStep >= 4400 && All.NumCurrentTiStep <= 4450) ||
+//            (All.NumCurrentTiStep >= 5500 && All.NumCurrentTiStep <= 5550) ||
+//            (All.NumCurrentTiStep >= 11000 && All.NumCurrentTiStep <= 11050) ||
+//            (All.NumCurrentTiStep >= 16400 && All.NumCurrentTiStep <= 16450)) {
+//            D->mpi_printf("SIDM-CHECK-LAT: pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, "
+//                          "target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f\n",
+//                          pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0],
+//                          target_dat->Vel[1], target_dat->Vel[2]);
+//        }
 
         if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
             int n = expcount++;
@@ -1127,7 +1140,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
     }
 
     Mem.myfree(randList);
-    if (!zero_ti && totNgb > 0) totscat++;
+//    if (!zero_ti && totNgb > 0) totscat++;
 }
 
 double gwalk::get_Wij(double h, double dr) {
@@ -1238,6 +1251,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     prepare_shared_memory_access();
 
+    D->mpi_printf("SIDM-CHECK-PRE: NumOnWorkStack: %d\n", NumOnWorkStack);
     while(NumOnWorkStack > 0)  // repeat until we are out of work
     {
         NewOnWorkStack  = 0;  // gives the new entries
@@ -1284,7 +1298,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
                     }
                 }
             }
-            else break;
+            else {
+                D->mpi_printf("SIDM-CHECK-WARN-PRE: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
+                break;
+            }
         }
 
         if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM-PRE: Can't even process a single particle");
@@ -1311,15 +1328,20 @@ void gwalk::grav_tree_sidm(int &totscat) {
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
 
 //    printf("-- SIDM-CHECK: rank: %d, cur step=%d, pre scat\n", D->ThisTask, All.NumCurrentTiStep);
+    double t1 = Logs.second();
+    D->mpi_printf("SIDM: treewalk pre are done, with %d cycles took %g sec\n", max_ncycles, Logs.timediff(t0, t1));
 
     ncount = 0;
     NumOnWorkStack = 0;
     getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
     resultsExpVelSIDMGrav = (export_vel_sidm_grav *) Mem.mymalloc_clear("ResultsExpVelSIDMGrav",
                                                                         (expcount + 5) * sizeof(export_vel_sidm_grav));
+    D->mpi_printf("SIDM-CHECK-SCAT: NumOnWorkStack: %d\n", NumOnWorkStack);
     int item = 0;
     expcount = 0;
     int nonactTP = 0;
+    int totngbn = 0;
+    int npnz = 0;
     while(item < NumOnWorkStack)
     {
         int committed = 8 * TREE_NUM_BEFORE_NODESPLIT;
@@ -1335,10 +1357,23 @@ void gwalk::grav_tree_sidm(int &totscat) {
             pinfo pdat;
             int ptype = get_pinfo(target, pdat);
             sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed);
+//            if (item > 0 && item < 10) printf("SIDM-CHECK: item: %d, ngbnum: %d\n", item, pdat.numngb);
+            if (pdat.numngb > 0) {
+                npnz++;
+                totngbn += pdat.numngb;
+            }
             sidm_grav_scatter_kernel(pdat, totscat, expcount, nonactTP);
         }
-        else break;
+        else {
+            D->mpi_printf("SIDM-CHECK-WARN-SCAT: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
+            break;
+        }
     }
+
+    long long glob_npnz = 0, glob_totngbn = 0;
+    sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
+    sumup_large_ints(1, &totngbn, &glob_totngbn, D->Communicator);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
 
     if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM-SCATTER: Can't even process a single particle");
 
@@ -1359,8 +1394,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     Mem.myfree(Foreign_Nodes);
     Mem.myfree(StackToFetch);
 
-    double t1 = Logs.second();
-    D->mpi_printf("SIDM: treewalk pre are done, with %d cycles took %g sec\n", max_ncycles, Logs.timediff(t0, t1));
+//    double t1 = Logs.second();
+//    D->mpi_printf("SIDM: treewalk pre are done, with %d cycles took %g sec\n", max_ncycles, Logs.timediff(t0, t1));
 
     long long glob_nonactTP = 0;
     sumup_large_ints(1, &nonactTP, &glob_nonactTP, D->Communicator);
