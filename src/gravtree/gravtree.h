@@ -64,6 +64,10 @@ struct gravnode : public basenode
 {
   MyDouble mass;          /**< mass of node */
   vector<MyIntPosType> s; /**< center of mass of node (in integer coordinates!) */
+
+    MySignedIntPosType center_offset_min[3];
+    MySignedIntPosType center_offset_max[3];
+
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
   symtensor2<MyDouble> Q2Tensor; /**< quadrupole tensor */
 #endif
