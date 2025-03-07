@@ -137,6 +137,8 @@ void gravtree<partset>::exchange_topleafdata(void)
   {
     vector<MyIntPosType> s;
     MyDouble mass;
+      MySignedIntPosType center_offset_min[3];
+      MySignedIntPosType center_offset_max[3];
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
     symtensor2<MyDouble> Q2Tensor;
 #endif
@@ -206,6 +208,12 @@ void gravtree<partset>::exchange_topleafdata(void)
           /* read out the multipole moments from the local base cells */
           locp->s    = nop->s;
           locp->mass = nop->mass;
+            for(int k = 0; k < 3; k++)
+            {
+                locp->center_offset_min[k] = nop->center_offset_min[k];
+                locp->center_offset_max[k] = nop->center_offset_max[k];
+            }
+
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
           locp->Q2Tensor = nop->Q2Tensor;
 #endif
@@ -255,6 +263,12 @@ void gravtree<partset>::exchange_topleafdata(void)
 
           nop->s    = globp->s;
           nop->mass = globp->mass;
+            for(int k = 0; k < 3; k++)
+            {
+                nop->center_offset_min[k] = globp->center_offset_min[k];
+                nop->center_offset_max[k] = globp->center_offset_max[k];
+            }
+
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
           nop->Q2Tensor = globp->Q2Tensor;
 #endif
@@ -316,6 +330,17 @@ void gravtree<partset>::update_node_recursive(int no, int sib, int mode)
   MyReal mass = 0;
   vector<MyReal> s(0.0);
 
+    MySignedIntPosType center_offset_min[3];
+    MySignedIntPosType center_offset_max[3];
+
+    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
+
+    for(int k = 0; k < 3; k++)
+    {
+        center_offset_min[k] = (halflen - 1);
+        center_offset_max[k] = -halflen;
+    }
+
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
   symtensor2<MyReal> Q2Tensor(0.0); /**< quadrupole tensor */
 #endif
@@ -359,6 +384,19 @@ void gravtree<partset>::update_node_recursive(int no, int sib, int mode)
 
               mass += m;
               s += m * dxyz;
+
+                MySignedIntPosType offset[3];
+
+                for(int k = 0; k < 3; k++)
+                {
+                    offset[k] = Tp->P[p].IntPos[k] - nop->center[k];
+
+                    if(offset[k] < center_offset_min[k])
+                        center_offset_min[k] = offset[k];
+
+                    if(offset[k] > center_offset_max[k])
+                        center_offset_max[k] = offset[k];
+                }
 
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
               vector<MyReal> mdxyz = m * dxyz;
@@ -407,6 +445,20 @@ void gravtree<partset>::update_node_recursive(int no, int sib, int mode)
 
               mass += m;
               s += m * dxyz;
+
+                MySignedIntPosType offset_min[3], offset_max[3];
+
+                for(int k = 0; k < 3; k++)
+                {
+                    offset_min[k] = noptr->center_offset_min[k] + (MySignedIntPosType)(noptr->center[k] - nop->center[k]);
+                    offset_max[k] = noptr->center_offset_max[k] + (MySignedIntPosType)(noptr->center[k] - nop->center[k]);
+
+                    if(offset_min[k] < center_offset_min[k])
+                        center_offset_min[k] = offset_min[k];
+
+                    if(offset_max[k] > center_offset_max[k])
+                        center_offset_max[k] = offset_max[k];
+                }
 
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
               Q2Tensor += noptr->Q2Tensor;
@@ -482,6 +534,20 @@ void gravtree<partset>::update_node_recursive(int no, int sib, int mode)
 
               mass += m;
               s += m * dxyz;
+
+                MySignedIntPosType offset[3];
+
+                for(int k = 0; k < 3; k++)
+                {
+                    offset[k] = Points[n].IntPos[k] - nop->center[k];
+
+                    if(offset[k] < center_offset_min[k])
+                        center_offset_min[k] = offset[k];
+
+                    if(offset[k] > center_offset_max[k])
+                        center_offset_max[k] = offset[k];
+                }
+
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
               vector<MyReal> mdxyz = m * dxyz;
               symtensor2<MyReal> mdxyz2(mdxyz, dxyz);
@@ -533,6 +599,12 @@ void gravtree<partset>::update_node_recursive(int no, int sib, int mode)
   nop->s[0] = off[0] + nop->center[0];
   nop->s[1] = off[1] + nop->center[1];
   nop->s[2] = off[2] + nop->center[2];
+
+    for(int k = 0; k < 3; k++)
+    {
+        nop->center_offset_min[k] = center_offset_min[k];
+        nop->center_offset_max[k] = center_offset_max[k];
+    }
 
 #if(MULTIPOLE_ORDER >= 3) || (MULTIPOLE_ORDER >= 2 && defined(EXTRAPOTTERM))
   vector<MyReal> ms = mass * s;

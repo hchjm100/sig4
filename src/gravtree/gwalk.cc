@@ -294,18 +294,47 @@ inline int gwalk::sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravno
     if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
         return NODE_OPEN;
 
-    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
-    MyIntPosType intlen  = halflen << 1;
+    double search_min[3], search_range[3];
+    for (int i = 0; i < 3; i++) {
+        search_min[i] = pdat.intpos[i] * Tp->FacIntToCoord - pdat.typicalDist;
+        search_range[i] = 2 * pdat.typicalDist;
+    }
 
-    double posdiff[3];
-    /* converts the integer distance to double point */
-    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
-    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
-    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
-    double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
-//    double eff_dist = TIMEBASE;
-    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
+    double left[3], right[3];
+
+    left[0] = (nop->center_offset_min[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
+    right[0] = (nop->center_offset_max[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
+
+    /* check whether we can stop walking along this branch */
+    if (left[0] > search_range[0] && right[0] > left[0])
         return NODE_DISCARD;
+
+    left[1] = (nop->center_offset_min[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
+    right[1] = (nop->center_offset_max[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
+
+    /* check whether we can stop walking along this branch */
+    if (left[1] > search_range[1] && right[1] > left[1])
+        return NODE_DISCARD;
+
+    left[2] = (nop->center_offset_min[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
+    right[2] = (nop->center_offset_max[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
+
+    /* check whether we can stop walking along this branch */
+    if (left[2] > search_range[2] && right[2] > left[2])
+        return NODE_DISCARD;
+
+//    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
+//    MyIntPosType intlen  = halflen << 1;
+//
+//    double posdiff[3];
+//    /* converts the integer distance to double point */
+//    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
+//    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
+//    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
+//    double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
+////    double eff_dist = TIMEBASE;
+//    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
+//        return NODE_DISCARD;
 
     if(costFlagSIDM) *pdat.GravCost += 1;
     return NODE_OPEN;
@@ -316,18 +345,47 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *n
     if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
         return NODE_OPEN;
 
-    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
-    MyIntPosType intlen  = halflen << 1;
+    double search_min[3], search_range[3];
+    for (int i = 0; i < 3; i++) {
+        search_min[i] = pdat.intpos[i] * Tp->FacIntToCoord - pdat.typicalDist;
+        search_range[i] = 2 * pdat.typicalDist;
+    }
 
-    double posdiff[3];
-    /* converts the integer distance to double point */
-    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
-    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
-    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
-    double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
-//    double eff_dist = TIMEBASE;
-    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
+    double left[3], right[3];
+
+    left[0] = (nop->center_offset_min[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
+    right[0] = (nop->center_offset_max[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
+
+    /* check whether we can stop walking along this branch */
+    if (left[0] > search_range[0] && right[0] > left[0])
         return NODE_DISCARD;
+
+    left[1] = (nop->center_offset_min[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
+    right[1] = (nop->center_offset_max[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
+
+    /* check whether we can stop walking along this branch */
+    if (left[1] > search_range[1] && right[1] > left[1])
+        return NODE_DISCARD;
+
+    left[2] = (nop->center_offset_min[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
+    right[2] = (nop->center_offset_max[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
+
+    /* check whether we can stop walking along this branch */
+    if (left[2] > search_range[2] && right[2] > left[2])
+        return NODE_DISCARD;
+
+//    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
+//    MyIntPosType intlen  = halflen << 1;
+//
+//    double posdiff[3];
+//    /* converts the integer distance to double point */
+//    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
+//    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
+//    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
+//    double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
+////    double eff_dist = TIMEBASE;
+//    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
+//        return NODE_DISCARD;
 
     return NODE_OPEN;
 }
@@ -1204,14 +1262,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool sidmCount = true;
     long long glob_NumOnWorkStack = 0;
     getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
-    long long tempNumOnWorkStack = static_cast<long long>(NumOnWorkStack);
-    minimum_large_ints(1, &tempNumOnWorkStack, &glob_NumOnWorkStack, D->Communicator);
-    if (glob_NumOnWorkStack == 0) {
-        Mem.myfree(ResultIndexList);
-        Mem.myfree(WorkStack);
-        TIMER_STOP(CPU_SIDM_HANDLER);
-        return;
-    }
+//    long long tempNumOnWorkStack = static_cast<long long>(NumOnWorkStack);
+//    minimum_large_ints(1, &tempNumOnWorkStack, &glob_NumOnWorkStack, D->Communicator);
+//    if (glob_NumOnWorkStack == 0) {
+//        Mem.myfree(ResultIndexList);
+//        Mem.myfree(WorkStack);
+//        TIMER_STOP(CPU_SIDM_HANDLER);
+//        return;
+//    }
 
     ResultsActiveImported =
             (resultsactiveimported_data *)Mem.mymalloc_clear(
@@ -1382,9 +1440,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     long long glob_expcount = 0;
     sumup_large_ints(1, &expcount, &glob_expcount, D->Communicator);
     D->mpi_printf("SIDM-Grav: number of sending exchange vel particle for fetching: %d\n", glob_expcount);
-    if (expcount > 0) {
-        scatter_exchange_vel_grav(expcount);
-    }
+//    if (expcount > 0) {
+    scatter_exchange_vel_grav(expcount);
+//    }
     Mem.myfree(resultsExpVelSIDMGrav);
 
     cleanup_shared_memory_access();
@@ -1400,10 +1458,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
     long long glob_nonactTP = 0;
     sumup_large_ints(1, &nonactTP, &glob_nonactTP, D->Communicator);
     D->mpi_printf("SIDM-Grav: number of sending exchange vel treepoint particles for importing: %d\n", glob_nonactTP);
-    if (nonactTP > 0) {
+//    if (nonactTP > 0) {
         /* export vel for tree point particles for scattering */
-        scatter_ex_vel_treep_grav(nonactTP);
-    }
+    scatter_ex_vel_treep_grav(nonactTP);
+//    }
 
     double tb_sidm = Logs.second();
     D->mpi_printf("SIDM: scattering computation done which took %8.3f\n", Logs.timediff(ta_sidm, tb_sidm));
