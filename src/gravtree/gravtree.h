@@ -41,6 +41,7 @@
 #define TAKE_NSLOTS_IN_ONE_GO 32
 
 #include <string.h>
+#include <vector>
 
 #include "../data/simparticles.h"
 #include "../data/symtensors.h"
