@@ -360,8 +360,8 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
 #endif
 
   void gravity_exchange_forces(void);
-  void scatter_exchange_vel_grav(int expcount);
-  void scatter_ex_vel_treep_grav(int nonactTP);
+  void scatter_exchange_vel_grav(std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
+  void scatter_ex_vel_treep_grav(std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra);
 
   /** public functions */
  public:

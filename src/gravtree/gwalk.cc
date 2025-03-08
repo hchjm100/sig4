@@ -1018,7 +1018,9 @@ void gwalk::gravity_force_interact(const pinfo &pdat, int i, int no, char ptype,
     }
 }
 
-void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, int &nonactTP) {
+void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
+                                     std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                                     std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
 
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
@@ -1154,14 +1156,15 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
 //        }
 
         if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
-            int n = expcount++;
-            resultsExpVelSIDMGrav[n].Vel[0] = target_dat->Vel[0];
-            resultsExpVelSIDMGrav[n].Vel[1] = target_dat->Vel[1];
-            resultsExpVelSIDMGrav[n].Vel[2] = target_dat->Vel[2];
-            resultsExpVelSIDMGrav[n].foreigntask = target_dat->foreigntask;
-            resultsExpVelSIDMGrav[n].shmrank = target_dat->shmrank;
-            resultsExpVelSIDMGrav[n].handle = target_dat->handle;
-            resultsExpVelSIDMGrav[n].p = target_dat->p;
+            export_vel_sidm_grav nwfet;
+            nwfet.Vel[0] = target_dat->Vel[0];
+            nwfet.Vel[1] = target_dat->Vel[1];
+            nwfet.Vel[2] = target_dat->Vel[2];
+            nwfet.foreigntask = target_dat->foreigntask;
+            nwfet.shmrank = target_dat->shmrank;
+            nwfet.handle = target_dat->handle;
+            nwfet.p = target_dat->p;
+            vecResExpFetchGrav.push_back(nwfet);
         } else if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
             int shmrank = target_dat->shmrank;
             int p = target_dat->p;
@@ -1171,12 +1174,14 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
             P->Vel[2] = target_dat->Vel[2];
         } else if (target_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
             int p = target_dat->p;
-            int num = nonactTP++;
+//            int num = nonactTP++;
+            export_vel_nonactive_treepoint_grav nwtp;
             for (int i = 0; i < 3; i++) {
-                resExpVelNonActiveTreePGra[num].Vel[i] = target_dat->Vel[i];
+                nwtp.Vel[i] = target_dat->Vel[i];
             }
-            resExpVelNonActiveTreePGra[num].n = p;
-            resExpVelNonActiveTreePGra[num].foreignTask = target_dat->foreigntask;
+            nwtp.n = p;
+            nwtp.foreignTask = target_dat->foreigntask;
+            vecResTreePGra.push_back(nwtp);
         } else {
             Terminate("SIDM-Grav: illegal parType: %d", target_dat->p_type);
         }
@@ -1186,13 +1191,15 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, i
         particle_data *bullet_dat = &Tp->P[pdat.bullet];
         for (int i = 0; i < 3; i++) bullet_dat->Vel[i] = pdat.bulletVel[i];
     } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
-        int num = nonactTP++;
+//        int num = nonactTP++;
+        export_vel_nonactive_treepoint_grav nwtp;
         for (int i = 0; i < 3; i++) {
-            resExpVelNonActiveTreePGra[num].Vel[i] = pdat.bulletVel[i];
+            nwtp.Vel[i] = pdat.bulletVel[i];
         }
-        resExpVelNonActiveTreePGra[num].n = pdat.idx_pre;
-        resExpVelNonActiveTreePGra[num].foreignTask = pdat.foreignTask;
-        resExpVelNonActiveTreePGra[num].GravCost = *pdat.GravCost;
+        nwtp.n = pdat.idx_pre;
+        nwtp.foreignTask = pdat.foreignTask;
+        nwtp.GravCost = *pdat.GravCost;
+        vecResTreePGra.push_back(nwtp);
     } else {
         Terminate("SIDM-Grav: illegal parType: %d", pdat.parType);
     }
@@ -1237,10 +1244,6 @@ void gwalk::check_rand_list(int *randList, int tot) {
 
 void gwalk::grav_tree_sidm(int &totscat) {
 
-//    printf("-- SIDM-CHECK: rank: %d, cur step=%d, global NActive=%llu, NumPart=%d, NActivePart=%d, NumPartImported=%d\n",
-//           D->ThisTask, All.NumCurrentTiStep, Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles,
-//           NumPartImported);
-
     TIMER_STORE;
     TIMER_START(CPU_SIDM_HANDLER);
     D->mpi_printf("SIDM-HANDLER: Begin SIDM handler.  (presently allocated=%g MB)\n", Mem.getAllocatedBytesInMB());
@@ -1262,22 +1265,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool sidmCount = true;
     long long glob_NumOnWorkStack = 0;
     getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
-//    long long tempNumOnWorkStack = static_cast<long long>(NumOnWorkStack);
-//    minimum_large_ints(1, &tempNumOnWorkStack, &glob_NumOnWorkStack, D->Communicator);
-//    if (glob_NumOnWorkStack == 0) {
-//        Mem.myfree(ResultIndexList);
-//        Mem.myfree(WorkStack);
-//        TIMER_STOP(CPU_SIDM_HANDLER);
-//        return;
-//    }
 
-    ResultsActiveImported =
-            (resultsactiveimported_data *)Mem.mymalloc_clear(
-                    "ResultsActiveImported", ncount * sizeof(resultsactiveimported_data));
-
-    resExpVelNonActiveTreePGra =
-            (export_vel_nonactive_treepoint_grav *) Mem.mymalloc_clear(
-                    "ResNonActiveImported", ncount * sizeof(export_vel_nonactive_treepoint_grav));
+    std::vector<export_vel_nonactive_treepoint_grav> vecResTreePGra;
+    std::vector<export_vel_sidm_grav> vecResExpFetchGrav;
 
     sum_NumForeignNodes  = 0;
     sum_NumForeignPoints = 0;
@@ -1303,9 +1293,11 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     tree_initialize_leaf_node_access_info();
 
-    double t0       = Logs.second();
+    double t0 = Logs.second();
     int max_ncycles = 0;
-    int expcount = 0;
+    int nonactTP = 0;
+    int totngbn = 0;
+    int npnz = 0;
 
     prepare_shared_memory_access();
 
@@ -1339,8 +1331,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 if(no == MaxPart)
                 {
                     // we have a pristine particle that's processed for the first time
-                    grav_treewalk_sidm_interact(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf,
-                                                committed, expcount);
+                    sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed);
                 }
                 else
                 {
@@ -1349,15 +1340,21 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
                     if(nop->cannot_be_opened_locally)
                     {
-                        Terminate("SIDM-PRE: item=%d:  no=%d  now we should be able to open it!", item, no);
+                        Terminate("SIDM-SCA: item=%d:  no=%d  now we should be able to open it!", item, no);
                     }
                     else {
-                        pre_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed, expcount);
+                        sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed);
                     }
                 }
+
+                if (pdat.numngb > 0) {
+                    npnz++;
+                    totngbn += pdat.numngb;
+                }
+                sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav);
             }
             else {
-                D->mpi_printf("SIDM-CHECK-WARN-PRE: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
+                D->mpi_printf("SIDM-CHECK-WARN-SCA: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
                 break;
             }
         }
@@ -1383,66 +1380,31 @@ void gwalk::grav_tree_sidm(int &totscat) {
         max_ncycles++;
     }
 
+    if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM-SCATTER: Can't even process a single particle");
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
 
 //    printf("-- SIDM-CHECK: rank: %d, cur step=%d, pre scat\n", D->ThisTask, All.NumCurrentTiStep);
     double t1 = Logs.second();
-    D->mpi_printf("SIDM: treewalk pre are done, with %d cycles took %g sec\n", max_ncycles, Logs.timediff(t0, t1));
+    D->mpi_printf("SIDM: treewalk + scatter are done, with %d cycles took %g sec\n", max_ncycles, Logs.timediff(t0, t1));
 
-    ncount = 0;
-    NumOnWorkStack = 0;
-    getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
-    resultsExpVelSIDMGrav = (export_vel_sidm_grav *) Mem.mymalloc_clear("ResultsExpVelSIDMGrav",
-                                                                        (expcount + 5) * sizeof(export_vel_sidm_grav));
-    D->mpi_printf("SIDM-CHECK-SCAT: NumOnWorkStack: %d\n", NumOnWorkStack);
-    int item = 0;
-    expcount = 0;
-    int nonactTP = 0;
-    int totngbn = 0;
-    int npnz = 0;
-    while(item < NumOnWorkStack)
-    {
-        int committed = 8 * TREE_NUM_BEFORE_NODESPLIT;
-        int min_buffer_space = std::min<int>(MaxOnWorkStack - NumOnWorkStack, MaxOnFetchStack);
-        if(min_buffer_space >= committed)
-        {
-            int target     = WorkStack[item].Target;
-            int no         = WorkStack[item].Node;
-            int shmrank    = WorkStack[item].ShmRank;
-            int mintopleaf = WorkStack[item].MinTopLeafNode;
-            item++;
-
-            pinfo pdat;
-            int ptype = get_pinfo(target, pdat);
-            sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed);
-//            if (item > 0 && item < 10) printf("SIDM-CHECK: item: %d, ngbnum: %d\n", item, pdat.numngb);
-            if (pdat.numngb > 0) {
-                npnz++;
-                totngbn += pdat.numngb;
-            }
-            sidm_grav_scatter_kernel(pdat, totscat, expcount, nonactTP);
-        }
-        else {
-            D->mpi_printf("SIDM-CHECK-WARN-SCAT: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
-            break;
-        }
-    }
-
+    double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
     sumup_large_ints(1, &totngbn, &glob_totngbn, D->Communicator);
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
-
-    if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM-SCATTER: Can't even process a single particle");
+    double t4 = Logs.second();
+    D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
 
 //    printf("-- SIDM-CHECK: rank: %d, cur step=%d, after scat\n", D->ThisTask, All.NumCurrentTiStep);
 
+    double t5 = Logs.second();
+    int nfetloc = vecResExpFetchGrav.size();
     long long glob_expcount = 0;
-    sumup_large_ints(1, &expcount, &glob_expcount, D->Communicator);
-    D->mpi_printf("SIDM-Grav: number of sending exchange vel particle for fetching: %d\n", glob_expcount);
-//    if (expcount > 0) {
-    scatter_exchange_vel_grav(expcount);
-//    }
+    sumup_large_ints(1, &nfetloc, &glob_expcount, D->Communicator);
+    D->mpi_printf("SIDM: number of sending exchange vel particle for fetching: %d\n", glob_expcount);
+    scatter_exchange_vel_grav(vecResExpFetchGrav);
+    double t6 = Logs.second();
+    D->mpi_printf("SIDM: exporting fetched particles are done which took %g sec\n", Logs.timediff(t5, t6));
     Mem.myfree(resultsExpVelSIDMGrav);
 
     cleanup_shared_memory_access();
@@ -1452,22 +1414,19 @@ void gwalk::grav_tree_sidm(int &totscat) {
     Mem.myfree(Foreign_Nodes);
     Mem.myfree(StackToFetch);
 
-//    double t1 = Logs.second();
-//    D->mpi_printf("SIDM: treewalk pre are done, with %d cycles took %g sec\n", max_ncycles, Logs.timediff(t0, t1));
-
+    double t7 = Logs.second();
+    int ntploc = vecResTreePGra.size();
     long long glob_nonactTP = 0;
-    sumup_large_ints(1, &nonactTP, &glob_nonactTP, D->Communicator);
-    D->mpi_printf("SIDM-Grav: number of sending exchange vel treepoint particles for importing: %d\n", glob_nonactTP);
-//    if (nonactTP > 0) {
-        /* export vel for tree point particles for scattering */
-    scatter_ex_vel_treep_grav(nonactTP);
-//    }
+    sumup_large_ints(1, &ntploc, &glob_nonactTP, D->Communicator);
+    D->mpi_printf("SIDM: number of sending exchange vel treepoint particles for importing: %d\n", glob_nonactTP);
+    /* export vel for tree point particles for scattering */
+    scatter_ex_vel_treep_grav(vecResTreePGra);
+    double t8 = Logs.second();
+    D->mpi_printf("SIDM: exporting imported particles are done which took %g sec\n", Logs.timediff(t7, t8));
 
     double tb_sidm = Logs.second();
     D->mpi_printf("SIDM: scattering computation done which took %8.3f\n", Logs.timediff(ta_sidm, tb_sidm));
 
-    Mem.myfree(resExpVelNonActiveTreePGra);
-    Mem.myfree(ResultsActiveImported);
     Mem.myfree(ResultIndexList);
     Mem.myfree(WorkStack);
 

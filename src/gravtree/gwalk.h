@@ -14,6 +14,8 @@
 
 #include "gadgetconfig.h"
 
+#include <vector>
+
 #include "../mpi_utils/shared_mem_handler.h"
 
 #define MAX_NGBS_SIDM_GRAV 500000
@@ -186,7 +188,10 @@ class gwalk : public gravtree<simparticles>
                                 int committed, int &expcount);
   void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                       int committed);
-  void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat, int &expcount, int &nonactTP);
+
+    void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
+                                  std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                                  std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
   inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
   inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
