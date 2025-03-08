@@ -132,146 +132,121 @@ void gravtree<partset>::set_mesh_factors(void)
 #endif
 
 template <typename partset>
-void gravtree<partset>::scatter_exchange_vel_grav(int expcount) {
+void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
 
-    int *send_count = (int *) Mem.mymalloc_movable(&send_count, "send_count", sizeof(int) * D->NTask);
-    int *send_offset = (int *) Mem.mymalloc_movable(&send_offset, "send_offset", sizeof(int) * D->NTask);
-    int *recv_count = (int *) Mem.mymalloc_movable(&recv_count, "recv_count", sizeof(int) * D->NTask);
-    int *recv_offset = (int *) Mem.mymalloc_movable(&recv_offset, "tecv_offset", sizeof(int) * D->NTask);
+    int NTask = D->NTask;
 
-    for (int j = 0; j < D->NTask; j++) {
-        send_count[j] = 0;
-        recv_count[j] = 0;
+    std::vector<int> send_count(NTask, 0);
+    std::vector<int> send_offset(NTask, 0);
+    std::vector<int> recv_count(NTask, 0);
+    std::vector<int> recv_offset(NTask, 0);
+
+    // Count number of particles to exchange per task
+    for (const auto &result : vecResExpFetchGrav) {
+        recv_count[result.foreigntask]++;
     }
-    for (int i = 0; i < expcount; i++) {
-        int foreigntask = resultsExpVelSIDMGrav[i].foreigntask;
-        recv_count[foreigntask]++;
-    }
-    std::sort(resultsExpVelSIDMGrav, resultsExpVelSIDMGrav + expcount,
+
+    // Sort particles by task
+    std::sort(vecResExpFetchGrav.begin(), vecResExpFetchGrav.end(),
               [](const export_vel_sidm_grav &a, const export_vel_sidm_grav &b) {
                   return a.foreigntask < b.foreigntask;
               });
 
-    myMPI_Alltoall(recv_count, 1, MPI_INT, send_count, 1, MPI_INT, D->Communicator);
+    // Communicate counts
+    myMPI_Alltoall(recv_count.data(), 1, MPI_INT, send_count.data(), 1, MPI_INT, D->Communicator);
 
-    recv_offset[0] = 0;
-    send_offset[0] = 0;
-
+    // Calculate offsets
     int Nexport = 0;
-
-    for (int j = 0; j < D->NTask; j++) {
+    for (int j = 0; j < NTask; j++) {
+        send_offset[j] = (j == 0) ? 0 : send_offset[j - 1] + send_count[j - 1];
+        recv_offset[j] = (j == 0) ? 0 : recv_offset[j - 1] + recv_count[j - 1];
         Nexport += send_count[j];
-        if (j > 0) {
-            send_offset[j] = send_offset[j - 1] + send_count[j - 1];
-            recv_offset[j] = recv_offset[j - 1] + recv_count[j - 1];
-        }
     }
 
-    export_vel_sidm_grav *tmp_results = (export_vel_sidm_grav *) Mem.mymalloc("tmp_results",
-                                                                              Nexport * sizeof(export_vel_sidm_grav));
+    // Temporary buffer for MPI exchange
+    std::vector<export_vel_sidm_grav> tmp_results(Nexport);
 
-    /* exchange  data */
+    // MPI exchange data
     for (int ngrp = 1; ngrp < (1 << D->PTask); ngrp++) {
         int recvTask = D->ThisTask ^ ngrp;
 
-        if (recvTask < D->NTask) {
-            if (send_count[recvTask] > 0 || recv_count[recvTask] > 0) {
-                myMPI_Sendrecv(&resultsExpVelSIDMGrav[recv_offset[recvTask]],
-                               recv_count[recvTask] * sizeof(export_vel_sidm_grav), MPI_BYTE, recvTask, TAG_EX_VEL_SIDM,
-                               &tmp_results[send_offset[recvTask]], send_count[recvTask] * sizeof(export_vel_sidm_grav),
-                               MPI_BYTE, recvTask, TAG_EX_VEL_SIDM, D->Communicator, MPI_STATUS_IGNORE);
-            }
+        if (recvTask < NTask && (send_count[recvTask] > 0 || recv_count[recvTask] > 0)) {
+            myMPI_Sendrecv(&vecResExpFetchGrav[recv_offset[recvTask]],
+                           recv_count[recvTask] * sizeof(export_vel_sidm_grav), MPI_BYTE, recvTask, TAG_EX_VEL_SIDM,
+                           &tmp_results[send_offset[recvTask]],
+                           send_count[recvTask] * sizeof(export_vel_sidm_grav), MPI_BYTE, recvTask, TAG_EX_VEL_SIDM,
+                           D->Communicator, MPI_STATUS_IGNORE);
         }
     }
-    for (int i = 0; i < Nexport; i++) {
-        int shmrank = tmp_results[i].shmrank;
-        int handle = tmp_results[i].handle;
-        int p = tmp_results[i].p;
-        particle_data *ptr = (particle_data *) Shmem.get_Pp(shmrank, handle) + p;
-        ptr->Vel[0] = tmp_results[i].Vel[0];
-        ptr->Vel[1] = tmp_results[i].Vel[1];
-        ptr->Vel[2] = tmp_results[i].Vel[2];
-    }
 
-    Mem.myfree(tmp_results);
-    Mem.myfree(recv_offset);
-    Mem.myfree(recv_count);
-    Mem.myfree(send_offset);
-    Mem.myfree(send_count);
+    // Update particle velocities
+    for (const auto &result : tmp_results) {
+        int shmrank = result.shmrank;
+        int handle = result.handle;
+        int p = result.p;
+
+        particle_data *ptr = (particle_data *) Shmem.get_Pp(shmrank, handle) + p;
+        ptr->Vel[0] = result.Vel[0];
+        ptr->Vel[1] = result.Vel[1];
+        ptr->Vel[2] = result.Vel[2];
+    }
 }
 
 template<typename partset>
-void gravtree<partset>::scatter_ex_vel_treep_grav(int nonactTP) {
+void gravtree<partset>::scatter_ex_vel_treep_grav(std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra) {
 
-    int *send_count = (int *) Mem.mymalloc_movable(&send_count, "send_count", sizeof(int) * D->NTask);
-    int *send_offset = (int *) Mem.mymalloc_movable(&send_offset, "send_offset", sizeof(int) * D->NTask);
-    int *recv_count = (int *) Mem.mymalloc_movable(&recv_count, "recv_count", sizeof(int) * D->NTask);
-    int *recv_offset = (int *) Mem.mymalloc_movable(&recv_offset, "tecv_offset", sizeof(int) * D->NTask);
+    int NTask = D->NTask;
 
-    for (int j = 0; j < D->NTask; j++) {
-        send_count[j] = 0;
-        recv_count[j] = 0;
+    std::vector<int> send_count(NTask, 0);
+    std::vector<int> send_offset(NTask, 0);
+    std::vector<int> recv_count(NTask, 0);
+    std::vector<int> recv_offset(NTask, 0);
+
+    for (auto &result : vecResTreePGra) {
+        int num = result.n;
+        result.index_foreign = Points[num].index;
+        recv_count[result.foreignTask]++;
     }
 
-    for (int i = 0; i < nonactTP; i++) {
-        int num = resExpVelNonActiveTreePGra[i].n;
-        resExpVelNonActiveTreePGra[i].index_foreign = Points[num].index;
-        int foreigntask = resExpVelNonActiveTreePGra[i].foreignTask;
-        recv_count[foreigntask]++;
-    }
-    std::sort(resExpVelNonActiveTreePGra, resExpVelNonActiveTreePGra + nonactTP,
+    std::sort(vecResTreePGra.begin(), vecResTreePGra.end(),
               [](const export_vel_nonactive_treepoint_grav &a, const export_vel_nonactive_treepoint_grav &b) {
                   return a.foreignTask < b.foreignTask;
               });
 
-    myMPI_Alltoall(recv_count, 1, MPI_INT, send_count, 1, MPI_INT, D->Communicator);
-
-    recv_offset[0] = 0;
-    send_offset[0] = 0;
+    myMPI_Alltoall(recv_count.data(), 1, MPI_INT, send_count.data(), 1, MPI_INT, D->Communicator);
 
     int Nexport = 0;
-
-    for (int j = 0; j < D->NTask; j++) {
+    for (int j = 0; j < NTask; j++) {
+        send_offset[j] = (j == 0) ? 0 : send_offset[j - 1] + send_count[j - 1];
+        recv_offset[j] = (j == 0) ? 0 : recv_offset[j - 1] + recv_count[j - 1];
         Nexport += send_count[j];
-        if (j > 0) {
-            send_offset[j] = send_offset[j - 1] + send_count[j - 1];
-            recv_offset[j] = recv_offset[j - 1] + recv_count[j - 1];
-        }
     }
 
-    export_vel_nonactive_treepoint_grav *tmp_results =
-            (export_vel_nonactive_treepoint_grav *) Mem.mymalloc("tmp_results",
-                                                                 Nexport * sizeof(export_vel_nonactive_treepoint_grav));
+    std::vector<export_vel_nonactive_treepoint_grav> tmp_results(Nexport);
 
-    /* exchange  data */
     for (int ngrp = 1; ngrp < (1 << D->PTask); ngrp++) {
         int recvTask = D->ThisTask ^ ngrp;
 
-        if (recvTask < D->NTask) {
-            if (send_count[recvTask] > 0 || recv_count[recvTask] > 0) {
-                myMPI_Sendrecv(&resExpVelNonActiveTreePGra[recv_offset[recvTask]],
-                               recv_count[recvTask] * sizeof(export_vel_nonactive_treepoint_grav),
-                               MPI_BYTE, recvTask, TAG_EX_VEL_SIDM_B, &tmp_results[send_offset[recvTask]],
-                               send_count[recvTask] * sizeof(export_vel_nonactive_treepoint_grav), MPI_BYTE, recvTask,
-                               TAG_EX_VEL_SIDM_B, D->Communicator,
-                               MPI_STATUS_IGNORE);
-            }
+        if (recvTask < NTask && (send_count[recvTask] > 0 || recv_count[recvTask] > 0)) {
+            myMPI_Sendrecv(&vecResTreePGra[recv_offset[recvTask]],
+                           recv_count[recvTask] * sizeof(export_vel_nonactive_treepoint_grav),
+                           MPI_BYTE, recvTask, TAG_EX_VEL_SIDM_B,
+                           &tmp_results[send_offset[recvTask]],
+                           send_count[recvTask] * sizeof(export_vel_nonactive_treepoint_grav),
+                           MPI_BYTE, recvTask, TAG_EX_VEL_SIDM_B,
+                           D->Communicator, MPI_STATUS_IGNORE);
         }
     }
 
-    for (int i = 0; i < Nexport; i++) {
-        int target = tmp_results[i].index_foreign;
+    for (const auto &result : tmp_results) {
+        int target = result.index_foreign;
         for (int k = 0; k < 3; k++) {
-            Tp->P[target].Vel[k] = tmp_results[i].Vel[k];
-            if(costFlagSIDM) Tp->P[target].GravCost += tmp_results[i].GravCost;
+            Tp->P[target].Vel[k] = result.Vel[k];
+        }
+        if (costFlagSIDM) {
+            Tp->P[target].GravCost += result.GravCost;
         }
     }
-
-    Mem.myfree(tmp_results);
-    Mem.myfree(recv_offset);
-    Mem.myfree(recv_count);
-    Mem.myfree(send_offset);
-    Mem.myfree(send_count);
 }
 
 template <typename partset>
