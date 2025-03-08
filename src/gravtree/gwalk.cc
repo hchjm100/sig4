@@ -1359,7 +1359,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
             }
         }
 
-        if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM-PRE: Can't even process a single particle");
+        if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM: Can't even process a single particle");
 
         TIMER_STOP(CPU_SIDM_WALK);
 
@@ -1380,7 +1380,6 @@ void gwalk::grav_tree_sidm(int &totscat) {
         max_ncycles++;
     }
 
-    if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM-SCATTER: Can't even process a single particle");
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
 
 //    printf("-- SIDM-CHECK: rank: %d, cur step=%d, pre scat\n", D->ThisTask, All.NumCurrentTiStep);
@@ -1405,7 +1404,6 @@ void gwalk::grav_tree_sidm(int &totscat) {
     scatter_exchange_vel_grav(vecResExpFetchGrav);
     double t6 = Logs.second();
     D->mpi_printf("SIDM: exporting fetched particles are done which took %g sec\n", Logs.timediff(t5, t6));
-    Mem.myfree(resultsExpVelSIDMGrav);
 
     cleanup_shared_memory_access();
 
