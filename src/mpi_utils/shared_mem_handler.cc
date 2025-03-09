@@ -564,6 +564,7 @@ void shmem::deal_with_gravity_node_request(char *message, int length, int source
               expoints->Mass      = pointsp->Mass;
               expoints->Type      = pointsp->Type;
               expoints->OldAcc    = pointsp->OldAcc;
+              expoints->foreigntask = -1;  // todo: need to fix afterwards
 #if NSOFTCLASSES > 1
               expoints->SofteningClass = pointsp->SofteningClass;
 #endif

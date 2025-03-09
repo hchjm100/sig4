@@ -878,8 +878,8 @@ void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type,
                     sidm_gwalk_open_node(
                             pdat, i, ptype, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT, vecNgbSIDM);
                 else {
-                    D->mpi_printf("SIDM-Grav: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)",
-                              min_buffer_space, committed, TREE_NUM_BEFORE_NODESPLIT);
+//                    D->mpi_printf("SIDM-Grav: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)\n",
+//                              min_buffer_space, committed, TREE_NUM_BEFORE_NODESPLIT);
                     tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
                 }
             }
@@ -1109,7 +1109,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
             nwfet.Vel[0] = target_dat->Vel[0];
             nwfet.Vel[1] = target_dat->Vel[1];
             nwfet.Vel[2] = target_dat->Vel[2];
-            nwfet.foreigntask = target_dat->foreigntask;
+            if (nwfet.foreigntask != -1) nwfet.foreigntask = target_dat->foreigntask;
             nwfet.shmrank = target_dat->shmrank;
             nwfet.handle = target_dat->handle;
             nwfet.p = target_dat->p;
@@ -1301,7 +1301,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
             }
             else {
-                D->mpi_printf("SIDM-CHECK-WARN-SCA: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
+//                D->mpi_printf("SIDM-CHECK-WARN-SCA: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
                 break;
             }
         }
