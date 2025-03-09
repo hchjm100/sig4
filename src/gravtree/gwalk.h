@@ -173,6 +173,19 @@ class gwalk : public gravtree<simparticles>
         int shmrank;    /* corresponding local shared memory rank */
         int handle;
         int p;          /* this particle's position */
+
+        // Constructor for LOCAL_PARTICLE, TREEPOINT_PARTICLE and FETCHED_PARTICLE
+        ngbdata_sidm_grav(const MyIntPosType ip[3], const MyFloat v[3], MyDouble m,
+                          unsigned char t, signed char tb, int p_t, int f_task,
+                          int s_rank, int hdl, int pp)
+                : Mass(m), Type(t), TimeBinGrav(tb), p_type(p_t),
+                  foreigntask(f_task), shmrank(s_rank), handle(hdl), p(pp)
+        {
+            for (int i = 0; i < 3; ++i) {
+                IntPos[i] = ip[i];
+                Vel[i] = v[i];
+            }
+        }
     };
 
     ngbdata_sidm_grav *Ngb_sidm_dat_grav;
@@ -181,17 +194,20 @@ class gwalk : public gravtree<simparticles>
                               int &expcount);
     inline void pre_gwalk_open_node(
             const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed, int &expcount);
-  inline void sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed);
+
+    inline void sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
+                                     std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
   void gravity_force_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                               int committed, int &expcount);
     void grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                                 int committed, int &expcount);
   void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
-                      int committed);
+                      int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
 
     void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-                                  std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
+                                  std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
+                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
 
   inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
   inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
@@ -200,7 +216,9 @@ class gwalk : public gravtree<simparticles>
   inline void evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype, int no_task,
                                                      int &expcount);
     inline void eval_pre_pp_interaction(const pinfo &pdat, const int no, const char jtype, int no_task, int &expcount);
-  inline void sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int no_task);
+
+    inline void sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int no_task,
+                                              std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
   double get_Wij(double h, double dr);
 };
 
