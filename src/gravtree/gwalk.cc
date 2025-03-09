@@ -45,7 +45,10 @@
  *  short-range part.
  */
 
-inline void gwalk::sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int shmrank) {
+inline void gwalk::sidm_grav_eval_pp_interaction(
+        pinfo &pdat, const int no, const char jtype, int shmrank, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
+
+    if (vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-Grav: vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV");
 
     if(jtype == NODE_TYPE_LOCAL_PARTICLE)
     {
@@ -62,21 +65,11 @@ inline void gwalk::sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, cons
         if (std::fabs(posdiff[0]) > pdat.typicalDist || std::fabs(posdiff[1]) > pdat.typicalDist ||
             std::fabs(posdiff[2]) > pdat.typicalDist)
             return;
-        if (pdat.numngb >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-Grav: pdat.numngb >= MAX_NGBS_SIDM_GRAV");
         if ((pdat.intpos[0] == P->IntPos[0]) && (pdat.intpos[1] == P->IntPos[1]) &&
             (pdat.intpos[2] == P->IntPos[2])) return;
 
-        int n = pdat.numngb++;
-        for (int i = 0; i < 3; i++) {
-            Ngb_sidm_dat_grav[n].IntPos[i] = P->IntPos[i];
-            Ngb_sidm_dat_grav[n].Vel[i] = P->Vel[i];
-        }
-        Ngb_sidm_dat_grav[n].Mass = P->getMass();
-        Ngb_sidm_dat_grav[n].Type = P->getType();
-        Ngb_sidm_dat_grav[n].TimeBinGrav = P->getTimeBinGrav();
-        Ngb_sidm_dat_grav[n].p_type = NODE_TYPE_LOCAL_PARTICLE;
-        Ngb_sidm_dat_grav[n].shmrank = shmrank;
-        Ngb_sidm_dat_grav[n].p = no;
+        vecNgbSIDM.emplace_back(P->IntPos, P->Vel, P->getMass(), P->getType(), P->getTimeBinGrav(),
+                                NODE_TYPE_LOCAL_PARTICLE, 0, shmrank, 0, no);
     }
     else if(jtype == NODE_TYPE_TREEPOINT_PARTICLE)
     {
@@ -94,22 +87,11 @@ inline void gwalk::sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, cons
         if (std::fabs(posdiff[0]) > pdat.typicalDist || std::fabs(posdiff[1]) > pdat.typicalDist ||
             std::fabs(posdiff[2]) > pdat.typicalDist)
             return;
-        if (pdat.numngb >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-Grav: pdat.numngb >= MAX_NGBS_SIDM_GRAV");
         if ((pdat.intpos[0] == Pointp->IntPos[0]) && (pdat.intpos[1] == Pointp->IntPos[1]) &&
             (pdat.intpos[2] == Pointp->IntPos[2])) return;
 
-        int num = pdat.numngb++;
-        for (int i = 0; i < 3; i++) {
-            Ngb_sidm_dat_grav[num].IntPos[i] = Pointp->IntPos[i];
-            Ngb_sidm_dat_grav[num].Vel[i] = Pointp->Vel[i];
-        }
-        Ngb_sidm_dat_grav[num].Mass = Pointp->Mass;
-        Ngb_sidm_dat_grav[num].Type = Pointp->Type;
-        Ngb_sidm_dat_grav[num].TimeBinGrav = Pointp->TimeBinGrav;
-        Ngb_sidm_dat_grav[num].p_type = NODE_TYPE_TREEPOINT_PARTICLE;
-        Ngb_sidm_dat_grav[num].shmrank = shmrank;
-        Ngb_sidm_dat_grav[num].p = n;
-        Ngb_sidm_dat_grav[num].foreigntask = Pointp->foreignTask;
+        vecNgbSIDM.emplace_back(Pointp->IntPos, Pointp->Vel, Pointp->Mass, Pointp->Type, Pointp->TimeBinGrav,
+                                NODE_TYPE_TREEPOINT_PARTICLE, Pointp->foreignTask, shmrank, 0, n);
     }
     else /* a point that was fetched */
     {
@@ -127,23 +109,12 @@ inline void gwalk::sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, cons
         if (std::fabs(posdiff[0]) > pdat.typicalDist || std::fabs(posdiff[1]) > pdat.typicalDist ||
             std::fabs(posdiff[2]) > pdat.typicalDist)
             return;
-        if (pdat.numngb >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-Grav: pdat.numngb >= MAX_NGBS_SIDM_GRAV");
         if ((pdat.intpos[0] == foreignpoint->IntPos[0]) && (pdat.intpos[1] == foreignpoint->IntPos[1]) &&
             (pdat.intpos[2] == foreignpoint->IntPos[2])) return;
 
-        int num = pdat.numngb++;
-        for (int i = 0; i < 3; i++) {
-            Ngb_sidm_dat_grav[num].IntPos[i] = foreignpoint->IntPos[i];
-            Ngb_sidm_dat_grav[num].Vel[i] = foreignpoint->Vel[i];
-        }
-        Ngb_sidm_dat_grav[num].Mass = foreignpoint->Mass;
-        Ngb_sidm_dat_grav[num].Type = foreignpoint->Type;
-        Ngb_sidm_dat_grav[num].TimeBinGrav = foreignpoint->TimeBinGrav;
-        Ngb_sidm_dat_grav[num].p_type = NODE_TYPE_FETCHED_PARTICLE;
-        Ngb_sidm_dat_grav[num].foreigntask = foreignpoint->foreigntask;
-        Ngb_sidm_dat_grav[num].shmrank = foreignpoint->shmrank;
-        Ngb_sidm_dat_grav[num].handle = foreignpoint->handle;
-        Ngb_sidm_dat_grav[num].p = foreignpoint->p;
+        vecNgbSIDM.emplace_back(foreignpoint->IntPos, foreignpoint->Vel, foreignpoint->Mass, foreignpoint->Type,
+                                foreignpoint->TimeBinGrav, NODE_TYPE_FETCHED_PARTICLE, foreignpoint->foreigntask,
+                                foreignpoint->shmrank, foreignpoint->handle, foreignpoint->p);
     }
 }
 
@@ -659,7 +630,7 @@ inline int gwalk::evaluate_particle_node_opening_criterion_and_interaction(const
 }
 
 inline void gwalk::sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode,
-                                        int committed) {
+                                        int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
     /* open node */
     int p                 = nop->nextnode;
     unsigned char shmrank = nop->nextnode_shmrank;
@@ -721,7 +692,7 @@ inline void gwalk::sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode
                     EndOfTreePoints, EndOfForeignNodes, shmrank);
         }
 
-        sidm_walk_grav(pdat, i, p, ptype, type, shmrank, mintopleafnode, committed);
+        sidm_walk_grav(pdat, i, p, ptype, type, shmrank, mintopleafnode, committed, vecNgbSIDM);
 
         p       = next;
         shmrank = next_shmrank;
@@ -862,10 +833,10 @@ inline void gwalk::gwalk_open_node(const pinfo &pdat, int i, char ptype, gravnod
 }
 
 void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank,
-                           int mintopleafnode, int committed) {
+                           int mintopleafnode, int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
     if(no_type <= NODE_TYPE_FETCHED_PARTICLE)  // we are interacting with a particle
     {
-        sidm_grav_eval_pp_interaction(pdat, no, no_type, shmrank);
+        sidm_grav_eval_pp_interaction(pdat, no, no_type, shmrank, vecNgbSIDM);
     }
     else  // we are interacting with a node
     {
@@ -886,17 +857,30 @@ void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type,
         {
             if(nop->cannot_be_opened_locally.load(std::memory_order_acquire))
             {
-                Terminate("SIDM-Grav: nop cannot_be_opened_locally");
+                // are we in the same shared memory node?
+                if(Shmem.GetNodeIDForSimulCommRank[nop->OriginTask] == Shmem.GetNodeIDForSimulCommRank[D->ThisTask])
+                {
+                    Terminate("SIDM-1: this should not happen any more");
+                }
+                else
+                {
+                    tree_add_to_fetch_stack(nop, no, shmrank);  // will only add unique copies
+
+                    tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
+                }
             }
             else
             {
-                int min_buffer_space = std::min<int>(MaxOnWorkStack - NumOnWorkStack, MaxOnFetchStack);
+                int min_buffer_space =
+                        std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack), MaxOnFetchStack - NumOnFetchStack);
 
                 if(min_buffer_space >= committed + 8 * TREE_NUM_BEFORE_NODESPLIT)
-                    sidm_gwalk_open_node(pdat, i, ptype, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT);
+                    sidm_gwalk_open_node(
+                            pdat, i, ptype, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT, vecNgbSIDM);
                 else {
-                    Terminate("SIDM-Grav: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)",
+                    D->mpi_printf("SIDM-Grav: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)",
                               min_buffer_space, committed, TREE_NUM_BEFORE_NODESPLIT);
+                    tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
                 }
             }
         }
@@ -1020,39 +1004,21 @@ void gwalk::gravity_force_interact(const pinfo &pdat, int i, int no, char ptype,
 
 void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                      std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-                                     std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
-
+                                     std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
+                                     std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
-    /* the particles needs to be active */
-//    if (pdat.timeBinGrav > All.HighestActiveTimeBin) {
-//        D->mpi_printf("SIDM: pdat->timeBinGrav(%d) > All.HighestActiveTimeBin(%d)", pdat.timeBinGrav,
-//                      All.HighestActiveTimeBin);
-//    }
-
     bool zero_ti = false;
-    int totNgb = pdat.numngb;
-    int *randList = (int *) Mem.mymalloc("rand_list", totNgb * sizeof(int));
-    get_rand_list(randList, totNgb);
+    int totNgb = vecNgbSIDM.size();
+    std::vector<int> randList(totNgb);
+    get_rand_list(randList.data(), totNgb);
     int timebin = pdat.timeBinGrav;
     integertime tstart, tend, ti_step = timebin ? (((integertime) 1) << timebin) : 0;
     if (ti_step == 0) zero_ti = true;
 
     for (int n = 0; n < totNgb; n++) {
-        ngbdata_sidm_grav *target_dat = &Ngb_sidm_dat_grav[randList[n]];
-
-//        if ((All.NumCurrentTiStep >= 1700 && All.NumCurrentTiStep <= 1750) ||
-//            (All.NumCurrentTiStep >= 3300 && All.NumCurrentTiStep <= 3350) ||
-//            (All.NumCurrentTiStep >= 4400 && All.NumCurrentTiStep <= 4450) ||
-//            (All.NumCurrentTiStep >= 5500 && All.NumCurrentTiStep <= 5550) ||
-//            (All.NumCurrentTiStep >= 11000 && All.NumCurrentTiStep <= 11050) ||
-//            (All.NumCurrentTiStep >= 16400 && All.NumCurrentTiStep <= 16450)) {
-//            D->mpi_printf("SIDM-CHECK-PRE: pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, "
-//                          "target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f\n",
-//                          pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0],
-//                          target_dat->Vel[1], target_dat->Vel[2]);
-//        }
+        ngbdata_sidm_grav *target_dat = &vecNgbSIDM[randList[n]];
 
         double posdiff[3];
         /* converts the integer distance to double point */
@@ -1107,11 +1073,6 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
 
         double randgsl = gsl_rng_uniform(random_generator);
 
-//        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
-//               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
-//               pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0], target_dat->Vel[1],
-//               target_dat->Vel[2], pdat.typicalDist);
-
         if (randgsl > Probij / 2) continue;
 
 //        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
@@ -1143,18 +1104,6 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
 
         totscat++;
 
-//        if ((All.NumCurrentTiStep >= 1700 && All.NumCurrentTiStep <= 1750) ||
-//            (All.NumCurrentTiStep >= 3300 && All.NumCurrentTiStep <= 3350) ||
-//            (All.NumCurrentTiStep >= 4400 && All.NumCurrentTiStep <= 4450) ||
-//            (All.NumCurrentTiStep >= 5500 && All.NumCurrentTiStep <= 5550) ||
-//            (All.NumCurrentTiStep >= 11000 && All.NumCurrentTiStep <= 11050) ||
-//            (All.NumCurrentTiStep >= 16400 && All.NumCurrentTiStep <= 16450)) {
-//            D->mpi_printf("SIDM-CHECK-LAT: pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, "
-//                          "target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f\n",
-//                          pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0],
-//                          target_dat->Vel[1], target_dat->Vel[2]);
-//        }
-
         if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
             export_vel_sidm_grav nwfet;
             nwfet.Vel[0] = target_dat->Vel[0];
@@ -1174,7 +1123,6 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
             P->Vel[2] = target_dat->Vel[2];
         } else if (target_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
             int p = target_dat->p;
-//            int num = nonactTP++;
             export_vel_nonactive_treepoint_grav nwtp;
             for (int i = 0; i < 3; i++) {
                 nwtp.Vel[i] = target_dat->Vel[i];
@@ -1191,7 +1139,6 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         particle_data *bullet_dat = &Tp->P[pdat.bullet];
         for (int i = 0; i < 3; i++) bullet_dat->Vel[i] = pdat.bulletVel[i];
     } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
-//        int num = nonactTP++;
         export_vel_nonactive_treepoint_grav nwtp;
         for (int i = 0; i < 3; i++) {
             nwtp.Vel[i] = pdat.bulletVel[i];
@@ -1203,9 +1150,6 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
     } else {
         Terminate("SIDM-Grav: illegal parType: %d", pdat.parType);
     }
-
-    Mem.myfree(randList);
-//    if (!zero_ti && totNgb > 0) totscat++;
 }
 
 double gwalk::get_Wij(double h, double dr) {
@@ -1225,21 +1169,20 @@ void gwalk::get_rand_list(int *randList, int tot) {
     }
     std::random_device rd;
     std::mt19937 gen(rd());
-
     std::shuffle(randList, randList + tot, gen);
-
     check_rand_list(randList, tot);
 }
 
 void gwalk::check_rand_list(int *randList, int tot) {
-    int *seen = (int *) Mem.mymalloc("check_list", tot * sizeof(int));
-    for (int i = 0; i < tot; i++) seen[i] = 0;
+    std::vector<int> seen(tot, 0);
     for (int i = 0; i < tot; i++) {
-        if (randList[i] < 0 || randList[i] >= tot) Terminate("SIDM: randList[i] < 0 || randList[i] >= tot");
-        if (seen[i] == 1) Terminate("SIDM: seen[i] == 1 which means (seen[i] = %d) appears twice at least", seen[i]);
-        seen[i] = 1;
+        if (randList[i] < 0 || randList[i] >= tot)
+            Terminate("SIDM: randList[i] < 0 || randList[i] >= tot");
+        if (seen[randList[i]] == 1)
+            Terminate("SIDM: seen[randList[i]] == 1 which means (randList[i] = %d) appears twice at least",
+                      randList[i]);
+        seen[randList[i]] = 1;
     }
-    Mem.myfree(seen);
 }
 
 void gwalk::grav_tree_sidm(int &totscat) {
@@ -1262,7 +1205,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     ResultIndexList = (int *)Mem.mymalloc("ResultIndexList", NumPartImported * sizeof(int));
 
     int ncount = 0;
-    bool sidmCount = true;
+    bool sidmCount = false;
     long long glob_NumOnWorkStack = 0;
     getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
 
@@ -1289,7 +1232,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     Foreign_Points = (foreign_gravpoint_data *)Mem.mymalloc_movable(&Foreign_Points, "Foreign_Points",
                                                                     MaxForeignPoints * sizeof(foreign_gravpoint_data));
 
-    Ngb_sidm_dat_grav = (ngbdata_sidm_grav *) Mem.mymalloc("NgbSIDMDatGrav", MAX_NGBS_SIDM_GRAV * sizeof(ngbdata_sidm_grav));
+    std::vector<ngbdata_sidm_grav> vecNgbSIDM;
+    vecNgbSIDM.reserve(MAX_NGBS_SIDM_GRAV);
 
     tree_initialize_leaf_node_access_info();
 
@@ -1327,11 +1271,13 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
                 pinfo pdat;
                 int ptype = get_pinfo(target, pdat);
+                vecNgbSIDM.clear();
 
                 if(no == MaxPart)
                 {
                     // we have a pristine particle that's processed for the first time
-                    sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed);
+                    sidm_walk_grav(
+                            pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed, vecNgbSIDM);
                 }
                 else
                 {
@@ -1343,15 +1289,16 @@ void gwalk::grav_tree_sidm(int &totscat) {
                         Terminate("SIDM-SCA: item=%d:  no=%d  now we should be able to open it!", item, no);
                     }
                     else {
-                        sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed);
+                        sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed, vecNgbSIDM);
                     }
                 }
 
-                if (pdat.numngb > 0) {
+                int nngbloc = vecNgbSIDM.size();
+                if (nngbloc > 0) {
                     npnz++;
-                    totngbn += pdat.numngb;
+                    totngbn += nngbloc;
                 }
-                sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav);
+                sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
             }
             else {
                 D->mpi_printf("SIDM-CHECK-WARN-SCA: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
@@ -1407,7 +1354,6 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     cleanup_shared_memory_access();
 
-    Mem.myfree(Ngb_sidm_dat_grav);
     Mem.myfree(Foreign_Points);
     Mem.myfree(Foreign_Nodes);
     Mem.myfree(StackToFetch);
@@ -1733,8 +1679,8 @@ void gwalk::gravity_tree(int timebin, int &totscat)
 }
 
 void gwalk::getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount) {
-    for (int i = 0; i < Tp->NumPart; i++) {
-        int target = i;
+    for (int i = 0; i < Tp->TimeBinsGravity.NActiveParticles; i++) {
+        int target = Tp->TimeBinsGravity.ActiveParticleList[i];
 
         // if we have exported particles, we need to explicitly check whether this particle is among them
         if (NumPartExported > 0) {
