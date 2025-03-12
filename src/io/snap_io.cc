@@ -487,6 +487,8 @@ void snap_io::snap_init_domain_mapping(void)
     if(-xyz_glob[j + 3] - xyz_glob[j] > Sp->RegionLen)
       Sp->RegionLen = -xyz_glob[j + 3] - xyz_glob[j];
 
+  Sp->WhlDomainLen = Sp->RegionLen;
+  Sp->WhlDomainLen *= 1.001;
   Sp->RegionLen *= 4.0;
 
   mpi_printf("READIC: Initial root node size: %g\n", Sp->RegionLen);

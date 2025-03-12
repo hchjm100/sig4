@@ -176,19 +176,22 @@ void shmem::shared_memory_handler(void)
             Terminate("num_tree_info > MAX_TREE_INFOS");
 
           size_t *sizep   = ((size_t *)message);
-          size_t sizes[4] = {sizep[0], sizep[1], sizep[2], sizep[3]};
+          size_t sizes[5] = {sizep[0], sizep[1], sizep[2], sizep[3], sizep[4]};
           Mem.myfree(message);
 
           tree_info[handle].NodeLevel_storage   = (char *)Mem.mymalloc("NodeLevel_storage", sizes[0]);
-          tree_info[handle].NodeSibling_storage = (char *)Mem.mymalloc("NodeSibling_storage", sizes[1]);
-          tree_info[handle].NodeIndex_storage   = (char *)Mem.mymalloc("NodeIndex_storage", sizes[2]);
-          tree_info[handle].TopNodes_storage    = (char *)Mem.mymalloc("TopNodes_storage", sizes[3]);
+          tree_info[handle].NodeSideLen_storage = (char *)Mem.mymalloc("NodeSideLen_storage", sizes[1]);
+          tree_info[handle].NodeSibling_storage = (char *)Mem.mymalloc("NodeSibling_storage", sizes[2]);
+          tree_info[handle].NodeIndex_storage   = (char *)Mem.mymalloc("NodeIndex_storage", sizes[3]);
+          tree_info[handle].TopNodes_storage    = (char *)Mem.mymalloc("TopNodes_storage", sizes[4]);
 
-          ptrdiff_t off[4] = {
-              ((char *)tree_info[handle].NodeLevel_storage - Mem.Base), ((char *)tree_info[handle].NodeSibling_storage - Mem.Base),
-              ((char *)tree_info[handle].NodeIndex_storage - Mem.Base), ((char *)tree_info[handle].TopNodes_storage - Mem.Base)};
+            ptrdiff_t off[5] = {((char *) tree_info[handle].NodeLevel_storage - Mem.Base),
+                                ((char *) tree_info[handle].NodeSideLen_storage - Mem.Base),
+                                ((char *) tree_info[handle].NodeSibling_storage - Mem.Base),
+                                ((char *) tree_info[handle].NodeIndex_storage - Mem.Base),
+                                ((char *) tree_info[handle].TopNodes_storage - Mem.Base)};
 
-          MPI_Send(off, 4 * sizeof(ptrdiff_t), MPI_BYTE, source, TAG_TOPNODE_OFFSET, MPI_COMM_WORLD);
+          MPI_Send(off, 5 * sizeof(ptrdiff_t), MPI_BYTE, source, TAG_TOPNODE_OFFSET, MPI_COMM_WORLD);
 
           MPI_Send(&handle, 1, MPI_INT, source, TAG_N, MPI_COMM_WORLD);
         }
@@ -205,6 +208,7 @@ void shmem::shared_memory_handler(void)
           Mem.myfree(tree_info[handle].NodeIndex_storage);
           Mem.myfree(tree_info[handle].NodeSibling_storage);
           Mem.myfree(tree_info[handle].NodeLevel_storage);
+          Mem.myfree(tree_info[handle].NodeSideLen_storage);
         }
       else if(tag == TAG_DRIFT_INIT)  // make the shared memory handler update All and init the local drift tables
         {

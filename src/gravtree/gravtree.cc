@@ -185,10 +185,11 @@ void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_gr
         int handle = result.handle;
         int p = result.p;
 
-        particle_data *ptr = (particle_data *) Shmem.get_Pp(shmrank, handle) + p;
-        ptr->Vel[0] = result.Vel[0];
-        ptr->Vel[1] = result.Vel[1];
-        ptr->Vel[2] = result.Vel[2];
+        // todo: need to be fixed
+//        particle_data *ptr = (particle_data *) Shmem.get_Pp(shmrank, handle) + p;
+//        ptr->Vel[0] = result.Vel[0];
+//        ptr->Vel[1] = result.Vel[1];
+//        ptr->Vel[2] = result.Vel[2];
     }
 }
 

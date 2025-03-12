@@ -224,6 +224,7 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_construct(voi
       nfreep->sibling          = -1;
       nfreep->father           = -1;
       nfreep->level            = 0;
+      nfreep->sideLen = Tp->WhlDomainLen;
       nfreep->sibling_shmrank  = TreeSharedMem_ThisTask;
       nfreep->nextnode_shmrank = TreeSharedMem_ThisTask;
 
@@ -232,6 +233,7 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_construct(voi
 
       NodeIndex[0]   = NextFreeNode;
       NodeLevel[0]   = 0;
+      NodeSideLen[0] = Tp->WhlDomainLen;
       NodeSibling[0] = -1;
       NumNodes       = 1;
       NextFreeNode++;
@@ -242,8 +244,8 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_construct(voi
        * pseudo-particles at the right place.
        */
 
-      if(create_empty_nodes(MaxPart, 1, 0, 1, -1, 0, 0, 0) < 0)
-        return -2;
+        if (create_empty_nodes(MaxPart, 1, 0.5 * (Tp->WhlDomainLen), 0, 1, -1, 0, 0, 0) < 0)
+            return -2;
     }
 
   MPI_Bcast(&NumNodes, 1, MPI_INT, 0, D->Communicator);
@@ -425,6 +427,7 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_construct(voi
       int no              = D->ListOfTopleaves[D->FirstTopleafOfTask[D->ThisTask] + n];
       int th              = NodeIndex[no];
       unsigned char level = NodeLevel[no];
+      double sideLen = NodeSideLen[no];
       int sibling         = NodeSibling[no];
 
       while(start < count && index_list[start].subnode < no)
@@ -438,7 +441,7 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_construct(voi
 
           int num = last - start;
 
-          if(treebuild_insert_group_of_points(num, &index_list[start], th, level, sibling))
+          if(treebuild_insert_group_of_points(num, &index_list[start], th, level, sideLen, sibling))
             {
               full_flag = 1;
               break;
@@ -477,8 +480,8 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_construct(voi
  *          1 if too few nodes have been allocated in the Nodes array
  */
 template <typename node, typename partset, typename point_data, typename foreign_point_data>
-int tree<node, partset, point_data, foreign_point_data>::treebuild_insert_group_of_points(int num, index_data *index_list, int th,
-                                                                                          unsigned char level, int sibling)
+int tree<node, partset, point_data, foreign_point_data>::treebuild_insert_group_of_points(
+        int num, index_data *index_list, int th, unsigned char level, double sideLen, int sibling)
 {
   if(level >= BITS_FOR_POSITIONS)
     Terminate(
@@ -568,6 +571,7 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_insert_group_
 
           nfreep->father = th;
           nfreep->level  = level + 1;
+          nfreep->sideLen = 0.5 * sideLen;
 
           nfreep->center[0] = ((subintpos[i][0] & centermask) | mask);
           nfreep->center[1] = ((subintpos[i][1] & centermask) | mask);
@@ -659,7 +663,8 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_insert_group_
             Terminate("subnode[i]=%d < MaxPart=%d + D->NTopnodes=%d", subnode[i], MaxPart, D->NTopnodes);
 
           int out_of_space =
-              treebuild_insert_group_of_points(subcount[i], &index_list[off], subnode[i], level + 1, get_nodep(subnode[i])->sibling);
+                  treebuild_insert_group_of_points(subcount[i], &index_list[off], subnode[i], level + 1, 0.5 * sideLen,
+                                                   get_nodep(subnode[i])->sibling);
           if(out_of_space)
             return out_of_space;
         }
@@ -682,9 +687,12 @@ int tree<node, partset, point_data, foreign_point_data>::treebuild_insert_group_
  */
 template <typename node, typename partset, typename point_data, typename foreign_point_data>
 int tree<node, partset, point_data, foreign_point_data>::create_empty_nodes(
-    int no_parent /*!< parent node for which daughter nodes shall be created */, int level /*!< level of new nodes */,
+    int no_parent /*!< parent node for which daughter nodes shall be created */,
+    int level /*!< level of new nodes */,
+    double sideLen /*!< the side length of node, use for SIDM ngb search */,
     int topnode /*!< index of the parent node in the TopNodes array */,
-    int bits /*!< 2^bits is the number of nodes per dimension at the level of the daughter nodes */, int sibling,
+    int bits /*!< 2^bits is the number of nodes per dimension at the level of the daughter nodes */,
+    int sibling,
     MyIntPosType x /*!< position of the parent node in the x direction, in the range [0,2^(bits-1) - 1] */,
     MyIntPosType y /*!< position of the parent node in the y direction, in the range [0,2^(bits-1) - 1] */,
     MyIntPosType z /*!< position of the parent node in the z direction, in the range [0,2^(bits-1) - 1] */)
@@ -732,7 +740,7 @@ int tree<node, partset, point_data, foreign_point_data>::create_empty_nodes(
               TopNodes[no].nextnode = TopNodes[no].sibling;
 
               TopNodes[no].level = level;
-
+              TopNodes[no].sideLen = sideLen;
               MyIntPosType lenhalf   = ((MyIntPosType)1) << (BITS_FOR_POSITIONS - level - 1);
               TopNodes[no].center[0] = TopNodes[no_parent].center[0] + (2 * i - 1) * lenhalf;
               TopNodes[no].center[1] = TopNodes[no_parent].center[1] + (2 * j - 1) * lenhalf;
@@ -756,13 +764,14 @@ int tree<node, partset, point_data, foreign_point_data>::create_empty_nodes(
                 {
                   NodeIndex[D->TopNodes[D->TopNodes[topnode].Daughter + sub].Leaf]   = no;
                   NodeLevel[D->TopNodes[D->TopNodes[topnode].Daughter + sub].Leaf]   = level;
+                  NodeSideLen[D->TopNodes[D->TopNodes[topnode].Daughter + sub].Leaf] = sideLen;
                   NodeSibling[D->TopNodes[D->TopNodes[topnode].Daughter + sub].Leaf] = TopNodes[no].sibling;
                 }
 
               /* create grand daughter nodes for current daughter node */
-              if(create_empty_nodes(no, level + 1, D->TopNodes[topnode].Daughter + sub, bits + 1, TopNodes[no].sibling, 2 * x + i,
-                                    2 * y + j, 2 * z + k) < 0)
-                return -1;
+                if (create_empty_nodes(no, level + 1, 0.5 * sideLen, D->TopNodes[topnode].Daughter + sub, bits + 1,
+                                       TopNodes[no].sibling, 2 * x + i, 2 * y + j, 2 * z + k) < 0)
+                    return -1;
             }
     }
 
@@ -850,6 +859,7 @@ void tree<node, partset, point_data, foreign_point_data>::treeallocate(int max_p
       if(TreeSharedMem_NTask == Shmem.World_NTask || D->NTask < Shmem.Sim_NTask)
         {
           NodeLevel   = (unsigned char *)Mem.mymalloc("NodeLevel", D->NTopleaves * sizeof(unsigned char));
+          NodeSideLen   = (double *)Mem.mymalloc("NodeSideLen", D->NTopleaves * sizeof(double));
           NodeSibling = (int *)Mem.mymalloc("NodeSibling", D->NTopleaves * sizeof(int));
           NodeIndex   = (int *)Mem.mymalloc("NodeIndex", D->NTopleaves * sizeof(int));
 
@@ -861,19 +871,20 @@ void tree<node, partset, point_data, foreign_point_data>::treeallocate(int max_p
           int ghost_rank = Shmem.GetGhostRankForSimulCommRank[Shmem.Sim_ThisTask];
 
           /* request the storage from the responsible ghost rank, and map it into the local address space */
-          size_t tab_len[4] = {D->NTopleaves * sizeof(unsigned char), D->NTopleaves * sizeof(int), D->NTopleaves * sizeof(int),
-                               D->NTopnodes * sizeof(node)};
+            size_t tab_len[5] = {D->NTopleaves * sizeof(unsigned char), D->NTopleaves * sizeof(double),
+                                 D->NTopleaves * sizeof(int), D->NTopleaves * sizeof(int), D->NTopnodes * sizeof(node)};
 
-          MPI_Send(tab_len, 4 * sizeof(tab_len), MPI_BYTE, ghost_rank, TAG_TOPNODE_ALLOC, MPI_COMM_WORLD);
+          MPI_Send(tab_len, 5 * sizeof(tab_len), MPI_BYTE, ghost_rank, TAG_TOPNODE_ALLOC, MPI_COMM_WORLD);
 
-          ptrdiff_t off[4];
-          MPI_Recv(off, 4 * sizeof(ptrdiff_t), MPI_BYTE, ghost_rank, TAG_TOPNODE_OFFSET, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+          ptrdiff_t off[5];
+          MPI_Recv(off, 5 * sizeof(ptrdiff_t), MPI_BYTE, ghost_rank, TAG_TOPNODE_OFFSET, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
           NodeLevel   = (unsigned char *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[0]);
-          NodeSibling = (int *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[1]);
-          NodeIndex   = (int *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[2]);
+          NodeSideLen = (double *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[1]);
+          NodeSibling = (int *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[2]);
+          NodeIndex   = (int *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[3]);
 
-          TopNodes = (node *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[3]);
+          TopNodes = (node *)((char *)Shmem.SharedMemBaseAddr[Shmem.Island_NTask - 1] + off[4]);
           TopNodes -= MaxPart;
 
           MPI_Recv(&TreeInfoHandle, 1, MPI_INT, ghost_rank, TAG_N, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
@@ -892,18 +903,20 @@ void tree<node, partset, point_data, foreign_point_data>::treeallocate_share_top
 {
   MPI_Bcast(&TreeInfoHandle, 1, MPI_INT, 0, TreeSharedMemComm);
 
-  ptrdiff_t off[4] = {((char *)NodeLevel - Mem.Base), ((char *)NodeSibling - Mem.Base), ((char *)NodeIndex - Mem.Base),
-                      ((char *)TopNodes - Mem.Base)};
+    ptrdiff_t off[5] = {((char *) NodeLevel - Mem.Base), ((char *) NodeSideLen - Mem.Base),
+                        ((char *) NodeSibling - Mem.Base), ((char *) NodeIndex - Mem.Base),
+                        ((char *) TopNodes - Mem.Base)};
 
-  MPI_Bcast(off, 4 * sizeof(ptrdiff_t), MPI_BYTE, 0, TreeSharedMemComm);
+  MPI_Bcast(off, 5 * sizeof(ptrdiff_t), MPI_BYTE, 0, TreeSharedMemComm);
 
   int shmrank = Shmem.GetShmRankForSimulCommRank[Shmem.Sim_ThisTask];
   MPI_Bcast(&shmrank, 1, MPI_INT, 0, TreeSharedMemComm);
 
   NodeLevel   = (unsigned char *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[0]);
-  NodeSibling = (int *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[1]);
-  NodeIndex   = (int *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[2]);
-  TopNodes    = (node *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[3]);
+  NodeSideLen = (double *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[1]);
+  NodeSibling = (int *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[2]);
+  NodeIndex   = (int *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[3]);
+  TopNodes    = (node *)((char *)Shmem.SharedMemBaseAddr[shmrank] + off[4]);
 }
 
 template <typename node, typename partset, typename point_data, typename foreign_point_data>
@@ -1261,6 +1274,7 @@ void tree<node, partset, point_data, foreign_point_data>::treefree(void)
               Mem.myfree_movable(NodeIndex);
               Mem.myfree_movable(NodeSibling);
               Mem.myfree_movable(NodeLevel);
+              Mem.myfree_movable(NodeSideLen);
             }
           else
             {
@@ -1292,6 +1306,7 @@ void tree<node, partset, point_data, foreign_point_data>::treefree(void)
       NodeIndex   = NULL;
       NodeSibling = NULL;
       NodeLevel   = NULL;
+      NodeSideLen = NULL;
       Points      = NULL;
       Nextnode    = NULL;
       Father      = NULL;
