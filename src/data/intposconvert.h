@@ -39,6 +39,7 @@ class intposconvert
   MyReal FacIntToCoord;
   MyReal FacCoordToInt;
   MyReal RegionLen;
+  MyReal WhlDomainLen;
 
 #ifndef PERIODIC
   MyReal RegionCorner[3];

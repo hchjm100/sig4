@@ -159,6 +159,7 @@ class domain : public setcomm
   void domain_printf(char *buf);
   void domain_rearrange_particle_sequence(void);
 
+  void calDomainLenSIDM();
   void do_box_wrapping(void);
   void domain_coll_subfind_prepare_exchange(void);
   void domain_do_local_refine(int n, int *list);

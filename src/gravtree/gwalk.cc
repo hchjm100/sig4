@@ -315,7 +315,7 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *n
 
     if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
         return NODE_OPEN;
-
+    /*
     double search_min[3], search_range[3];
     for (int i = 0; i < 3; i++) {
         search_min[i] = pdat.intpos[i] * Tp->FacIntToCoord - pdat.typicalDist;
@@ -327,36 +327,37 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *n
     left[0] = (nop->center_offset_min[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
     right[0] = (nop->center_offset_max[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
 
-    /* check whether we can stop walking along this branch */
+    // check whether we can stop walking along this branch
     if (left[0] > search_range[0] && right[0] > left[0])
         return NODE_DISCARD;
 
     left[1] = (nop->center_offset_min[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
     right[1] = (nop->center_offset_max[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
 
-    /* check whether we can stop walking along this branch */
+    // check whether we can stop walking along this branch
     if (left[1] > search_range[1] && right[1] > left[1])
         return NODE_DISCARD;
 
     left[2] = (nop->center_offset_min[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
     right[2] = (nop->center_offset_max[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
 
-    /* check whether we can stop walking along this branch */
+    // check whether we can stop walking along this branch
     if (left[2] > search_range[2] && right[2] > left[2])
         return NODE_DISCARD;
+    */
 
 //    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
 //    MyIntPosType intlen  = halflen << 1;
-//
-//    double posdiff[3];
-//    /* converts the integer distance to double point */
-//    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
-//    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
-//    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
-//    double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
-////    double eff_dist = TIMEBASE;
-//    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
-//        return NODE_DISCARD;
+
+    double posdiff[3];
+    /* converts the integer distance to double point */
+    posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
+    posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
+    posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
+    double eff_dist = pdat.typicalDist + 0.5 * nop->sideLen;
+//    double eff_dist = TIMEBASE;
+    if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
+        return NODE_DISCARD;
 
     return NODE_OPEN;
 }

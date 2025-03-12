@@ -64,6 +64,7 @@ struct basenode
   int OriginNode; /* Index of the node on the MPI rank that stores it and its daughter nodes natively */
 
   unsigned char level; /**< hold the tree level, used to store the side length of node in space efficient way */
+  double sideLen;      /* the side length of node, use for SIDM ngb search */
   unsigned char sibling_shmrank;
   unsigned char nextnode_shmrank;
 
@@ -125,6 +126,7 @@ class tree
   void **TreeSharedMemBaseAddr;
 
   unsigned char *NodeLevel;
+  double *NodeSideLen;
 
   point_data *Points;
   int *IndexList;
@@ -314,6 +316,7 @@ class tree
     NodeIndex   = NULL;
     NodeSibling = NULL;
     NodeLevel   = NULL;
+    NodeSideLen = NULL;
     Points      = NULL;
     Nextnode    = NULL;
     Father      = NULL;
@@ -417,8 +420,12 @@ class tree
   /* private member functions */
 
   int treebuild_construct(void);
-  int treebuild_insert_group_of_points(int num, index_data *index_list, int th, unsigned char level, int sibling);
-  int create_empty_nodes(int no, int level, int topnode, int bits, int sibling, MyIntPosType x, MyIntPosType y, MyIntPosType z);
+
+    int treebuild_insert_group_of_points(int num, index_data *index_list, int th, unsigned char level, double sideLen,
+                                         int sibling);
+
+    int create_empty_nodes(int no, int level, double sideLen, int topnode, int bits, int sibling, MyIntPosType x,
+                           MyIntPosType y, MyIntPosType z);
 
  private:
   /* sort kernel */

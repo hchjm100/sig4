@@ -539,6 +539,7 @@ void restart::contents_restart_file(int modus)
           byten(Sim->NgbTree.NodeIndex, Sim->Domain.NTopleaves * sizeof(int), modus);
           byten(Sim->NgbTree.NodeSibling, Sim->Domain.NTopleaves * sizeof(int), modus);
           byten(Sim->NgbTree.NodeLevel, Sim->Domain.NTopleaves * sizeof(unsigned char), modus);
+          byten(Sim->NgbTree.NodeSideLen, Sim->Domain.NTopleaves * sizeof(double), modus);
         }
     }
 

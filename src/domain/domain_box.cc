@@ -34,6 +34,39 @@ using namespace std;
  *  \brief finds extension of particle set and/or wraps them back into the fundamental periodic box
  */
 
+template<>
+void domain<simparticles>::calDomainLenSIDM() {
+
+    double posmin[3], posmax[3];
+    for (int k = 0; k < 3; k++) {
+        posmin[k] = MAX_REAL_NUMBER;
+        posmax[k] = -MAX_REAL_NUMBER;
+    }
+
+    for (int i = 0; i < Tp->NumPart; i++)
+        for (int k = 0; k < 3; k++) {
+            if (Tp->P[i].IntPos[k] < posmin[k])
+                posmin[k] = Tp->P[i].IntPos[k];
+
+            if (Tp->P[i].IntPos[k] > posmax[k])
+                posmax[k] = Tp->P[i].IntPos[k];
+        }
+
+    double xyz[6] = {posmin[0], posmin[1], posmin[2], -posmax[0], -posmax[1], -posmax[2]};
+    double xyz_glob[6];
+
+    MPI_Allreduce(xyz, xyz_glob, 6, MPI_DOUBLE, MPI_MIN, Communicator);
+
+    double nwLen = 0;
+    for (int j = 0; j < 3; j++)
+        if (-xyz_glob[j + 3] - xyz_glob[j] > nwLen)
+            nwLen = -xyz_glob[j + 3] - xyz_glob[j];
+
+    nwLen *= 1.001;
+    mpi_printf("SIDM-DOMAIN-LEN: New max domain len: %g, old max domain len: %g\n", nwLen, Tp->WhlDomainLen);
+    Tp->WhlDomainLen = nwLen;
+}
+
 /*! This function makes sure that all particle coordinates (Pos) are
  *  periodically mapped onto the interval [0, BoxSize].  After this function
  *  has been called, a new domain decomposition should be done, which will
@@ -58,6 +91,8 @@ void domain<simparticles>::do_box_wrapping(void)
   for(int j = 0; j < 3; j++)
     Tp->CurrentShiftVector[j] = 0;
 #endif
+
+  calDomainLenSIDM();
 
 #ifndef PERIODIC
   /* If we don't use periodic boundaries, check whether we lie outside the central 3/8 of the region chosen for the root node.
