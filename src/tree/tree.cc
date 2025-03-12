@@ -1273,8 +1273,8 @@ void tree<node, partset, point_data, foreign_point_data>::treefree(void)
               Mem.myfree_movable(TopNodes + MaxPart);
               Mem.myfree_movable(NodeIndex);
               Mem.myfree_movable(NodeSibling);
-              Mem.myfree_movable(NodeLevel);
               Mem.myfree_movable(NodeSideLen);
+              Mem.myfree_movable(NodeLevel);
             }
           else
             {

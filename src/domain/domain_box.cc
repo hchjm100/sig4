@@ -45,11 +45,10 @@ void domain<simparticles>::calDomainLenSIDM() {
 
     for (int i = 0; i < Tp->NumPart; i++)
         for (int k = 0; k < 3; k++) {
-            if (Tp->P[i].IntPos[k] < posmin[k])
-                posmin[k] = Tp->P[i].IntPos[k];
+            double curIntPos = (Tp->P[i].IntPos[k]) * Tp->FacIntToCoord;
+            if (curIntPos < posmin[k]) posmin[k] = curIntPos;
 
-            if (Tp->P[i].IntPos[k] > posmax[k])
-                posmax[k] = Tp->P[i].IntPos[k];
+            if (curIntPos > posmax[k]) posmax[k] = curIntPos;
         }
 
     double xyz[6] = {posmin[0], posmin[1], posmin[2], -posmax[0], -posmax[1], -posmax[2]};

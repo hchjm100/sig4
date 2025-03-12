@@ -1246,7 +1246,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     prepare_shared_memory_access();
 
-    D->mpi_printf("SIDM-CHECK-PRE: NumOnWorkStack: %d\n", NumOnWorkStack);
+    D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
     while(NumOnWorkStack > 0)  // repeat until we are out of work
     {
         NewOnWorkStack  = 0;  // gives the new entries
