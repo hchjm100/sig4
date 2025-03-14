@@ -45,6 +45,47 @@
  *  short-range part.
  */
 
+inline void gwalk::sidm_grav_eval_pp_interaction2(
+        const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
+        std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+        std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
+    std::vector<ngbdata_sidm_grav> vecNgbSIDM;
+    pinfo pdat;
+    getPinfoTreePtl(pdat, jtype, no, shmrank);
+    int tot = cands.size();
+    for (int i = 0; i < tot; i++) {
+        pinfo locpd;
+        get_pinfo(i, locpd);
+        double posdiff[3];
+        /* converts the integer distance to double point */
+        Tp->nearest_image_intpos_to_pos(locpd.intpos, pdat.intpos, posdiff);
+        if (std::fabs(posdiff[0]) > pdat.typicalDist || std::fabs(posdiff[1]) > pdat.typicalDist ||
+            std::fabs(posdiff[2]) > pdat.typicalDist)
+            continue;
+        if ((pdat.intpos[0] == locpd.intpos[0]) && (pdat.intpos[1] == locpd.intpos[1]) &&
+            (pdat.intpos[2] == locpd.intpos[2]))
+            continue;
+        if (locpd.parType == NODE_TYPE_LOCAL_PARTICLE) {
+            vecNgbSIDM.emplace_back(locpd.intpos, locpd.bulletVel, locpd.mass, locpd.Type, locpd.timeBinGrav,
+                                    NODE_TYPE_LOCAL_PARTICLE, 0, shmrank, 0, no);
+        } else if (locpd.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+            int n = no - ImportedNodeOffset;
+            vecNgbSIDM.emplace_back(locpd.intpos, locpd.bulletVel, locpd.mass, locpd.Type, locpd.timeBinGrav,
+                                    NODE_TYPE_TREEPOINT_PARTICLE, locpd.foreignTask, shmrank, 0, n);
+        } else {
+            Terminate("SIDM-CHECK: Shouldn't have NODE_TYPE_FETCHED_PARTICLE: %d", locpd.parType);
+        }
+    }
+    int nngbloc = vecNgbSIDM.size();
+    if (nngbloc > 0) {
+        if (nngbloc >= MAX_NGBS_SIDM_GRAV)
+            Terminate("SIDM-WARN: nngbloc(%d) >= MAX_NGBS_SIDM_GRAV(%d)", nngbloc, MAX_NGBS_SIDM_GRAV);
+        npnz++;
+        totngbn += nngbloc;
+        sidm_grav_scatter_kernel2(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
+    }
+}
+
 inline void gwalk::sidm_grav_eval_pp_interaction(
         pinfo &pdat, const int no, const char jtype, int shmrank, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
 
@@ -311,11 +352,50 @@ inline int gwalk::sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravno
     return NODE_OPEN;
 }
 
+inline int gwalk::sidm_grav_eval_node_opening_criterion2(gravnode *nop, std::vector<int> &cands) {
+
+    // always open the root node (note: full node length does not fit in the integer type)
+    if (nop->level <= LEVEL_ALWAYS_OPEN) return NODE_OPEN;
+
+    std::vector<int> ncds;
+    int tot = cands.size();
+    for (int i = 0; i < tot; i++) {
+        pinfo pdat;
+        get_pinfo(i, pdat);
+        double search_min[3], search_range[3];
+        for (int i = 0; i < 3; i++) {
+            search_min[i] = pdat.intpos[i] * Tp->FacIntToCoord - pdat.typicalDist;
+            search_range[i] = 2 * pdat.typicalDist;
+        }
+
+        double left[3], right[3];
+
+        left[0] = (nop->center_offset_min[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
+        right[0] = (nop->center_offset_max[0] + nop->center[0]) * Tp->FacIntToCoord - search_min[0];
+
+        left[1] = (nop->center_offset_min[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
+        right[1] = (nop->center_offset_max[1] + nop->center[1]) * Tp->FacIntToCoord - search_min[1];
+
+        left[2] = (nop->center_offset_min[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
+        right[2] = (nop->center_offset_max[2] + nop->center[2]) * Tp->FacIntToCoord - search_min[2];
+
+        if (!(left[0] > search_range[0] && right[0] > left[0]) && !(left[1] > search_range[1] && right[1] > left[1]) &&
+            !(left[2] > search_range[2] && right[2] > left[2])) {
+            ncds.emplace_back(i);
+        }
+    }
+
+    if (ncds.size() == 0) return NODE_DISCARD;
+
+    cands = std::move(ncds);
+    return NODE_OPEN;
+}
+
 inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop) {
 
     if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
         return NODE_OPEN;
-    /*
+
     double search_min[3], search_range[3];
     for (int i = 0; i < 3; i++) {
         search_min[i] = pdat.intpos[i] * Tp->FacIntToCoord - pdat.typicalDist;
@@ -344,21 +424,32 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *n
     // check whether we can stop walking along this branch
     if (left[2] > search_range[2] && right[2] > left[2])
         return NODE_DISCARD;
-    */
+
 
 //    MyIntPosType halflen = ((MyIntPosType)1) << ((BITS_FOR_POSITIONS - 1) - nop->level);
 //    MyIntPosType intlen  = halflen << 1;
-
+    /*
     double posdiff[3];
-    /* converts the integer distance to double point */
+    // converts the integer distance to double point
     posdiff[0] = ((nop->center)[0] - pdat.intpos[0]) * Tp->FacIntToCoord;
     posdiff[1] = ((nop->center)[1] - pdat.intpos[1]) * Tp->FacIntToCoord;
     posdiff[0] = ((nop->center)[2] - pdat.intpos[2]) * Tp->FacIntToCoord;
     double eff_dist = pdat.typicalDist + 0.5 * nop->sideLen;
+//    double dst2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+//    if (dst2 > eff_dist * eff_dist) return NODE_DISCARD;
+//    D->mpi_printf(
+//            "typicalDist: %g, sideLen: %g, eff_dist: %g, posdiff[0]: %g, posdiff[1]: %g, posdiff[2]: %g, dst2: %g\n",
+//            pdat.typicalDist, nop->sideLen, eff_dist, posdiff[0], posdiff[1], posdiff[2], dst2);
 //    double eff_dist = TIMEBASE;
     if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
         return NODE_DISCARD;
-
+//    D->mpi_printf(
+//            "typicalDist: %g, sideLen: %g, eff_dist: %g, posdiff[0]: %g, posdiff[1]: %g, posdiff[2]: %g, nop[0]: %g, cen[0]: %g, nop[1]: %g, cen[1]: %g, nop[2]: %g, cen[2]: %g\n",
+//            pdat.typicalDist, nop->sideLen, eff_dist, posdiff[0], posdiff[1], posdiff[2],
+//            (nop->center)[0] * Tp->FacIntToCoord, pdat.intpos[0] * Tp->FacIntToCoord,
+//            (nop->center)[1] * Tp->FacIntToCoord, pdat.intpos[1] * Tp->FacIntToCoord,
+//            (nop->center)[2] * Tp->FacIntToCoord, pdat.intpos[2] * Tp->FacIntToCoord);
+    */
     return NODE_OPEN;
 }
 
@@ -630,6 +721,79 @@ inline int gwalk::evaluate_particle_node_opening_criterion_and_interaction(const
   return NODE_USE;
 }
 
+inline void gwalk::sidm_gwalk_open_node2(
+        gravnode *nop, int mintopleafnode, int committed, std::vector<int> &cands, int &npnz, int &totngbn,
+        int &totscat, std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+        std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
+    /* open node */
+    int p                 = nop->nextnode;
+    unsigned char shmrank = nop->nextnode_shmrank;
+
+    while(p != nop->sibling || (shmrank != nop->sibling_shmrank && nop->sibling >= MaxPart + D->NTopnodes))
+    {
+        if(p < 0)
+            Terminate(
+                    "SIDM-Grav: p=%d < 0  nop->sibling=%d nop->nextnode=%d shmrank=%d nop->sibling_shmrank=%d "
+                    "nop->foreigntask=%d  mass=%g first_nontoplevelnode=%d", p, nop->sibling, nop->nextnode, shmrank,
+                    nop->sibling_shmrank, nop->OriginTask, nop->mass, MaxPart + D->NTopnodes);
+
+        int next;
+        unsigned char next_shmrank;
+        char type;
+
+        if(p < MaxPart) /* a local particle */
+        {
+            /* note: here shmrank cannot change */
+            next         = get_nextnodep(shmrank)[p];
+            next_shmrank = shmrank;
+            type         = NODE_TYPE_LOCAL_PARTICLE;
+        }
+        else if(p < MaxPart + MaxNodes) /* an internal node  */
+        {
+            gravnode *nop = get_nodep(p, shmrank);
+            next          = nop->sibling;
+            next_shmrank  = nop->sibling_shmrank;
+            type          = NODE_TYPE_LOCAL_NODE;
+        }
+        else if(p >= ImportedNodeOffset && p < EndOfTreePoints) /* an imported Treepoint particle  */
+        {
+            /* note: here shmrank cannot change */
+            next         = get_nextnodep(shmrank)[p - MaxNodes];
+            next_shmrank = shmrank;
+            type         = NODE_TYPE_TREEPOINT_PARTICLE;
+        }
+        else if(p >= EndOfTreePoints && p < EndOfForeignNodes) /* an imported tree node */
+        {
+            gravnode *nop = get_nodep(p, shmrank);
+            next          = nop->sibling;
+            next_shmrank  = nop->sibling_shmrank;
+            type          = NODE_TYPE_FETCHED_NODE;
+        }
+        else if(p >= EndOfForeignNodes) /* an imported particle below an imported tree node */
+        {
+            foreign_gravpoint_data *foreignpoint = get_foreignpointsp(p - EndOfForeignNodes, shmrank);
+
+            next         = foreignpoint->Nextnode;
+            next_shmrank = foreignpoint->Nextnode_shmrank;
+            type         = NODE_TYPE_FETCHED_PARTICLE;
+        }
+        else
+        {
+            /* a pseudo point */
+            Terminate(
+                    "SIDM-Grav: should not happen: p=%d MaxPart=%d MaxNodes=%d  ImportedNodeOffset=%d  "
+                    "EndOfTreePoints=%d  EndOfForeignNodes=%d shmrank=%d", p, MaxPart, MaxNodes, ImportedNodeOffset,
+                    EndOfTreePoints, EndOfForeignNodes, shmrank);
+        }
+
+        sidm_walk_grav2(p, type, shmrank, mintopleafnode, committed, cands, npnz, totngbn, totscat, vecResTreePGra,
+                        vecResExpFetchGrav);
+
+        p       = next;
+        shmrank = next_shmrank;
+    }
+}
+
 inline void gwalk::sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode,
                                         int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
     /* open node */
@@ -833,6 +997,51 @@ inline void gwalk::gwalk_open_node(const pinfo &pdat, int i, char ptype, gravnod
     }
 }
 
+void gwalk::sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int mintopleafnode, int committed,
+                            std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
+                            std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                            std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
+    if (no_type <= NODE_TYPE_FETCHED_PARTICLE)  // we are interacting with a particle
+    {
+        sidm_grav_eval_pp_interaction2(no, no_type, shmrank, cands, npnz, totngbn, totscat, vecResTreePGra,
+                                       vecResExpFetchGrav);
+    } else  // we are interacting with a node
+    {
+        gravnode *nop = get_nodep(no, shmrank);
+
+        if (nop->not_empty == 0)
+            return;
+
+        if (no < MaxPart + MaxNodes)                // we have a top-level node
+            if (nop->nextnode >= MaxPart + MaxNodes)  // if the next node is not a top-level, we have a leaf node
+            {
+                mintopleafnode = no;
+            }
+
+        int openflag = sidm_grav_eval_node_opening_criterion2(nop, cands);
+
+        if (openflag == NODE_OPEN) /* cell can't be used, need to open it */
+        {
+            if (nop->cannot_be_opened_locally.load(std::memory_order_acquire)) {
+                Terminate("SIDM-WARN-1: this should not happen any more");
+            } else {
+                int min_buffer_space =
+                        std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack),
+                                      MaxOnFetchStack - NumOnFetchStack);
+
+                if (min_buffer_space >= committed + 8 * TREE_NUM_BEFORE_NODESPLIT)
+                    sidm_gwalk_open_node2(nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT, cands, npnz,
+                                          totngbn, totscat, vecResTreePGra, vecResExpFetchGrav);
+                else {
+                    Terminate(
+                            "SIDM-WARN-SCA-2: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)\n",
+                            min_buffer_space, committed, TREE_NUM_BEFORE_NODESPLIT);
+                }
+            }
+        }
+    }
+}
+
 void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank,
                            int mintopleafnode, int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
     if(no_type <= NODE_TYPE_FETCHED_PARTICLE)  // we are interacting with a particle
@@ -1000,6 +1209,151 @@ void gwalk::gravity_force_interact(const pinfo &pdat, int i, int no, char ptype,
                 tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
             }
         }
+    }
+}
+
+void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
+                               std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                               std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
+                               std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
+    MyFloat bulletVel[3];
+    for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
+
+    bool zero_ti = false;
+    int totNgb = vecNgbSIDM.size();
+    std::vector<int> randList(totNgb);
+    get_rand_list(randList.data(), totNgb);
+    int timebin = pdat.timeBinGrav;
+    integertime tstart, tend, ti_step = timebin ? (((integertime) 1) << timebin) : 0;
+    if (ti_step == 0) zero_ti = true;
+
+    for (int n = 0; n < totNgb; n++) {
+        ngbdata_sidm_grav *target_dat = &vecNgbSIDM[randList[n]];
+
+        double posdiff[3];
+        /* converts the integer distance to double point */
+        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
+        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+        double eff_dist = pdat.typicalDist;
+        if (dr2 > eff_dist * eff_dist) continue;
+        double dr = std::sqrt(dr2);
+
+        double veldiff[3];
+        veldiff[0] = bulletVel[0] - target_dat->Vel[0];
+        veldiff[1] = bulletVel[1] - target_dat->Vel[1];
+        veldiff[2] = bulletVel[2] - target_dat->Vel[2];
+        double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+        double vr = std::sqrt(vr2);
+        double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
+        double sigma_m_tot = 50; // fixed cross section
+        double cdx_x = veldiff[0] / vr;
+        double cdx_y = veldiff[1] / vr;
+        double cdx_z = veldiff[2] / vr;
+        double cdz_x = cdx_x * costh - posdiff[0] / dr;
+        double cdz_y = cdx_y * costh - posdiff[1] / dr;
+        double cdz_z = cdx_z * costh - posdiff[2] / dr;
+        double ncd = std::sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        if (ncd == 0) {
+            printf("--- SIDM: ncd==0, extremely rare...");
+            cdz_x = 0;
+            cdz_y = -cdx_z;
+            cdz_z = cdx_y;
+            ncd = sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        }
+        cdz_x = cdz_x / ncd;
+        cdz_y = cdz_y / ncd;
+        cdz_z = cdz_z / ncd;
+        double cdy_x = cdz_y * cdx_z - cdz_z * cdx_y;
+        double cdy_y = cdz_z * cdx_x - cdz_x * cdx_z;
+        double cdy_z = cdz_x * cdx_y - cdz_y * cdx_x;
+        double costhp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+        double sinthp = std::sqrt(1. - costhp * costhp);
+        double phip = gsl_rng_uniform(random_generator) * 2.0 * 3.14159265358979;
+        double vhatbp_x = sinthp * std::cos(phip) * cdy_x + sinthp * std::sin(phip) * cdz_x + costhp * cdx_x;
+        double vhatbp_y = sinthp * std::cos(phip) * cdy_y + sinthp * std::sin(phip) * cdz_y + costhp * cdx_y;
+        double vhatbp_z = sinthp * std::cos(phip) * cdy_z + sinthp * std::sin(phip) * cdz_z + costhp * cdx_z;
+
+        double dt_sidm = All.TimeStep;
+        double Probij =
+                sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+        Probij = Probij * get_Wij(pdat.typicalDist, dr);
+        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+        // consider half the probability
+//        if (gsl_rng_uniform(random_generator) > Probij / 2) continue;
+
+        double randgsl = gsl_rng_uniform(random_generator);
+
+        if (randgsl > Probij / 2) continue;
+
+//        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
+//               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
+//               pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0], target_dat->Vel[1],
+//               target_dat->Vel[2], pdat.typicalDist);
+
+        double m1 = pdat.mass;
+        double m2 = pdat.mass;
+        double Delta = 0;
+        double clight = 299792.458;
+        double vbx = pdat.bulletVel[0];
+        double vby = pdat.bulletVel[1];
+        double vbz = pdat.bulletVel[2];
+        double vtx = target_dat->Vel[0];
+        double vty = target_dat->Vel[1];
+        double vtz = target_dat->Vel[2];
+        double vcmx = 0.5 * (vbx + vtx);
+        double vcmy = 0.5 * (vby + vty);
+        double vcmz = 0.5 * (vbz + vtz);
+        double vrp = std::sqrt((4.0 * Delta * clight * clight + m1 * vr * vr) / m2);
+
+        pdat.bulletVel[0] = m1 / m2 * vcmx + 0.5 * vrp * vhatbp_x;
+        pdat.bulletVel[1] = m1 / m2 * vcmy + 0.5 * vrp * vhatbp_y;
+        pdat.bulletVel[2] = m1 / m2 * vcmz + 0.5 * vrp * vhatbp_z;
+        target_dat->Vel[0] = m1 / m2 * vcmx - 0.5 * vrp * vhatbp_x;
+        target_dat->Vel[1] = m1 / m2 * vcmy - 0.5 * vrp * vhatbp_y;
+        target_dat->Vel[2] = m1 / m2 * vcmz - 0.5 * vrp * vhatbp_z;
+
+        totscat++;
+
+        if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+            int shmrank = target_dat->shmrank;
+            int p = target_dat->p;
+            particle_data *P = get_Pp(p, shmrank);
+            P->Vel[0] = target_dat->Vel[0];
+            P->Vel[1] = target_dat->Vel[1];
+            P->Vel[2] = target_dat->Vel[2];
+        } else if (target_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
+            int p = target_dat->p;
+            export_vel_nonactive_treepoint_grav nwtp;
+            for (int i = 0; i < 3; i++) {
+                nwtp.Vel[i] = target_dat->Vel[i];
+            }
+            nwtp.n = p;
+            nwtp.foreignTask = target_dat->foreigntask;
+            vecResTreePGra.push_back(nwtp);
+        } else if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
+            Terminate("SIDM-CHECK: Shouldn't have NODE_TYPE_FETCHED_PARTICLE(%d) for ngb particles\n",
+                      target_dat->p_type);
+        } else {
+            Terminate("SIDM-CHECK: illegal parType: %d", target_dat->p_type);
+        }
+    }
+
+    if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+        particle_data *bullet_dat = &Tp->P[pdat.bullet];
+        for (int i = 0; i < 3; i++) bullet_dat->Vel[i] = pdat.bulletVel[i];
+    } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+        export_vel_nonactive_treepoint_grav nwtp;
+        for (int i = 0; i < 3; i++) {
+            nwtp.Vel[i] = pdat.bulletVel[i];
+        }
+        nwtp.n = pdat.idx_pre;
+        nwtp.foreignTask = pdat.foreignTask;
+        nwtp.GravCost = *pdat.GravCost;
+        vecResTreePGra.push_back(nwtp);
+    } else if (pdat.parType == NODE_TYPE_FETCHED_PARTICLE) {
+        printf("SIDM-WARN: !!! Shouldn't have NODE_TYPE_FETCHED_PARTICLE for tree particles based on CURRENT setting\n");
+    } else {
+        Terminate("SIDM-WARN: Illegal parType: %d", pdat.parType);
     }
 }
 
@@ -1184,6 +1538,136 @@ void gwalk::check_rand_list(int *randList, int tot) {
                       randList[i]);
         seen[randList[i]] = 1;
     }
+}
+
+void gwalk::grav_tree_sidm2(int &totscat) {
+    TIMER_STORE;
+    TIMER_START(CPU_SIDM_HANDLER);
+    D->mpi_printf("SIDM-HANDLER: Begin SIDM handler.  (presently allocated=%g MB)\n", Mem.getAllocatedBytesInMB());
+    D->mpi_printf("SIDM-HANDLER: global NActive=%llu (task zero: NumPart=%d, NActivePart=%d)\n",
+                  Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
+    double ta_sidm = Logs.second();
+
+    // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.
+
+    NumOnWorkStack = 0;
+    AllocWorkStackBaseLow = std::max<int>(1.5 * (Tp->NumPart + NumPartImported), TREE_MIN_WORKSTACK_SIZE);
+    AllocWorkStackBaseHigh = AllocWorkStackBaseLow + TREE_EXPECTED_CYCLES * TREE_MIN_WORKSTACK_SIZE;
+    MaxOnWorkStack = AllocWorkStackBaseLow;
+
+    WorkStack = (workstack_data *) Mem.mymalloc("WorkStack", AllocWorkStackBaseHigh * sizeof(workstack_data));
+    ResultIndexList = (int *) Mem.mymalloc("ResultIndexList", NumPartImported * sizeof(int));
+
+    int ncount = 0;
+    bool sidmCount = false;
+    getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
+
+    std::vector<export_vel_nonactive_treepoint_grav> vecResTreePGra;
+    std::vector<export_vel_sidm_grav> vecResExpFetchGrav;
+
+    sum_NumForeignNodes = 0;
+    sum_NumForeignPoints = 0;
+
+    // set a default size of the fetch stack equal to half the work stack (this may still be somewhat too large)
+    MaxOnFetchStack = std::max<int>(0.1 * (Tp->NumPart + NumPartImported), TREE_MIN_WORKSTACK_SIZE);
+    StackToFetch = (fetch_data *) Mem.mymalloc_movable(&StackToFetch, "StackToFetch",
+                                                       MaxOnFetchStack * sizeof(fetch_data));
+
+    // let's grab at most half the still available memory for imported points and nodes
+    int nspace = (0.5 * Mem.FreeBytes) / (sizeof(gravnode) + 8 * sizeof(foreign_gravpoint_data));
+
+    MaxForeignNodes = nspace;
+    MaxForeignPoints = 8 * nspace;
+    NumForeignNodes = 0;
+    NumForeignPoints = 0;
+
+    /* the following two arrays hold imported tree nodes and imported points to augment the local tree */
+    Foreign_Nodes = (gravnode *) Mem.mymalloc_movable(&Foreign_Nodes, "Foreign_Nodes",
+                                                      MaxForeignNodes * sizeof(gravnode));
+    Foreign_Points = (foreign_gravpoint_data *) Mem.mymalloc_movable(&Foreign_Points, "Foreign_Points",
+                                                                     MaxForeignPoints * sizeof(foreign_gravpoint_data));
+
+    std::vector<int> cands;
+
+    tree_initialize_leaf_node_access_info();
+
+    double t0 = Logs.second();
+    int max_ncycles = 0;
+    int nonactTP = 0;
+    int totngbn = 0;
+    int npnz = 0;
+
+    prepare_shared_memory_access();
+
+    D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
+    for (int i = 0; i < NumOnWorkStack; i++) cands.emplace_back(WorkStack[item].Target);
+
+    NewOnWorkStack = 0;  // gives the new entries
+    NumOnFetchStack = 0;
+    MaxOnWorkStack = std::min<int>(AllocWorkStackBaseLow + max_ncycles * TREE_MIN_WORKSTACK_SIZE,
+                                   AllocWorkStackBaseHigh);
+    TIMER_START(CPU_SIDM_WALK);
+    int committed = 8 * TREE_NUM_BEFORE_NODESPLIT;
+    int min_buffer_space =
+            std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack), MaxOnFetchStack - NumOnFetchStack);
+    if (min_buffer_space >= committed) {
+        int no = MaxPart;
+        int shmrank = Shmem.Island_ThisTask;
+        int mintopleaf = MaxPart + D->NTopnodes;
+        sidm_walk_grav2(no, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed, cands, npnz, totngbn, totscat,
+                        vecResTreePGra, vecResExpFetchGrav);
+    } else {
+        Terminate("SIDM-CHECK-WARN-SCA-1: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
+    }
+
+    TIMER_STOP(CPU_SIDM_WALK);
+
+    double t1 = Logs.second();
+    D->mpi_printf("SIDM: treewalk + scatter are done, with %d cycles took %g sec\n", max_ncycles,
+                  Logs.timediff(t0, t1));
+
+    double t3 = Logs.second();
+    long long glob_npnz = 0, glob_totngbn = 0;
+    sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
+    sumup_large_ints(1, &totngbn, &glob_totngbn, D->Communicator);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
+    double t4 = Logs.second();
+    D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
+
+    double t5 = Logs.second();
+    int nfetloc = vecResExpFetchGrav.size();
+    long long glob_expcount = 0;
+    sumup_large_ints(1, &nfetloc, &glob_expcount, D->Communicator);
+    D->mpi_printf("SIDM: number of sending exchange vel particle for fetching: %d\n", glob_expcount);
+    scatter_exchange_vel_grav(vecResExpFetchGrav);
+    double t6 = Logs.second();
+    D->mpi_printf("SIDM: exporting fetched particles are done which took %g sec\n", Logs.timediff(t5, t6));
+
+    cleanup_shared_memory_access();
+
+    Mem.myfree(Foreign_Points);
+    Mem.myfree(Foreign_Nodes);
+    Mem.myfree(StackToFetch);
+
+    double t7 = Logs.second();
+    int ntploc = vecResTreePGra.size();
+    long long glob_nonactTP = 0;
+    sumup_large_ints(1, &ntploc, &glob_nonactTP, D->Communicator);
+    D->mpi_printf("SIDM: number of sending exchange vel treepoint particles for importing: %d\n", glob_nonactTP);
+    /* export vel for tree point particles for scattering */
+    scatter_ex_vel_treep_grav(vecResTreePGra);
+    double t8 = Logs.second();
+    D->mpi_printf("SIDM: exporting imported particles are done which took %g sec\n", Logs.timediff(t7, t8));
+
+    double tb_sidm = Logs.second();
+    D->mpi_printf("SIDM: scattering computation done which took %8.3f\n", Logs.timediff(ta_sidm, tb_sidm));
+
+    Mem.myfree(ResultIndexList);
+    Mem.myfree(WorkStack);
+
+    TIMER_STOP(CPU_SIDM_HANDLER);
+
+    D->mpi_printf("SIDM: scattering is done.\n");
 }
 
 void gwalk::grav_tree_sidm(int &totscat) {

@@ -25,6 +25,7 @@ class gwalk : public gravtree<simparticles>
  public:
   void gravity_tree(int timebin, int &totscat);
   void grav_tree_sidm(int &totscat);
+  void grav_tree_sidm2(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void get_rand_list(int *randList, int tot);
@@ -69,6 +70,62 @@ class gwalk : public gravtree<simparticles>
     int parType;            /* particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE ... */
     int foreignTask;
   };
+
+  inline void getPinfoTreePtl(pinfo &pdat, const char jtype, const int no, int shmrank) {
+
+      if(jtype == NODE_TYPE_LOCAL_PARTICLE)
+      {
+          particle_data *P = get_Pp(no, shmrank);
+
+          if (P->getType() != 1) {
+              Terminate("SIDM-Grav: P->getType()(%d) != 1", P->getType());
+          }
+          pdat.parType = NODE_TYPE_LOCAL_PARTICLE;
+          pdat.intpos = P->IntPos;
+          pdat.Type = P->getType();
+          pdat.GravCost = &P->GravCost;
+          pdat.bulletVel = P->Vel;
+          pdat.mass = P->getMass();
+          pdat.timeBinGrav = P->getTimeBinGrav();
+          if (All.ForceSoftening[P->getSofteningClass()] <= 0) {
+              Terminate(
+                      "!!! SIDM: All.ForceSoftening[Tp->P[i].getSofteningClass()] <= 0, ForceSoftLen= %g, SoftType= %d, jtype: %d",
+                      All.ForceSoftening[P->getSofteningClass()], P->getSofteningClass(), jtype);
+          }
+          pdat.typicalDist = All.ForceSoftening[P->getSofteningClass()];
+      }
+      else if(jtype == NODE_TYPE_TREEPOINT_PARTICLE)
+      {
+          int n = no - ImportedNodeOffset;
+
+          if (Points[n].Type != 1) {
+              Terminate("SIDM-WARN: Points[n].Type(%d) != 1", Points[n].Type);
+          }
+          pdat.parType = NODE_TYPE_TREEPOINT_PARTICLE;
+          pdat.intpos = Points[n].IntPos;
+          pdat.Type = Points[n].Type;
+          int idx  = ResultIndexList[n];
+          pdat.GravCost = &ResultsActiveImported[idx].GravCost;
+          pdat.bullet = idx;
+          pdat.idx_pre = n;
+          pdat.bulletVel = Points[n].Vel;
+          pdat.mass = Points[n].Mass;
+          pdat.timeBinGrav = Points[n].TimeBinGrav;
+          pdat.foreignTask = Points[n].foreignTask;
+          if (All.ForceSoftening[Points[n].SofteningLengthClass] <= 0) {
+              Terminate(
+                      "!!! SIDM: All.ForceSoftening[Points[n].SofteningLengthClass] <= 0, ForceSoftLen= %g, SoftType= %d, jtype: %d",
+                      All.ForceSoftening[Points[n].SofteningLengthClass], Points[n].SofteningLengthClass, jtype);
+          }
+          pdat.typicalDist = All.ForceSoftening[Points[n].SofteningLengthClass];
+      }
+      else if (jtype == NODE_TYPE_FETCHED_PARTICLE)
+      {
+          Terminate("SIDM-WARN: Shouldn't appear NODE_TYPE_FETCHED_PARTICLE for CURRENT setting\n");
+      } else {
+          Terminate("SIDM-WARN: illegal jtype: %d\n", jtype);
+      }
+  }
 
   inline int get_pinfo(int i, pinfo &pdat)
   {
@@ -197,6 +254,11 @@ class gwalk : public gravtree<simparticles>
 
     inline void sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
                                      std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+
+    inline void sidm_gwalk_open_node2(
+            gravnode *nop, int mintopleafnode, int committed, std::vector<int> &cands, int &npnz, int &totngbn,
+            int &totscat, std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+            std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
   void gravity_force_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                               int committed, int &expcount);
     void grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
@@ -204,13 +266,25 @@ class gwalk : public gravtree<simparticles>
   void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                       int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
 
+    void sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int mintopleafnode, int committed,
+                         std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
+                         std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                         std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
+
     void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
 
+    void sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
+                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
+                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+
   inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
   inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
+
+    inline int sidm_grav_eval_node_opening_criterion2(gravnode *nop, std::vector<int> &cands);
   inline int sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravnode *nop);
 
   inline void evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype, int no_task,
@@ -219,6 +293,11 @@ class gwalk : public gravtree<simparticles>
 
     inline void sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int no_task,
                                               std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+
+    inline void sidm_grav_eval_pp_interaction2(
+            const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
+            std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+            std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
   double get_Wij(double h, double dr);
 };
 
