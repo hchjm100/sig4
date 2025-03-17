@@ -160,7 +160,7 @@ void gravtree<partset>::exchange_topleafdata(void)
     unsigned char minsofttype;
 #endif
     unsigned char level;
-    double sideLen;      /* the side length of node, use for SIDM ngb search */
+//    double sideLen;      /* the side length of node, use for SIDM ngb search */
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
     unsigned char overlap_flag : 2;
 #endif
@@ -236,7 +236,7 @@ void gravtree<partset>::exchange_topleafdata(void)
 #endif
           locp->not_empty = nop->not_empty;
           locp->level     = nop->level;
-          locp->sideLen = nop->sideLen;
+//          locp->sideLen = nop->sideLen;
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
           locp->overlap_flag = nop->overlap_flag;
 #endif
@@ -292,7 +292,7 @@ void gravtree<partset>::exchange_topleafdata(void)
           nop->MinOldAcc = globp->MinOldAcc;
 #endif
           nop->level = globp->level;
-          nop->sideLen = globp->sideLen;
+//          nop->sideLen = globp->sideLen;
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
           nop->overlap_flag = globp->overlap_flag;
 #endif
