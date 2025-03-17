@@ -167,7 +167,7 @@ void sim::do_scatter_sidm(int timebin) {
 
     int totscat = 0;
     long long glob_totscat = 0;
-    GravTree.grav_tree_sidm2(totscat);
+    GravTree.grav_tree_sidm(totscat);
     sumup_large_ints(1, &totscat, &glob_totscat, Communicator);
     mpi_printf("SIDM: whole step, total scattering number: %d\n", glob_totscat);
 

@@ -81,6 +81,7 @@ class gwalk : public gravtree<simparticles>
               Terminate("SIDM-Grav: P->getType()(%d) != 1", P->getType());
           }
           pdat.parType = NODE_TYPE_LOCAL_PARTICLE;
+          pdat.bullet = no;
           pdat.intpos = P->IntPos;
           pdat.Type = P->getType();
           pdat.GravCost = &P->GravCost;
@@ -284,7 +285,7 @@ class gwalk : public gravtree<simparticles>
   inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
   inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
 
-    inline int sidm_grav_eval_node_opening_criterion2(gravnode *nop, std::vector<int> &cands);
+    inline int sidm_grav_eval_node_opening_criterion2(gravnode *nop, std::vector<int> &cands, std::vector<int> &ncds);
   inline int sidm_pre_grav_node_opening_criterion(const pinfo &pdat, gravnode *nop);
 
   inline void evaluate_particle_particle_interaction(const pinfo &pdat, const int no, const char jtype, int no_task,
