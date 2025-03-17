@@ -98,7 +98,7 @@ class shmem
 
     char *TopNodes_storage;
     char *NodeLevel_storage;
-    char *NodeSideLen_storage;
+//    char *NodeSideLen_storage;
     char *NodeSibling_storage;
     char *NodeIndex_storage;
   };

@@ -91,7 +91,7 @@ void domain<simparticles>::do_box_wrapping(void)
     Tp->CurrentShiftVector[j] = 0;
 #endif
 
-  calDomainLenSIDM();
+//  calDomainLenSIDM();
 
 #ifndef PERIODIC
   /* If we don't use periodic boundaries, check whether we lie outside the central 3/8 of the region chosen for the root node.
