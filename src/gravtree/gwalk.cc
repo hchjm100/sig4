@@ -1373,6 +1373,185 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
     }
 }
 
+/* This algorithm is from Vogelsberger's paper https://academic.oup.com/mnras/article/423/4/3740/1749150 */
+void gwalk::sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
+                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
+                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
+    MyFloat bulletVel[3];
+    for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
+
+    int totNgb = vecNgbSIDM.size();
+    int timebin = pdat.timeBinGrav;
+    integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
+    if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
+
+    const int MAXNGBS = 38;  // maximum number of neighbors
+    // Use a priority queue (max-heap) to keep track of the best candidates
+    std::priority_queue<Candidate, std::vector<Candidate>, CandidateComparator> candidateQueue;
+    for (int n = 0; n < totNgb; n++) {
+        ngbdata_sidm_grav *target_dat = &vecNgbSIDM[n];
+        double posdiff[3];
+        /* converts the integer distance to double point */
+        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
+        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+        double eff_dist = pdat.typicalDist;
+        if (dr2 > eff_dist * eff_dist) continue;
+        double dr = std::sqrt(dr2);
+        // If we haven't reached the maximum number, simply add the candidate.
+        if (candidateQueue.size() < static_cast<size_t>(MAXNGBS)) {
+            candidateQueue.push(Candidate{dr, target_dat});
+        }
+        // Otherwise, if the current candidate is closer than the farthest candidate in our heap,
+        // remove the farthest and add the new candidate
+        else if (dr < candidateQueue.top().dr) {
+            candidateQueue.pop();
+            candidateQueue.push(Candidate{dr, target_dat});
+        }
+    }
+    // Transfer the selected candidates from the heap to a vector
+    std::vector<Candidate> vecNgbNew;
+    vecNgbNew.reserve(candidateQueue.size());
+    while (!candidateQueue.empty()) {
+        vecNgbNew.push_back(candidateQueue.top());
+        candidateQueue.pop();
+    }
+    std::sort(vecNgbNew.begin(), vecNgbNew.end(), compareCandidates);
+
+    // Generate a random number in [0,1) using the GSL random generator
+    double randgsl = gsl_rng_uniform(random_generator);
+    double totProb = 0.0;
+    for (const auto &cand : vecNgbNew) {
+        ngbdata_sidm_grav *target_dat = cand.data;
+
+        double posdiff[3];
+        /* converts the integer distance to double point */
+        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
+        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+        double dr = std::sqrt(dr2);
+
+        double veldiff[3];
+        veldiff[0] = bulletVel[0] - target_dat->Vel[0];
+        veldiff[1] = bulletVel[1] - target_dat->Vel[1];
+        veldiff[2] = bulletVel[2] - target_dat->Vel[2];
+        double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+        double vr = std::sqrt(vr2);
+        double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
+        double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
+        double cdx_x = veldiff[0] / vr;
+        double cdx_y = veldiff[1] / vr;
+        double cdx_z = veldiff[2] / vr;
+        double cdz_x = cdx_x * costh - posdiff[0] / dr;
+        double cdz_y = cdx_y * costh - posdiff[1] / dr;
+        double cdz_z = cdx_z * costh - posdiff[2] / dr;
+        double ncd = std::sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        if (ncd == 0) {
+            printf("--- SIDM: ncd==0, extremely rare...");
+            cdz_x = 0;
+            cdz_y = -cdx_z;
+            cdz_z = cdx_y;
+            ncd = sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        }
+        cdz_x = cdz_x / ncd;
+        cdz_y = cdz_y / ncd;
+        cdz_z = cdz_z / ncd;
+        double cdy_x = cdz_y * cdx_z - cdz_z * cdx_y;
+        double cdy_y = cdz_z * cdx_x - cdz_x * cdx_z;
+        double cdy_z = cdz_x * cdx_y - cdz_y * cdx_x;
+        double costhp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+        double sinthp = std::sqrt(1. - costhp * costhp);
+        double phip = gsl_rng_uniform(random_generator) * 2.0 * 3.14159265358979;
+        double vhatbp_x = sinthp * std::cos(phip) * cdy_x + sinthp * std::sin(phip) * cdz_x + costhp * cdx_x;
+        double vhatbp_y = sinthp * std::cos(phip) * cdy_y + sinthp * std::sin(phip) * cdz_y + costhp * cdx_y;
+        double vhatbp_z = sinthp * std::cos(phip) * cdy_z + sinthp * std::sin(phip) * cdz_z + costhp * cdx_z;
+
+        double dt_sidm = All.TimeStep;
+        /*
+        double dt_sidm = ti_step * All.Timebase_interval;
+        if (dt_sidm == 0) dt_sidm = All.TimeStep;
+        else dt_sidm = std::min(dt_sidm, All.TimeStep);
+        */
+        double Probij =
+                sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+        Probij = Probij * get_Wij(pdat.typicalDist, dr);
+        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+        totProb += Probij / 2.0;
+        // As soon as the cumulative probability exceeds the random number, choose this neighbor.
+        if (totProb > randgsl) {
+            double m1 = pdat.mass;
+            double m2 = pdat.mass;
+            double Delta = 0;
+            double clight = 299792.458;
+            double vbx = pdat.bulletVel[0];
+            double vby = pdat.bulletVel[1];
+            double vbz = pdat.bulletVel[2];
+            double vtx = target_dat->Vel[0];
+            double vty = target_dat->Vel[1];
+            double vtz = target_dat->Vel[2];
+            double vcmx = 0.5 * (vbx + vtx);
+            double vcmy = 0.5 * (vby + vty);
+            double vcmz = 0.5 * (vbz + vtz);
+            double vrp = std::sqrt((4.0 * Delta * clight * clight + m1 * vr * vr) / m2);
+
+            pdat.bulletVel[0] = m1 / m2 * vcmx + 0.5 * vrp * vhatbp_x;
+            pdat.bulletVel[1] = m1 / m2 * vcmy + 0.5 * vrp * vhatbp_y;
+            pdat.bulletVel[2] = m1 / m2 * vcmz + 0.5 * vrp * vhatbp_z;
+            target_dat->Vel[0] = m1 / m2 * vcmx - 0.5 * vrp * vhatbp_x;
+            target_dat->Vel[1] = m1 / m2 * vcmy - 0.5 * vrp * vhatbp_y;
+            target_dat->Vel[2] = m1 / m2 * vcmz - 0.5 * vrp * vhatbp_z;
+
+            totscat++;
+
+            if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
+                export_vel_sidm_grav nwfet;
+                nwfet.Vel[0] = target_dat->Vel[0];
+                nwfet.Vel[1] = target_dat->Vel[1];
+                nwfet.Vel[2] = target_dat->Vel[2];
+                if (nwfet.foreigntask != -1) nwfet.foreigntask = target_dat->foreigntask;
+                nwfet.shmrank = target_dat->shmrank;
+                nwfet.handle = target_dat->handle;
+                nwfet.p = target_dat->p;
+                vecResExpFetchGrav.push_back(nwfet);
+            } else if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+                int shmrank = target_dat->shmrank;
+                int p = target_dat->p;
+                particle_data *P = get_Pp(p, shmrank);
+                P->Vel[0] = target_dat->Vel[0];
+                P->Vel[1] = target_dat->Vel[1];
+                P->Vel[2] = target_dat->Vel[2];
+            } else if (target_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
+                int p = target_dat->p;
+                export_vel_nonactive_treepoint_grav nwtp;
+                for (int i = 0; i < 3; i++) {
+                    nwtp.Vel[i] = target_dat->Vel[i];
+                }
+                nwtp.n = p;
+                nwtp.foreignTask = target_dat->foreigntask;
+                vecResTreePGra.push_back(nwtp);
+            } else {
+                Terminate("SIDM-CHECK-SC: illegal parType for target_dat: %d", target_dat->p_type);
+            }
+
+            if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                for (int i = 0; i < 3; i++) bullet_dat->Vel[i] = pdat.bulletVel[i];
+            } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                export_vel_nonactive_treepoint_grav nwtp;
+                for (int i = 0; i < 3; i++) {
+                    nwtp.Vel[i] = pdat.bulletVel[i];
+                }
+                nwtp.n = pdat.idx_pre;
+                nwtp.foreignTask = pdat.foreignTask;
+                nwtp.GravCost = *pdat.GravCost;
+                vecResTreePGra.push_back(nwtp);
+            } else {
+                Terminate("SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
+            }
+            break;
+        }
+    }
+}
+
 void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                      std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                      std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
@@ -1406,7 +1585,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
-        double sigma_m_tot = 50; // fixed cross section
+        double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
         double cdx_x = veldiff[0] / vr;
         double cdx_y = veldiff[1] / vr;
         double cdx_z = veldiff[2] / vr;

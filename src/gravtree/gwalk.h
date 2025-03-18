@@ -15,6 +15,7 @@
 #include "gadgetconfig.h"
 
 #include <vector>
+#include <queue>
 
 #include "../mpi_utils/shared_mem_handler.h"
 
@@ -248,6 +249,23 @@ class gwalk : public gravtree<simparticles>
 
     ngbdata_sidm_grav *Ngb_sidm_dat_grav;
 
+    struct Candidate {
+        double dr;                         // computed distance
+        ngbdata_sidm_grav *data;           // pointer to the candidate neighbor
+    };
+
+    // Comparator for the max-heap: the candidate with the largest dr will be on top.
+    struct CandidateComparator {
+        bool operator()(const Candidate &a, const Candidate &b) const {
+            return a.dr < b.dr;
+        }
+    };
+
+    // Comparator for sorting candidates in increasing order of distance.
+    bool compareCandidates(const Candidate &a, const Candidate &b) {
+        return a.dr < b.dr;
+    }
+
   inline void gwalk_open_node(const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
                               int &expcount);
     inline void pre_gwalk_open_node(
@@ -273,6 +291,11 @@ class gwalk : public gravtree<simparticles>
                          std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
     void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
+                                  std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
+                                  std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
+                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+
+    void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
