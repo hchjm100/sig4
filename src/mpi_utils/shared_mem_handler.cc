@@ -515,7 +515,7 @@ void shmem::deal_with_gravity_node_request(char *message, int length, int source
               expoints->Type      = ptr->getType();
               expoints->OldAcc    = ptr->OldAcc;
 
-              expoints->foreigntask = task;
+              expoints->foreigntask = Sim_ThisTask;
               expoints->shmrank = shmrank;
               expoints->handle = handle;
               expoints->p = p;

@@ -30,19 +30,19 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 51,
+				"line" : 52,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 246,
+				"line" : 247,
 				"parent" : 0
 			},
 			{
 				"command" : 4,
 				"file" : 0,
-				"line" : 7,
+				"line" : 8,
 				"parent" : 0
 			},
 			{
@@ -60,12 +60,6 @@
 				"file" : 1,
 				"line" : 1234,
 				"parent" : 5
-			},
-			{
-				"command" : 5,
-				"file" : 0,
-				"line" : 12,
-				"parent" : 0
 			},
 			{
 				"command" : 5,
@@ -288,6 +282,12 @@
 				"file" : 0,
 				"line" : 49,
 				"parent" : 0
+			},
+			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 50,
+				"parent" : 0
 			}
 		]
 	},
@@ -457,7 +457,7 @@
 				{
 					"backtrace" : 2,
 					"isSystem" : true,
-					"path" : "/usr/local/Cellar/open-mpi/5.0.6/include"
+					"path" : "/usr/local/Cellar/open-mpi/5.0.7/include"
 				},
 				{
 					"backtrace" : 2,
@@ -589,7 +589,7 @@
 				"role" : "flags"
 			},
 			{
-				"fragment" : "",
+				"fragment" : "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib",
 				"role" : "flags"
 			},
 			{
@@ -604,7 +604,7 @@
 			},
 			{
 				"backtrace" : 6,
-				"fragment" : "/usr/local/Cellar/open-mpi/5.0.6/lib/libmpi.dylib",
+				"fragment" : "/usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib",
 				"role" : "libraries"
 			}
 		],

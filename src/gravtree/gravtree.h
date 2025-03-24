@@ -317,8 +317,10 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
         MyFloat Vel[3];
         int n;            /* use for ResultIndexList[n] */
         int foreignTask;
+        int shmrank;    /* corresponding local shared memory rank */
         int index_foreign;   /* index of particle for remote rank */
         int GravCost = 0;
+        int fromNgb = 0;
     };
 
     export_vel_nonactive_treepoint_grav *resExpVelNonActiveTreePGra;

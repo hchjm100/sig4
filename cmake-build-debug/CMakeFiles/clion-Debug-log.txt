@@ -1,4 +1,19 @@
 /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=/Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -G Ninja -S /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera -B /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug
--- Configuring done (1.9s)
+-- The C compiler identification is Clang 19.1.7
+-- The CXX compiler identification is Clang 19.1.7
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/local/opt/llvm/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found MPI_C: /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib (found version "3.1")
+-- Found MPI: TRUE (found version "3.1") found components: C
+-- Found GSL: /usr/local/Cellar/gsl/2.8/include (found version "2.8")
+-- Configuring done (20.4s)
 -- Generating done (0.1s)
 -- Build files have been written to: /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug
