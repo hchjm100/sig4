@@ -1345,6 +1345,8 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
             }
             nwtp.n = p;
             nwtp.foreignTask = target_dat->foreigntask;
+            nwtp.shmrank = target_dat->shmrank;
+            nwtp.fromNgb = 1;
             vecResTreePGra.push_back(nwtp);
         } else if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
             Terminate("SIDM-CHECK-SC: Shouldn't have NODE_TYPE_FETCHED_PARTICLE(%d) for ngb particles\n",
@@ -1527,6 +1529,8 @@ void gwalk::sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                 }
                 nwtp.n = p;
                 nwtp.foreignTask = target_dat->foreigntask;
+                nwtp.shmrank = target_dat->shmrank;
+                nwtp.fromNgb = 1;
                 vecResTreePGra.push_back(nwtp);
             } else {
                 Terminate("SIDM-CHECK-SC: illegal parType for target_dat: %d", target_dat->p_type);
@@ -1542,7 +1546,7 @@ void gwalk::sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                 }
                 nwtp.n = pdat.idx_pre;
                 nwtp.foreignTask = pdat.foreignTask;
-                nwtp.GravCost = *pdat.GravCost;
+//                nwtp.GravCost = *pdat.GravCost;
                 vecResTreePGra.push_back(nwtp);
             } else {
                 Terminate("SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
@@ -1684,6 +1688,8 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
             }
             nwtp.n = p;
             nwtp.foreignTask = target_dat->foreigntask;
+            nwtp.shmrank = target_dat->shmrank;
+            nwtp.fromNgb = 1;
             vecResTreePGra.push_back(nwtp);
         } else {
             Terminate("SIDM-Grav: illegal parType: %d", target_dat->p_type);
@@ -1700,7 +1706,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         }
         nwtp.n = pdat.idx_pre;
         nwtp.foreignTask = pdat.foreignTask;
-        nwtp.GravCost = *pdat.GravCost;
+//        nwtp.GravCost = *pdat.GravCost;
         vecResTreePGra.push_back(nwtp);
     } else {
         Terminate("SIDM-Grav: illegal parType: %d", pdat.parType);
@@ -1761,6 +1767,10 @@ void gwalk::grav_tree_sidm2(int &totscat) {
     int ncount = 0;
     bool sidmCount = false;
     getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
+
+    ResultsActiveImported =
+            (resultsactiveimported_data *) Mem.mymalloc_clear("ResultsActiveImported",
+                                                              ncount * sizeof(resultsactiveimported_data));
 
     std::vector<export_vel_nonactive_treepoint_grav> vecResTreePGra;
     std::vector<export_vel_sidm_grav> vecResExpFetchGrav;
@@ -1862,6 +1872,7 @@ void gwalk::grav_tree_sidm2(int &totscat) {
     double tb_sidm = Logs.second();
     D->mpi_printf("SIDM: scattering computation done which took %8.3f\n", Logs.timediff(ta_sidm, tb_sidm));
 
+    Mem.myfree(ResultsActiveImported);
     Mem.myfree(ResultIndexList);
     Mem.myfree(WorkStack);
 
@@ -1893,6 +1904,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool sidmCount = false;
     long long glob_NumOnWorkStack = 0;
     getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
+
+    ResultsActiveImported =
+            (resultsactiveimported_data *) Mem.mymalloc_clear("ResultsActiveImported",
+                                                              ncount * sizeof(resultsactiveimported_data));
 
     std::vector<export_vel_nonactive_treepoint_grav> vecResTreePGra;
     std::vector<export_vel_sidm_grav> vecResExpFetchGrav;
@@ -2056,6 +2071,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double tb_sidm = Logs.second();
     D->mpi_printf("SIDM: scattering computation done which took %8.3f\n", Logs.timediff(ta_sidm, tb_sidm));
 
+    Mem.myfree(ResultsActiveImported);
     Mem.myfree(ResultIndexList);
     Mem.myfree(WorkStack);
 
@@ -2366,6 +2382,8 @@ void gwalk::gravity_tree(int timebin, int &totscat)
 void gwalk::getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount) {
     for (int i = 0; i < Tp->TimeBinsGravity.NActiveParticles; i++) {
         int target = Tp->TimeBinsGravity.ActiveParticleList[i];
+//    for (int i = 0; i < Tp->NumPart; i++) {
+//        int target = i;
 
         // if we have exported particles, we need to explicitly check whether this particle is among them
         if (NumPartExported > 0) {
