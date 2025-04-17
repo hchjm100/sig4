@@ -110,7 +110,7 @@ void sim::run(void)
       set_non_standard_physics_for_current_time();
 
       /* for sufficiently large steps, carry out a new domain decomposition */
-      if(All.HighestActiveTimeBin >= All.SmallestTimeBinWithDomainDecomposition)
+//      if(All.HighestActiveTimeBin >= All.SmallestTimeBinWithDomainDecomposition)
         {
           NgbTree.treefree();
 //          NgbTreeSIDM.treefree();

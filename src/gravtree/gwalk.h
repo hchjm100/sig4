@@ -262,7 +262,7 @@ class gwalk : public gravtree<simparticles>
     };
 
     // Comparator for sorting candidates in increasing order of distance.
-    bool compareCandidates(const Candidate &a, const Candidate &b) {
+    static bool compareCandidates(const Candidate &a, const Candidate &b) {
         return a.dr < b.dr;
     }
 

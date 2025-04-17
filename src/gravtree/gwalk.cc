@@ -85,6 +85,7 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
         npnz++;
         totngbn += nngbloc;
         sidm_grav_scatter_kernel2(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
+//        sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
     }
 }
 
@@ -1033,8 +1034,47 @@ void gwalk::sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int min
 
         std::vector<int> ncds;
 //        D->mpi_printf("SIDM-CHECK: pre cands.size: %d\n", cands.size());
-        int openflag = sidm_grav_eval_node_opening_criterion2(nop, cands, ncds);
+//        int openflag = sidm_grav_eval_node_opening_criterion2(nop, cands, ncds);
 //        D->mpi_printf("SIDM-CHECK: ncds.size: %d\n", ncds.size());
+
+        int openflag = -1;
+        int tot = cands.size(), cou = 0;
+//        if (All.NumCurrentTiStep >= 0 && All.NumCurrentTiStep <= 20) D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
+        for (int i = 0; i < tot; i++) {
+            pinfo pdat;
+            get_pinfo(cands[i], pdat);
+            MyIntPosType search_min[3], search_range[3];
+            for (int j = 0; j < 3; j++) {
+                search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
+                search_range[j] = 2 * Tp->pos_to_signedintpos(pdat.typicalDist);
+            }
+
+            MyIntPosType left[3], right[3];
+
+            left[0] = (nop->center_offset_min[0] + nop->center[0]) - search_min[0];
+            right[0] = (nop->center_offset_max[0] + nop->center[0]) - search_min[0];
+
+            left[1] = (nop->center_offset_min[1] + nop->center[1]) - search_min[1];
+            right[1] = (nop->center_offset_max[1] + nop->center[1]) - search_min[1];
+
+            left[2] = (nop->center_offset_min[2] + nop->center[2]) - search_min[2];
+            right[2] = (nop->center_offset_max[2] + nop->center[2]) - search_min[2];
+
+            if (!(left[0] > search_range[0] && right[0] > left[0]) &&
+                !(left[1] > search_range[1] && right[1] > left[1]) &&
+                !(left[2] > search_range[2] && right[2] > left[2])) {
+//            D->mpi_printf(
+//                    "SIDM-CHECK: left[0]: %g, search_range[0]: %g, right[0]: %g, left[1]: %g, search_range[1]: %g, right[1]: %g, left[2]: %g, search_range[2]: %g, right[2]: %g\n",
+//                    left[0], search_range[0], right[0], left[1], search_range[1], right[1], left[2], search_range[2],
+//                    right[2]);
+                cou++;
+                ncds.emplace_back(cands[i]);
+            }
+        }
+//        if (All.NumCurrentTiStep >= 0 && All.NumCurrentTiStep <= 20) D->mpi_printf("SIDM-CHECK: count: %d\n", cou);
+
+        if (ncds.size() == 0) openflag = NODE_DISCARD;
+        else openflag = NODE_OPEN;
 
         if (openflag == NODE_OPEN) /* cell can't be used, need to open it */
         {
@@ -1418,7 +1458,10 @@ void gwalk::sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
         vecNgbNew.push_back(candidateQueue.top());
         candidateQueue.pop();
     }
-    std::sort(vecNgbNew.begin(), vecNgbNew.end(), compareCandidates);
+//    std::sort(vecNgbNew.begin(), vecNgbNew.end(), compareCandidates);
+    std::sort(vecNgbNew.begin(), vecNgbNew.end(), [](const Candidate &a, const Candidate &b) {
+        return a.dr < b.dr;
+    });
 
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
@@ -1835,7 +1878,7 @@ void gwalk::grav_tree_sidm2(int &totscat) {
     D->mpi_printf("SIDM: treewalk + scatter are done, with %d cycles took %g sec\n", max_ncycles,
                   Logs.timediff(t0, t1));
 
-    printf("SIDM-CHECK: Rank: %d, npnz: %d, totngbn: %d\n", Shmem.Island_ThisTask, npnz, totngbn);
+//    printf("SIDM-CHECK: Rank: %d, npnz: %d, totngbn: %d\n", Shmem.Island_ThisTask, npnz, totngbn);
     double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
@@ -1998,7 +2041,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
                     npnz++;
                     totngbn += nngbloc;
                 }
-                sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
+//                sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
+                sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
             }
             else {
 //                D->mpi_printf("SIDM-CHECK-WARN-SCA: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
