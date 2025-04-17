@@ -207,8 +207,8 @@ void gravtree<partset>::scatter_ex_vel_treep_grav(std::vector<export_vel_nonacti
         int num = result.n;
         if (result.fromNgb == 0) result.index_foreign = Points[num].index;
         else {
-            gravpoint_data *Pointp = get_pointsp(num, result.shmrank);
-            result.index_foreign = Pointp.index;
+            gravpoint_data *Pointp = this->get_pointsp(num, result.shmrank);
+            result.index_foreign = Pointp->index;
         }
         recv_count[result.foreignTask]++;
     }
