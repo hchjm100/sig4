@@ -16,10 +16,15 @@
 
 #include <vector>
 #include <queue>
+#include <unordered_map>
+#include <tuple>      // std::forward_as_tuple
+#include <utility>    // std::piecewise_construct
+#include <algorithm>   // std::copy_n
 
 #include "../mpi_utils/shared_mem_handler.h"
 
 #define MAX_NGBS_SIDM_GRAV 500000
+#define PRE_ALLOCATE_STORAGE_SIDM 5000000
 
 class gwalk : public gravtree<simparticles>
 {
@@ -29,6 +34,7 @@ class gwalk : public gravtree<simparticles>
   void grav_tree_sidm2(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
+  void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
 
@@ -220,6 +226,39 @@ class gwalk : public gravtree<simparticles>
     return ptype;
   }
 
+  struct bulletScatterData {
+      int bullet;
+      MyFloat bulletVel[3];
+      MyIntPosType bulletPos[3];
+      MyDouble bulletMass;          // particle mass
+      int idx_pre;                  // only use for index(active + non active) in treepoint particles
+      int parType;                  // particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE ...
+      int foreignTask;
+  };
+
+  struct partnerScatterData {
+      MyIntPosType partnerPos[3];
+      MyFloat partnerVel[3];
+      int p_type;      // particle type
+      int foreigntask;
+      int shmrank;    // corresponding local shared memory rank
+      int handle;
+      int p;          // this particle's position
+  };
+
+  /* use for Vogelsberger's algorithom */
+  struct scatter_part_data {
+      MyIDType particleID;
+      bool isScattered;
+      bool hasPartner;
+      MyIDType partnerID;
+      int p_type;       /* particle type */
+      bool setBulletData;
+      bulletScatterData bulletScaData;
+      bool setPartnerData;
+      partnerScatterData partnerScaData;
+  };
+
     struct ngbdata_sidm_grav {
         MyIntPosType IntPos[3];
         MyFloat Vel[3];
@@ -300,6 +339,11 @@ class gwalk : public gravtree<simparticles>
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
 
+    void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                   std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
+
+    void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
+
     void sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
                                    std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                    std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
@@ -323,6 +367,24 @@ class gwalk : public gravtree<simparticles>
             std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
             std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
   double get_Wij(double h, double dr);
+
+    template <typename T>
+    inline double sq_norm3(const T (&v)[3])
+    {
+        return v[0]*v[0] + v[1]*v[1] + v[2]*v[2];
+    }
+
+    template <typename T1, typename T2>
+    inline double dot3(const T1 (&a)[3], const T2 (&b)[3])
+    {
+        return a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    }
+
+    template <typename Tsrc, typename Tdst>
+    inline void copy3(const Tsrc (&src)[3], Tdst (&dst)[3])
+    {
+        std::copy_n(src, 3, dst);
+    }
 };
 
 #endif
