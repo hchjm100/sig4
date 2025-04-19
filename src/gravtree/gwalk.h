@@ -17,6 +17,7 @@
 #include <vector>
 #include <queue>
 #include <unordered_map>
+#include <unordered_set>
 #include <tuple>      // std::forward_as_tuple
 #include <utility>    // std::piecewise_construct
 #include <algorithm>   // std::copy_n
@@ -34,7 +35,6 @@ class gwalk : public gravtree<simparticles>
   void grav_tree_sidm2(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
-  void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
 
@@ -342,7 +342,10 @@ class gwalk : public gravtree<simparticles>
     void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
 
-    void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
+    void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
+                             std::unordered_set<MyIDType> &nonActivePScaMemo);
+
+    void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
 
     void sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
                                    std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -366,7 +369,7 @@ class gwalk : public gravtree<simparticles>
             const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
             std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
             std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
-  double get_Wij(double h, double dr);
+    double get_Wij(double h, double dr);
 
     template <typename T>
     inline double sq_norm3(const T (&v)[3])
