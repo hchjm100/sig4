@@ -1415,9 +1415,10 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
     }
 }
 
-void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo) {
+void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
+                                std::unordered_set<MyIDType> &nonActivePScaMemo) {
     constexpr double PI = 3.14159265358979323846;
-    constexpr double C_LIGHT = 299'792.458;             // km/s^-1
+    constexpr double C_LIGHT = 299792.458;             // km/s^-1
 
     for (auto &kv: scatterMemo) {
         scatter_part_data &bullet = kv.second;
@@ -1427,30 +1428,34 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
             locate partner once – no second hash later
           --------------------------------------------------*/
         auto itPartner = scatterMemo.find(bullet.partnerID);
-        if (itPartner == scatterMemo.end())
-            Terminate("--- SIDM‑ALERT: missing partnerID %llu in calScatterVogelsAlg\n",
-                      static_cast<unsigned long long>(bullet.partnerID));
+        if (itPartner == scatterMemo.end()) {
+            auto itNonActiveMemo = nonActivePScaMemo.find(bullet.partnerID);
+            // if the non-active particle has already scattered
+            if (itNonActiveMemo != nonActivePScaMemo.end()) continue;
+            nonActivePScaMemo.emplace(bullet.partnerID);
+            bullet.isScattered = true;
+        } else {
+            scatter_part_data &partner = itPartner->second;
 
-        scatter_part_data &partner = itPartner->second;
+            /* partner already scattered?
+             * case1: partner has own partner
+             * case 1-1: partnerData.partnerID != bulletData.particleID, which means this partner has multi-particle
+             * to be scattered, assume the partner will scatter with this bullet;
+             * case 1-2: partnerData.partnerID == bulletData.particleID, will scatter each other;
+             * case2: partner has not own partner, partner scatter with this bullet.
+            */
+            if (partner.isScattered) {
+                if (partner.hasPartner && partner.partnerID == bullet.particleID)
+                    bullet.isScattered = true;        // we were its partner
+                continue;                             // nothing more to do
+            }
 
-        /* partner already scattered?
-         * case1: partner has own partner
-         * case 1-1: partnerData.partnerID != bulletData.particleID, which means this partner has multi-particle
-         * to be scattered, assume the partner will scatter with this bullet;
-         * case 1-2: partnerData.partnerID == bulletData.particleID, will scatter each other;
-         * case2: partner has not own partner, partner scatter with this bullet.
-        */
-        if (partner.isScattered) {
-            if (partner.hasPartner && partner.partnerID == bullet.particleID)
-                bullet.isScattered = true;        // we were its partner
-            continue;                             // nothing more to do
+            /*--------------------------------------------------
+               Mark both as scattered – from here on they stay so
+              --------------------------------------------------*/
+            bullet.isScattered = true;
+            partner.isScattered = true;
         }
-
-        /*--------------------------------------------------
-           Mark both as scattered – from here on they stay so
-          --------------------------------------------------*/
-        bullet.isScattered = true;
-        partner.isScattered = true;
 
         /* Sanity flags */
         if (!bullet.setBulletData || !bullet.setPartnerData)
@@ -1673,8 +1678,8 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 /* ----  partner side  ---- */
                 rec.setPartnerData = true;
                 partnerScatterData &partner = rec.partnerScaData;
-                std::copy_n(target_dat->IntPos, 3, partner.IntPos);
-                std::copy_n(target_dat->Vel, 3, partner.Vel);
+                std::copy_n(target_dat->IntPos, 3, partner.partnerPos);
+                std::copy_n(target_dat->Vel, 3, partner.partnerVel);
                 partner.p_type = target_dat->p_type;
                 partner.foreigntask = target_dat->foreigntask;
                 partner.shmrank = target_dat->shmrank;
@@ -2257,6 +2262,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     std::unordered_map<MyIDType, scatter_part_data> scatterMemo;
     scatterMemo.reserve(PRE_ALLOCATE_STORAGE_SIDM);
     initScatterMemo(scatterMemo);
+    std::unordered_set<MyIDType> nonActivePScaMemo;
 
     tree_initialize_leaf_node_access_info();
 
@@ -2359,7 +2365,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
-        calScatterVogelsAlg(totscat, scatterMemo);
+        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo);
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
@@ -2719,20 +2725,19 @@ void gwalk::initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &sca
     for (int i = 0; i < Tp->TimeBinsGravity.NActiveParticles; i++) {
         int target = Tp->TimeBinsGravity.ActiveParticleList[i];
         MyIDType id = Tp->P[target].ID.get();
-        auto result = scatterMemo.emplace(
-                std::piecewise_construct,
-                std::forward_as_tuple(id),                   // key tuple
-                std::forward_as_tuple(
-                        id,                                  // particleID
-                        false,                               // isScattered
-                        false,                               // hasPartner
-                        0,                                   // partnerID
-                        NODE_TYPE_LOCAL_PARTICLE,            // p_type
-                        false,                               // setBulletData
-                        bulletScatterData{},                 // bulletScaData (value‑initialised)
-                        false,                               // setPartnerData
-                        partnerScatterData{}                 // partnerScaData (value‑initialised)
-                )
+        scatterMemo.emplace(
+                id,                                       // key
+                scatter_part_data{                        // value – init
+                        id,                               // particleID
+                        false,                            // isScattered
+                        false,                            // hasPartner
+                        0,                                // partnerID
+                        NODE_TYPE_LOCAL_PARTICLE,         // p_type
+                        false,                            // setBulletData
+                        {},                               // bulletScaData
+                        false,                            // setPartnerData
+                        {}                                // partnerScaData
+                }
         );
     }
 }
