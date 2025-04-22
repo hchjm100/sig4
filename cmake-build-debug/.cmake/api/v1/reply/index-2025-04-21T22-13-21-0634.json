@@ -11,22 +11,22 @@
 			"cmake" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake",
 			"cpack" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cpack",
 			"ctest" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/ctest",
-			"root" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30"
+			"root" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31"
 		},
 		"version" : 
 		{
 			"isDirty" : false,
 			"major" : 3,
-			"minor" : 30,
-			"patch" : 5,
-			"string" : "3.30.5",
+			"minor" : 31,
+			"patch" : 6,
+			"string" : "3.31.6",
 			"suffix" : ""
 		}
 	},
 	"objects" : 
 	[
 		{
-			"jsonFile" : "codemodel-v2-94ba3967c360af3e627f.json",
+			"jsonFile" : "codemodel-v2-2f65025a51118bba4214.json",
 			"kind" : "codemodel",
 			"version" : 
 			{
@@ -35,7 +35,7 @@
 			}
 		},
 		{
-			"jsonFile" : "cache-v2-3605930eca37fc72befd.json",
+			"jsonFile" : "cache-v2-815aabf2a1dd3c79dd38.json",
 			"kind" : "cache",
 			"version" : 
 			{
@@ -44,7 +44,7 @@
 			}
 		},
 		{
-			"jsonFile" : "cmakeFiles-v1-6721d158762cea7ff648.json",
+			"jsonFile" : "cmakeFiles-v1-c31da46fd172c7be123f.json",
 			"kind" : "cmakeFiles",
 			"version" : 
 			{
@@ -53,7 +53,7 @@
 			}
 		},
 		{
-			"jsonFile" : "toolchains-v1-9ae7e9c3661640e14ea5.json",
+			"jsonFile" : "toolchains-v1-ba60a73fee4c349dba35.json",
 			"kind" : "toolchains",
 			"version" : 
 			{
@@ -66,7 +66,7 @@
 	{
 		"cache-v2" : 
 		{
-			"jsonFile" : "cache-v2-3605930eca37fc72befd.json",
+			"jsonFile" : "cache-v2-815aabf2a1dd3c79dd38.json",
 			"kind" : "cache",
 			"version" : 
 			{
@@ -76,7 +76,7 @@
 		},
 		"cmakeFiles-v1" : 
 		{
-			"jsonFile" : "cmakeFiles-v1-6721d158762cea7ff648.json",
+			"jsonFile" : "cmakeFiles-v1-c31da46fd172c7be123f.json",
 			"kind" : "cmakeFiles",
 			"version" : 
 			{
@@ -86,7 +86,7 @@
 		},
 		"codemodel-v2" : 
 		{
-			"jsonFile" : "codemodel-v2-94ba3967c360af3e627f.json",
+			"jsonFile" : "codemodel-v2-2f65025a51118bba4214.json",
 			"kind" : "codemodel",
 			"version" : 
 			{
@@ -96,7 +96,7 @@
 		},
 		"toolchains-v1" : 
 		{
-			"jsonFile" : "toolchains-v1-9ae7e9c3661640e14ea5.json",
+			"jsonFile" : "toolchains-v1-ba60a73fee4c349dba35.json",
 			"kind" : "toolchains",
 			"version" : 
 			{

@@ -20,7 +20,7 @@
 		"files" : 
 		[
 			"CMakeLists.txt",
-			"/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/FindMPI.cmake"
+			"/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake"
 		],
 		"nodes" : 
 		[
@@ -30,19 +30,19 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 52,
+				"line" : 51,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 247,
+				"line" : 246,
 				"parent" : 0
 			},
 			{
 				"command" : 4,
 				"file" : 0,
-				"line" : 8,
+				"line" : 7,
 				"parent" : 0
 			},
 			{
@@ -52,14 +52,20 @@
 			{
 				"command" : 3,
 				"file" : 1,
-				"line" : 1646,
+				"line" : 1647,
 				"parent" : 4
 			},
 			{
 				"command" : 2,
 				"file" : 1,
-				"line" : 1234,
+				"line" : 1235,
 				"parent" : 5
+			},
+			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 12,
+				"parent" : 0
 			},
 			{
 				"command" : 5,
@@ -282,12 +288,6 @@
 				"file" : 0,
 				"line" : 49,
 				"parent" : 0
-			},
-			{
-				"command" : 5,
-				"file" : 0,
-				"line" : 50,
-				"parent" : 0
 			}
 		]
 	},
@@ -297,7 +297,7 @@
 			"compileCommandFragments" : 
 			[
 				{
-					"fragment" : "-g -std=gnu++11 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -fcolor-diagnostics"
+					"fragment" : "-g -std=gnu++11 -fcolor-diagnostics"
 				}
 			],
 			"includes" : 
