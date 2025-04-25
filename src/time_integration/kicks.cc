@@ -478,9 +478,9 @@ void sim::do_sidm_whole_step() {
 }
 
 void sim::initSmlSIDM() {
-    for(int i = 0; i < Sp->NumPart; i++) {
+    for(int i = 0; i < Sp.NumPart; i++) {
         if (!Sp.P[i].initHsml) {
-            Sp.P[i].Hsml = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+            Sp.P[i].Hsml = All.ForceSoftening[Sp.P[i].getSofteningClass()];
             Sp.P[i].initHsml = true;
         }
     }
