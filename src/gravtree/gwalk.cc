@@ -56,7 +56,7 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
     int tot = cands.size();
     for (int i = 0; i < tot; i++) {
         pinfo locpd;
-        get_pinfo(cands[i], locpd);
+        get_pinfo(cands[i], locpd, false);
         double posdiff[3];
         /* converts the integer distance to double point */
         Tp->nearest_image_intpos_to_pos(locpd.intpos, pdat.intpos, posdiff);
@@ -366,7 +366,7 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion2(
 //    D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
     for (int i = 0; i < tot; i++) {
         pinfo pdat;
-        get_pinfo(cands[i], pdat);
+        get_pinfo(cands[i], pdat, false);
         MyIntPosType search_min[3], search_range[3];
         for (int j = 0; j < 3; j++) {
             search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
@@ -1042,7 +1042,7 @@ void gwalk::sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int min
 //        if (All.NumCurrentTiStep >= 0 && All.NumCurrentTiStep <= 20) D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
         for (int i = 0; i < tot; i++) {
             pinfo pdat;
-            get_pinfo(cands[i], pdat);
+            get_pinfo(cands[i], pdat, false);
             MyIntPosType search_min[3], search_range[3];
             for (int j = 0; j < 3; j++) {
                 search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
@@ -1416,7 +1416,7 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
 }
 
 void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                std::unordered_set<MyIDType> &nonActivePScaMemo) {
+                                std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml) {
     constexpr double PI = 3.14159265358979323846;
     constexpr double C_LIGHT = 299792.458;             // km/s^-1
 
@@ -1553,6 +1553,7 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
         if (bullet.bulletScaData.parType == NODE_TYPE_LOCAL_PARTICLE) {
             particle_data *P = &Tp->P[bullet.bulletScaData.bullet];
             copy3(bVel, P->Vel);
+            totSml += P->Hsml;
         } else if (bullet.bulletScaData.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
             Terminate("--- SIDM‑ALERT: tree‑point particle not expected (bullet) in calScatterVogelsAlg");
         } else {
@@ -2204,6 +2205,491 @@ void gwalk::grav_tree_sidm2(int &totscat) {
     D->mpi_printf("SIDM: scattering is done.\n");
 }
 
+inline void gwalk::clear_density_res_sidm(particle_data *P) {
+    P->Density = 0;
+    P->DhsmlDensityFactor = 0;
+}
+
+inline int gwalk::sidm_density_evaluate_particle_node_opening_criterion(pinfo &pdat, gravnode *nop) {
+
+    MyIntPosType left[3], right[3];
+
+    left[0] = Tp->nearest_image_intpos_to_intpos_X(nop->center_offset_min[0] + nop->center[0], pdat.search_min[0]);
+    right[0] = Tp->nearest_image_intpos_to_intpos_X(nop->center_offset_max[0] + nop->center[0], pdat.search_min[0]);
+
+    /* check whether we can stop walking along this branch */
+    if (left[0] > pdat.search_range[0] && right[0] > left[0])
+        return NODE_DISCARD;
+
+    left[1] = Tp->nearest_image_intpos_to_intpos_Y(nop->center_offset_min[1] + nop->center[1], pdat.search_min[1]);
+    right[1] = Tp->nearest_image_intpos_to_intpos_Y(nop->center_offset_max[1] + nop->center[1], pdat.search_min[1]);
+
+    /* check whether we can stop walking along this branch */
+    if (left[1] > pdat.search_range[1] && right[1] > left[1])
+        return NODE_DISCARD;
+
+    left[2] = Tp->nearest_image_intpos_to_intpos_Z(nop->center_offset_min[2] + nop->center[2], pdat.search_min[2]);
+    right[2] = Tp->nearest_image_intpos_to_intpos_Z(nop->center_offset_max[2] + nop->center[2], pdat.search_min[2]);
+
+    /* check whether we can stop walking along this branch */
+    if (left[2] > pdat.search_range[2] && right[2] > left[2])
+        return NODE_DISCARD;
+
+    return NODE_OPEN;
+}
+
+inline void gwalk::sidm_density_open_node(pinfo &pdat, gravnode *nop, int mintopleafnode, int committed) {
+    /* open node */
+    int p = nop->nextnode;
+    unsigned char shmrank = nop->nextnode_shmrank;
+
+    while (p != nop->sibling || (shmrank != nop->sibling_shmrank && nop->sibling >= MaxPart + D->NTopnodes)) {
+        if (p < 0)
+            Terminate(
+                    "SIDM-SML: p=%d < 0  nop->sibling=%d nop->nextnode=%d shmrank=%d nop->sibling_shmrank=%d nop->foreigntask=%d  "
+                    "first_nontoplevelnode=%d",
+                    p, nop->sibling, nop->nextnode, shmrank, nop->sibling_shmrank, nop->OriginTask,
+                    MaxPart + D->NTopnodes);
+
+        int next;
+        unsigned char next_shmrank;
+        char type;
+
+        if (p < MaxPart) /* a local particle */
+        {
+            /* note: here shmrank cannot change */
+            next = get_nextnodep(shmrank)[p];
+            next_shmrank = shmrank;
+            type = NODE_TYPE_LOCAL_PARTICLE;
+        } else if (p < MaxPart + MaxNodes) /* an internal node  */
+        {
+            ngbnode *nop = get_nodep(p, shmrank);
+            next = nop->sibling;
+            next_shmrank = nop->sibling_shmrank;
+            type = NODE_TYPE_LOCAL_NODE;
+        } else if (p >= ImportedNodeOffset && p < EndOfTreePoints) /* an imported Treepoint particle  */
+        {
+            Terminate("SIDM-SML: not expected");
+        } else if (p >= EndOfTreePoints && p < EndOfForeignNodes) /* an imported tree node */
+        {
+            ngbnode *nop = get_nodep(p, shmrank);
+            next = nop->sibling;
+            next_shmrank = nop->sibling_shmrank;
+            type = NODE_TYPE_FETCHED_NODE;
+        } else if (p >= EndOfForeignNodes) /* an imported particle below an imported tree node */
+        {
+            foreign_sphpoint_data *foreignpoint = get_foreignpointsp(p - EndOfForeignNodes, shmrank);
+
+            next = foreignpoint->Nextnode;
+            next_shmrank = foreignpoint->Nextnode_shmrank;
+            type = NODE_TYPE_FETCHED_PARTICLE;
+        } else {
+            /* a pseudo point */
+            Terminate(
+                    "SIDM-SML: should not happen: p=%d MaxPart=%d MaxNodes=%d  ImportedNodeOffset=%d  EndOfTreePoints=%d  EndOfForeignNodes=%d "
+                    "shmrank=%d  nop->nextnode=%d  nop->cannot_be_opened_locally=%d  nop->not_empty=%d  nop-TopNodes=%d",
+                    p, MaxPart, MaxNodes, ImportedNodeOffset, EndOfTreePoints, EndOfForeignNodes, shmrank,
+                    nop->nextnode,
+                    (int) nop->cannot_be_opened_locally, (int) nop->not_empty, (int) (nop - TopNodes));
+        }
+
+        sidm_density_interact(pdat, p, type, shmrank, mintopleafnode, committed);
+
+        p = next;
+        shmrank = next_shmrank;
+    }
+}
+
+inline void gwalk::sidm_density_check_particle_particle_interaction(pinfo &pdat, int p, int p_type, unsigned char shmrank) {
+
+    if (p_type == NODE_TYPE_LOCAL_PARTICLE) /* local particle */
+    {
+        particle_data *P = get_Pp(p, shmrank);
+        if (P->getType() != 1) Terminate("SIDM-SML: particle type(%d) != 1", P->getType());
+
+        double posdiff[3];
+        Tp->nearest_image_intpos_to_pos(P->IntPos, pdat.searchcenter,
+                                        posdiff); /* converts the integer distance to floating point */
+
+        if (posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2] > pdat.hsml2) return;
+
+        if (pdat.numngbSml >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-SML: pdat.numngbSml >= MAX_NGBS_SIDM_GRAV");
+
+        int n = pdat.numngbSml++;
+        Ngbdensdat[n].IntPos = P->IntPos;
+        Ngbdensdat[n].Mass = P->getMass();
+    } else if (p_type == NODE_TYPE_FETCHED_PARTICLE) {
+        foreign_gravpoint_data *foreignpoint = get_foreignpointsp(p - EndOfForeignNodes, shmrank);
+
+        double posdiff[3];
+        Tp->nearest_image_intpos_to_pos(foreignpoint->IntPos, pdat.searchcenter, posdiff);
+
+        if (posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2] > pdat.hsml2) return;
+
+        if (pdat.numngbSml >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-SML: pdat.numngbSml >= MAX_NGBS_SIDM_GRAV");
+
+        int n = pdat.numngbSml++;
+
+        Ngbdensdat[n].IntPos = foreignpoint->IntPos;
+        Ngbdensdat[n].Mass = foreignpoint->Mass;
+    } else
+        Terminate("SIDM-SML: unexpected paticle type");
+}
+
+inline void gwalk::sidm_density_interact(pinfo &pdat, int no, char no_type, unsigned char shmrank, int mintopleafnode,
+                                         int committed) {
+
+    if (no_type <= NODE_TYPE_FETCHED_PARTICLE)  // we are interacting with a particle
+    {
+        sidm_density_check_particle_particle_interaction(pdat, no, no_type, shmrank);
+    } else  // we are interacting with a node
+    {
+        gravnode *nop = get_nodep(no, shmrank);
+
+        if (nop->not_empty == 0)
+            return;
+
+        if (no < MaxPart + MaxNodes)                // we have a top-levelnode
+            if (nop->nextnode >= MaxPart + MaxNodes)  // if the next node is not a top-level, we have a leaf node
+                mintopleafnode = no;
+
+        int openflag = sidm_density_evaluate_particle_node_opening_criterion(pdat, nop);
+
+        if (openflag == NODE_OPEN) /* we need to open it */
+        {
+            if (nop->cannot_be_opened_locally.load(std::memory_order_acquire)) {
+                // are we in the same shared memory node?
+                if (Shmem.GetNodeIDForSimulCommRank[nop->OriginTask] == Shmem.GetNodeIDForSimulCommRank[D->ThisTask]) {
+                    Terminate("SIDM-SML: this should not happen any more");
+                } else {
+                    tree_add_to_fetch_stack(nop, no, shmrank);  // will only add unique copies
+
+                    tree_add_to_work_stack(pdat.target, no, shmrank, mintopleafnode);
+                }
+            } else {
+                int min_buffer_space =
+                        std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack),
+                                      MaxOnFetchStack - NumOnFetchStack);
+
+                if (min_buffer_space >= committed + 8 * TREE_NUM_BEFORE_NODESPLIT)
+                    sidm_density_open_node(pdat, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT);
+                else
+                    tree_add_to_work_stack(pdat.target, no, shmrank, mintopleafnode);
+            }
+        }
+    }
+}
+
+void gwalk::density_evaluate_kernel_sidm(pinfo &pdat) {
+
+    particle_data *targetP = &Tp->P[pdat.bullet];
+    sph_particle_data *targetSphP = &Tp->SphP[pdat.target];
+
+    kernel_density kernel;
+
+    kernel_hinv(targetP->Hsml, &kernel.hinv, &kernel.hinv3, &kernel.hinv4);
+
+    for (int n = 0; n < pdat.numngbSml; n++) {
+        struct ngbdata_density_sidm *ngb = &Ngbdensdat[n];
+
+        /*  note: in periodic case, closest image will be found through integer wrap around  */
+
+        double posdiff[3];
+        Tp->nearest_image_intpos_to_pos(targetP->IntPos, ngb->IntPos, posdiff);
+
+        for (int i = 0; i < NUMDIMS; i++) {
+            kernel.dpos[i] = posdiff[i];
+        }
+
+        double r2 = 0;
+
+        for (int i = 0; i < NUMDIMS; i++) {
+            r2 += kernel.dpos[i] * kernel.dpos[i];
+        }
+
+        kernel.r = sqrt(r2);
+
+        double u = kernel.r * kernel.hinv;
+
+        kernel_main(u, kernel.hinv3, kernel.hinv4, &kernel.wk, &kernel.dwk, COMPUTE_WK_AND_DWK);
+
+        double mass_j = ngb->Mass;
+        kernel.mj_wk = (mass_j * kernel.wk);
+
+        targetP->Density += kernel.mj_wk;
+
+        targetP->DhsmlDensityFactor += (-mass_j * (NUMDIMS * kernel.hinv * kernel.wk + u * kernel.dwk));
+    }
+}
+
+void gwalk::calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles) {
+
+    Ngbdensdat = (ngbdata_density_sidm *) Mem.mymalloc("Ngbdensdat", MAX_NGBS_SIDM_GRAV * sizeof(ngbdata_density_sidm));
+
+    NumOnWorkStack = 0;
+    AllocWorkStackBaseLow = std::max<int>(1.5 * (Tp->NumPart + NumPartImported), TREE_MIN_WORKSTACK_SIZE);
+    AllocWorkStackBaseHigh = AllocWorkStackBaseLow + TREE_EXPECTED_CYCLES * TREE_MIN_WORKSTACK_SIZE;
+    MaxOnWorkStack = AllocWorkStackBaseLow;
+
+    WorkStack = (workstack_data *) Mem.mymalloc("WorkStack", AllocWorkStackBaseHigh * sizeof(workstack_data));
+
+    for (int i = 0; i < ntarget; i++) {
+        int target = targetlist[i];
+        clear_density_res_sidm(&Tp->P[target]);
+
+        WorkStack[NumOnWorkStack].Target = target;
+        WorkStack[NumOnWorkStack].Node = MaxPart;
+        WorkStack[NumOnWorkStack].ShmRank = Shmem.Island_ThisTask;
+        WorkStack[NumOnWorkStack].MinTopLeafNode = MaxPart + D->NTopnodes;
+        NumOnWorkStack++;
+    }
+
+    // set a default size of the fetch stack equal to half the work stack (this may still be somewhat too large)
+    MaxOnFetchStack = std::max<int>(0.1 * (Tp->NumPart + NumPartImported), TREE_MIN_WORKSTACK_SIZE);
+    StackToFetch = (fetch_data *) Mem.mymalloc_movable(&StackToFetch, "StackToFetch",
+                                                       MaxOnFetchStack * sizeof(fetch_data));
+
+    while (NumOnWorkStack > 0)  // repeat until we are out of work
+    {
+        NewOnWorkStack = 0;  // gives the new entries
+        NumOnFetchStack = 0;
+        MaxOnWorkStack = std::min<int>(AllocWorkStackBaseLow + max_ncycles * TREE_MIN_WORKSTACK_SIZE,
+                                       AllocWorkStackBaseHigh);
+
+        int item = 0;
+        while (item < NumOnWorkStack) {
+            int committed = 8 * TREE_NUM_BEFORE_NODESPLIT;
+            int min_buffer_space =
+                    std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack),
+                                  MaxOnFetchStack - NumOnFetchStack);
+            if (min_buffer_space >= committed) {
+                int target = WorkStack[item].Target;
+                int no = WorkStack[item].Node;
+                int shmrank = WorkStack[item].ShmRank;
+                int mintopleaf = WorkStack[item].MinTopLeafNode;
+                item++;
+
+                if (target > Tp->NumPart) {
+                    Terminate("SIDM-SML: has treepoint particle, target: %d > Tp->NumPart", target);
+                }
+                pinfo pdat;
+                get_pinfo(target, pdat, false);
+
+                if (no == MaxPart) {
+                    // we have a pristine particle that's processed for the first time
+                    sidm_density_interact(pdat, no, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed);
+                } else {
+                    // we have a node that we previously could not open
+                    gravnode *nop = get_nodep(no, shmrank);
+
+                    if (nop->cannot_be_opened_locally) {
+                        Terminate("SIDM-SML: item=%d:  no=%d  now we should be able to open it!", item, no);
+                    } else sidm_density_open_node(pdat, nop, mintopleaf, committed);
+                }
+
+                density_evaluate_kernel_sidm(pdat);
+            } else break;
+        }
+
+        if (item == 0 && NumOnWorkStack > 0)
+            Terminate("SIDM-SML: Can't even process a single particle");
+
+        tree_fetch_foreign_nodes(FETCH_SIDM_DENSITY);
+
+        /* now reorder the workstack such that we are first going to do residual pristine particles, and then
+         * imported nodes that hang below the first leaf nodes */
+        NumOnWorkStack = NumOnWorkStack - item + NewOnWorkStack;
+        memmove(WorkStack, WorkStack + item, NumOnWorkStack * sizeof(workstack_data));
+
+        /* now let's sort such that we can go deep on top-level node branches, allowing us to clear them out eventually */
+        mycxxsort(WorkStack, WorkStack + NumOnWorkStack, compare_workstack);
+
+        max_ncycles++;
+    }
+
+    Mem.myfree(StackToFetch);
+    Mem.myfree(WorkStack);
+    Mem.myfree(Ngbdensdat);
+}
+
+void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM) {
+
+    D->mpi_printf("SIDM-SML: Begin smoothing length calculation. (presently allocated=%g MB)\n",
+                  Mem.getAllocatedBytesInMB());
+#ifndef THREEDIMS
+    Terminate("SIDM-SML: 3 dimisions is not defined");
+#endif
+
+#ifdef TWODIMS
+    Terminate("SIDM-SML: 2 dimisions is defined");
+#endif
+
+#ifdef ONEDIMS
+    Terminate("SIDM-SML: 1 dimision is defined");
+#endif
+
+    double ta = Logs.second();
+    /* Create list of targets */
+    int *targetList = (int *) Mem.mymalloc("TargetList", Tp->NumPart * sizeof(int));
+    MyFloat *Left = (MyFloat *) Mem.mymalloc("Left", Tp->NumPart * sizeof(MyFloat));
+    MyFloat *Right = (MyFloat *) Mem.mymalloc("Right", Tp->NumPart * sizeof(MyFloat));
+
+    int ndensities = ntarget;
+
+    for (int i = 0; i < ntarget; i++) {
+        int target = list[i];
+        targetList[i] = target;
+        Left[target] = Right[target] = 0.0;
+    }
+
+    int iter = 0;
+
+    // grab at most half the still available memory for imported points and nodes
+    int nspace = (0.5 * Mem.FreeBytes) / (sizeof(gravnode) + 8 * sizeof(foreign_gravpoint_data));
+
+    MaxForeignNodes = nspace;
+    MaxForeignPoints = 8 * nspace;
+    NumForeignNodes = 0;
+    NumForeignPoints = 0;
+
+    sum_NumForeignNodes = 0;
+    sum_NumForeignPoints = 0;
+
+    /* the following two arrays hold imported tree nodes and imported points to augment the local tree */
+    Foreign_Nodes = (gravnode *) Mem.mymalloc_movable(&Foreign_Nodes, "Foreign_Nodes",
+                                                      MaxForeignNodes * sizeof(gravnode));
+    Foreign_Points = (foreign_gravpoint_data *) Mem.mymalloc_movable(&Foreign_Points, "Foreign_Points",
+                                                                     MaxForeignPoints * sizeof(foreign_gravpoint_data));
+
+    tree_initialize_leaf_node_access_info();
+
+    int max_ncycles = 0;
+
+    prepare_shared_memory_access();
+
+    do {
+        double t0 = Logs.second();
+        calDensitiySIDM(ndensities, targetList, max_ncycles);
+
+        /* do final operations on results */
+        int npleft = 0;
+
+        for (int i = 0; i < ndensities; i++) {
+            int target = targetList[i];
+
+            if (target >= 0) {
+                if (Tp->P[target].getType() != 1) Terminate("SIDM-SML: P[target].getType() != 1");
+
+                particle_data *P = Tp->P;
+                if (P[target].Density > 0) {
+                    P[target].DhsmlDensityFactor *= P[target].Hsml / (NUMDIMS * P[target].Density);
+                    if (P[target].DhsmlDensityFactor >
+                        -0.9) /* note: this would be -1 if only a single particle at zero lag is found */
+                        P[target].DhsmlDensityFactor = 1 / (1 + P[target].DhsmlDensityFactor);
+                    else
+                        P[target].DhsmlDensityFactor = 1;
+                }
+
+                /* check whether we had enough neighbours */
+                double desnumngb = DesNumNgbSIDM;
+                double desnumngbdev = MaxNumNgbDeviationSIDM;
+
+                double hfac = 1;
+                for (int i = 0; i < NUMDIMS; i++) {
+                    hfac *= P[target].Hsml;
+                }
+
+                P[target].NumNgb = NORM_COEFF * hfac * P[target].Density / Tp->P[target].getMass();
+                if (P[target].NumNgb < (desnumngb - desnumngbdev) || (P[target].NumNgb > (desnumngb + desnumngbdev))) {
+                    /* need to redo this particle */
+                    targetList[npleft++] = target;
+
+                    if (P[target].NumNgb < (desnumngb - desnumngbdev))
+                        Left[target] = std::max<double>(P[target].Hsml, Left[target]);
+                    else {
+                        if (Right[target] != 0) {
+                            if (P[target].Hsml < Right[target])
+                                Right[target] = P[target].Hsml;
+                        } else
+                            Right[target] = P[target].Hsml;
+                    }
+
+                    if (iter >= MAXITER - 10) {
+                        double pos[3];
+                        Tp->intpos_to_pos(Tp->P[target].IntPos, pos);
+
+                        printf("SIDM-SML: target=%d Hsml=%g  task=%d ID=%llu Left=%g Right=%g Ngbs=%g Right-Left=%g\n   pos=(%g|%g|%g)\n",
+                               target,
+                               P[target].Hsml, D->ThisTask, (unsigned long long) Tp->P[target].ID.get(), Left[target],
+                               Right[target],
+                               P[target].NumNgb, Right[target] - Left[target], pos[0], pos[1], pos[2]);
+                        myflush(stdout);
+                    }
+
+                    if (Right[target] > 0 && Left[target] > 0)
+                        P[target].Hsml = pow(0.5 * (pow(Left[target], 3) + pow(Right[target], 3)), 1.0 / 3);
+                    else {
+                        if (Right[target] == 0 && Left[target] == 0)
+                            Terminate("SIDM-SML: Right[i] == 0 && Left[i] == 0 P[i].Hsml=%g\n", P[target].Hsml);
+
+                        if (Right[target] == 0 && Left[target] > 0) {
+                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb) {
+                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
+                                                 P[target].DhsmlDensityFactor;
+
+                                if (fac < 1.26)
+                                    P[target].Hsml *= fac;
+                                else
+                                    P[target].Hsml *= 1.26;
+                            } else
+                                P[target].Hsml *= 1.26;
+                        }
+
+                        if (Right[target] > 0 && Left[target] == 0) {
+                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb &&
+                                iter < 4) {
+                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
+                                                 P[target].DhsmlDensityFactor;
+
+                                if (fac > 1 / 1.26)
+                                    P[target].Hsml *= fac;
+                                else
+                                    P[target].Hsml /= 1.26;
+                            } else
+                                P[target].Hsml /= 1.26;
+                        }
+                    }
+                }
+            }
+        }
+
+        ndensities = npleft;
+
+        double t1 = Logs.second();
+
+        if (npleft > 0) {
+            iter++;
+            D->mpi_printf("SIDM-SML: ngb iteration %4d: took %8.3f  , need to repeat for %012lld local particles.\n",
+                          iter,
+                          Logs.timediff(t0, t1), npleft);
+            if (iter > MAXITER) Terminate("SIDM-SML: failed to converge in neighbour iteration in calSmlSIDM()\n");
+        } else D->mpi_printf("SIDM-SML: ngb iteration %4d: took %8.3f\n", ++iter, Logs.timediff(t0, t1));
+    } while (ndensities > 0);
+
+    MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
+
+    cleanup_shared_memory_access();
+    Mem.myfree(Foreign_Points);
+    Mem.myfree(Foreign_Nodes);
+    Mem.myfree(Right);
+    Mem.myfree(Left);
+    Mem.myfree(targetList);
+
+    double tb = Logs.second();
+    D->mpi_printf("SIDM-SML: smoothing length computation done, with %d cycles took %8.3f\n", max_ncycles,
+                  Logs.timediff(ta, tb));
+}
+
 void gwalk::grav_tree_sidm(int &totscat) {
 
     TIMER_STORE;
@@ -2212,6 +2698,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
     D->mpi_printf("SIDM-HANDLER: global NActive=%llu (task zero: NumPart=%d, NActivePart=%d)\n",
                   Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
     double ta_sidm = Logs.second();
+
+    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true;
+    double DesNumNgbSIDM = 64, MaxNumNgbDeviationSIDM = 1;
+    if (useAdpSmLSIDM) {
+        // calculate adaptive smoothing length for SIDM
+        calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, DesNumNgbSIDM,
+                   MaxNumNgbDeviationSIDM);
+    }
 
     // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.
 
@@ -2258,7 +2752,6 @@ void gwalk::grav_tree_sidm(int &totscat) {
     std::vector<ngbdata_sidm_grav> vecNgbSIDM;
     vecNgbSIDM.reserve(MAX_NGBS_SIDM_GRAV);
 
-    bool useVogelsAlg = true, useModifiedVogelsAlg = true;
     std::unordered_map<MyIDType, scatter_part_data> scatterMemo;
     scatterMemo.reserve(PRE_ALLOCATE_STORAGE_SIDM);
     initScatterMemo(scatterMemo);
@@ -2269,8 +2762,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double t0 = Logs.second();
     int max_ncycles = 0;
     int nonactTP = 0;
-    int totngbn = 0;
+    long long totngbn = 0;
     int npnz = 0;
+    double totSml = 0;
 
     prepare_shared_memory_access();
 
@@ -2299,7 +2793,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 item++;
 
                 pinfo pdat;
-                int ptype = get_pinfo(target, pdat);
+                int ptype = get_pinfo(target, pdat, useAdpSmLSIDM);
                 vecNgbSIDM.clear();
 
                 if(no == MaxPart)
@@ -2365,7 +2859,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
-        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo);
+        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml);
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
@@ -2376,8 +2870,15 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0;
+    double glob_totSml = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
-    sumup_large_ints(1, &totngbn, &glob_totngbn, D->Communicator);
+    sumup_longs(1, &totngbn, &glob_totngbn, Communicator);
+    MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, Communicator);
+    if (useAdpSmLSIDM) {
+        D->mpi_printf("SIDM-CHECK-SCAT: tot num of adp sml for SIDM: %f\n", glob_totSml);
+    } else {
+        D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %llu\n", All.ForceSoftening[Tp->P[i].getSofteningClass()]);
+    }
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
     double t4 = Logs.second();
     D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
@@ -2569,7 +3070,7 @@ void gwalk::gravity_tree(int timebin, int &totscat)
                   item++;
 
                   pinfo pdat;
-                  int ptype = get_pinfo(target, pdat);
+                  int ptype = get_pinfo(target, pdat, false);
 
                   if(no == MaxPart)
                     {

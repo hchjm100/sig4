@@ -272,6 +272,7 @@ class tree
     FETCH_SPH_HYDRO,
     FETCH_SPH_TREETIMESTEP,
     FETCH_SDIM,
+    FETCH_SIDM_DENSITY,
   };
 
   void tree_fetch_foreign_nodes(enum ftype fetch_type);

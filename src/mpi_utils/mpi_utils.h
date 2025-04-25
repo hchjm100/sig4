@@ -111,6 +111,7 @@
 #define TAG_FETCH_SPH_HYDRO 3000
 #define TAG_FETCH_SPH_TREETIMESTEP 4000
 #define TAG_FETCH_SIDM 5000
+#define TAG_FETCH_SIDM_DENSITY 6000
 
 void my_mpi_types_init(void);
 

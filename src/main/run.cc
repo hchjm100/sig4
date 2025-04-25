@@ -138,6 +138,8 @@ void sim::run(void)
 //          NgbTreeSIDM.treebuild(Sp.NumPart, NULL);
         }
 
+      initSmlSIDM();
+
       /* compute SPH densities and smoothing lengths for active SPH particles, and optionally those
        * accessed passively. This also creates the list of active hydro particles at this
        * synchronization point, which is stored in the list TimeBinsHydro.ActiveParticleList[].

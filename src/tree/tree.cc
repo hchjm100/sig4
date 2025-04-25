@@ -1045,6 +1045,8 @@ void tree<node, partset, point_data, foreign_point_data>::tree_fetch_foreign_nod
                 tag = TAG_FETCH_SPH_TREETIMESTEP + TreeInfoHandle;
               else if(fetch_type == FETCH_SDIM)
                   tag = TAG_FETCH_SIDM + TreeInfoHandle;
+              else if(fetch_type == FETCH_SIDM_DENSITY)
+                   tag = TAG_FETCH_SIDM_DENSITY + TreeInfoHandle;
               else
                 {
                   tag = 0;

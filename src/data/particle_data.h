@@ -37,7 +37,7 @@ struct particle_data
   // we are using them encapsulated in a structure defined in dtypes.h that implements these copy and assignment operators explicitly.
   // This is fine because the code logic guarantees that there is no concurrent access when such copies of particle_data happen.
 
-  particle_data() {}
+  particle_data():initHsml(false) {}
 
   MyIntPosType IntPos[3];    /**< particle position at its current time, stored as an integer type */
   MyFloat Vel[3];            /**< particle velocity at its current time */
@@ -45,6 +45,12 @@ struct particle_data
 #if defined(PMGRID) && defined(PERIODIC) && !defined(TREEPM_NOTIMESPLIT)
   MyFloat GravPM[3]; /**< particle acceleration due to long-range PM gravity force */
 #endif
+
+  MyFloat Density;      /*!< current mass density of particle for SIDM */
+  MyFloat DhsmlDensityFactor; /*!< correction factor */
+  bool initHsml;            /* initialize hsml */
+  MyFloat Hsml;               /*!< current smoothing length */
+  MyFloat NumNgb;     /*!< effective number of neighbours */
 
   copyable_atomic<integertime> Ti_Current; /**< current time on integer timeline */
   float OldAcc;                            /**< magnitude of old gravitational force. Used in relative opening criterion */

@@ -138,6 +138,11 @@ void shmem::shared_memory_handler(void)
           deal_with_sidm_node_request(message, length, source, handle);
           Mem.myfree(message);
       }
+      else if(tag >= TAG_FETCH_SIDM_DENSITY && tag < TAG_FETCH_SIDM_DENSITY + MAX_TREE_INFOS) {
+          int handle = tag - TAG_FETCH_SIDM_DENSITY;
+          deal_with_sidm_node_request(message, length, source, handle);
+          Mem.myfree(message);
+      }
       else if(tag == TAG_KEY)  // request to terminate gracefully
         {
           H5Eset_auto(H5E_DEFAULT, NULL, NULL);
