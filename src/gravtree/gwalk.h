@@ -26,6 +26,7 @@
 
 #define MAX_NGBS_SIDM_GRAV 500000
 #define PRE_ALLOCATE_STORAGE_SIDM 5000000
+#define COMPUTE_WK_AND_DWK 0
 
 class gwalk : public gravtree<simparticles>
 {
@@ -37,6 +38,7 @@ class gwalk : public gravtree<simparticles>
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
+  void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM);
 
  private:
   long long interactioncountPP;
@@ -73,9 +75,16 @@ class gwalk : public gravtree<simparticles>
     MyFloat *bulletVel;
     MyDouble mass;          /* particle mass */
     signed char timeBinGrav;
-    double typicalDist;     /* force softening length */
+    double typicalDist;     /* force softening length or adaptive smoothing length */
     int parType;            /* particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE ... */
     int foreignTask;
+
+    int numngbSml;
+    MyIntPosType *searchcenter;
+    MyIntPosType search_min[3], search_range[3];
+    MyIntPosType inthsml;
+    MyNgbTreeFloat hsml;
+    MyNgbTreeFloat hsml2;
   };
 
   inline void getPinfoTreePtl(pinfo &pdat, const char jtype, const int no, int shmrank) {
@@ -135,7 +144,7 @@ class gwalk : public gravtree<simparticles>
       }
   }
 
-  inline int get_pinfo(int i, pinfo &pdat)
+  inline int get_pinfo(int i, pinfo &pdat, bool useAdpSmLSIDM)
   {
     int ptype;
 
@@ -173,7 +182,26 @@ class gwalk : public gravtree<simparticles>
             Terminate("--- SIDM: All.ForceSoftening[Tp->P[i].getSofteningClass()] <= 0, ForceSoftLen=%g, SoftType=%d",
                       All.ForceSoftening[Tp->P[i].getSofteningClass()], Tp->P[i].getSofteningClass());
         }
-        pdat.typicalDist = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+        if (useAdpSmLSIDM) {
+            MyFloat hsml = Tp->P[i].Hsml;
+            if (hsml <= 0) Terminate("SIDM: hsml <= 0");
+            pdat.typicalDist = hsml;
+        } else {
+            pdat.typicalDist = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+        }
+
+        pdat.searchcenter = Tp->P[i].IntPos;
+        pdat.hsml         = Tp->P[i].Hsml;
+        pdat.hsml2        = pdat.hsml * pdat.hsml;
+        pdat.inthsml      = pdat.hsml * Tp->FacCoordToInt;
+
+        for(int i = 0; i < 3; i++)
+        {
+            pdat.search_min[i]   = pdat.searchcenter[i] - pdat.inthsml;
+            pdat.search_range[i] = pdat.inthsml + pdat.inthsml;
+        }
+
+        pdat.numngbSml = 0;
       }
     else
       {
@@ -214,7 +242,11 @@ class gwalk : public gravtree<simparticles>
             Terminate("--- SIDM: All.ForceSoftening[Points[n].SofteningLengthClass] <= 0, ForceSoftLen=%g, SoftType=%d",
                       All.ForceSoftening[Points[n].SofteningLengthClass], Points[n].SofteningLengthClass);
         }
-        pdat.typicalDist = All.ForceSoftening[Points[n].SofteningLengthClass];
+        if (useAdpSmLSIDM) {
+            Terminate("SIDM: unexpected here for getting sml");
+        } else {
+            pdat.typicalDist = All.ForceSoftening[Points[n].SofteningLengthClass];
+        }
       }
 
 #if NSOFTCLASSES > 1
@@ -305,6 +337,54 @@ class gwalk : public gravtree<simparticles>
         return a.dr < b.dr;
     }
 
+    struct ngbdata_density_sidm
+    {
+        MyIntPosType *IntPos;
+        MyDouble Mass;
+    };
+
+    ngbdata_density_sidm *Ngbdensdat;
+
+    struct kernel_density
+    {
+        double dpos[NUMDIMS];
+        double r;
+        double dv[NUMDIMS];
+        double wk, dwk;
+        double hinv, hinv3, hinv4;
+        double mj_wk;
+    };
+
+    static inline void kernel_hinv(double h, double *hinv, double *hinv3, double *hinv4)
+    {
+        *hinv = 1.0 / h;
+
+        *hinv3 = *hinv * *hinv * *hinv;
+
+        *hinv4 = *hinv3 * *hinv;
+    }
+
+    static inline void kernel_main(double u, double hinv3, double hinv4, double *wk, double *dwk, int mode) {
+        // use cubic spline kernel
+        if (u < 0.5) {
+            if (mode >= COMPUTE_WK_AND_DWK)
+                *dwk = u * (18.0 * u - 12.0);
+            if (mode <= COMPUTE_WK_AND_DWK)
+                *wk = (1.0 + 6.0 * (u - 1.0) * u * u);
+        } else {
+            double t1 = (1.0 - u);
+            double t2 = t1 * t1;
+            if (mode >= COMPUTE_WK_AND_DWK)
+                *dwk = -6.0 * t2;
+            if (mode <= COMPUTE_WK_AND_DWK)
+                *wk = 2.0 * t2 * t1;
+        }
+        if (mode >= COMPUTE_WK_AND_DWK)
+            *dwk *= NORM * hinv4;
+        if (mode <= COMPUTE_WK_AND_DWK)
+            *wk *= NORM * hinv3;
+    }
+
   inline void gwalk_open_node(const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
                               int &expcount);
     inline void pre_gwalk_open_node(
@@ -343,7 +423,7 @@ class gwalk : public gravtree<simparticles>
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                             std::unordered_set<MyIDType> &nonActivePScaMemo);
+                             std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml);
 
     void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo);
 
@@ -370,6 +450,20 @@ class gwalk : public gravtree<simparticles>
             std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
             std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
     double get_Wij(double h, double dr);
+
+    void calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles);
+
+    inline void clear_density_res_sidm(particle_data *P);
+
+    inline void sidm_density_interact(pinfo &pdat, int no, char no_type, unsigned char shmrank, int mintopleafnode, int committed);
+
+    inline int sidm_density_evaluate_particle_node_opening_criterion(pinfo &pdat, gravnode *nop);
+
+    inline void sidm_density_open_node(pinfo &pdat, gravnode *nop, int mintopleafnode, int committed);
+
+    inline void sidm_density_check_particle_particle_interaction(pinfo &pdat, int p, int p_type, unsigned char shmrank);
+
+    void density_evaluate_kernel_sidm(pinfo &pdat);
 
     template <typename T>
     inline double sq_norm3(const T (&v)[3])

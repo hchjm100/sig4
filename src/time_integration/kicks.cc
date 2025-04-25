@@ -477,6 +477,15 @@ void sim::do_sidm_whole_step() {
     do_scatter_sidm(All.HighestActiveTimeBin);
 }
 
+void sim::initSmlSIDM() {
+    for(int i = 0; i < Sp->NumPart; i++) {
+        if (!Sp.P[i].initHsml) {
+            Sp.P[i].Hsml = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+            Sp.P[i].initHsml = true;
+        }
+    }
+}
+
 void sim::do_hydro_step_first_half(void)
 {
   if(All.NumCurrentTiStep == 0) /* special domain decomposition now that we know the timebins of both gravity and hydro */
