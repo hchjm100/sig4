@@ -2263,22 +2263,22 @@ inline void gwalk::sidm_density_open_node(pinfo &pdat, gravnode *nop, int mintop
             type = NODE_TYPE_LOCAL_PARTICLE;
         } else if (p < MaxPart + MaxNodes) /* an internal node  */
         {
-            ngbnode *nop = get_nodep(p, shmrank);
+            gravnode *nop = get_nodep(p, shmrank);
             next = nop->sibling;
             next_shmrank = nop->sibling_shmrank;
             type = NODE_TYPE_LOCAL_NODE;
         } else if (p >= ImportedNodeOffset && p < EndOfTreePoints) /* an imported Treepoint particle  */
         {
-            Terminate("SIDM-SML: not expected");
+            Terminate("SIDM-SML: not expected for treepoint ptl");
         } else if (p >= EndOfTreePoints && p < EndOfForeignNodes) /* an imported tree node */
         {
-            ngbnode *nop = get_nodep(p, shmrank);
+            gravnode *nop = get_nodep(p, shmrank);
             next = nop->sibling;
             next_shmrank = nop->sibling_shmrank;
             type = NODE_TYPE_FETCHED_NODE;
         } else if (p >= EndOfForeignNodes) /* an imported particle below an imported tree node */
         {
-            foreign_sphpoint_data *foreignpoint = get_foreignpointsp(p - EndOfForeignNodes, shmrank);
+            foreign_gravpoint_data *foreignpoint = get_foreignpointsp(p - EndOfForeignNodes, shmrank);
 
             next = foreignpoint->Nextnode;
             next_shmrank = foreignpoint->Nextnode_shmrank;
@@ -2364,7 +2364,7 @@ inline void gwalk::sidm_density_interact(pinfo &pdat, int no, char no_type, unsi
                 } else {
                     tree_add_to_fetch_stack(nop, no, shmrank);  // will only add unique copies
 
-                    tree_add_to_work_stack(pdat.target, no, shmrank, mintopleafnode);
+                    tree_add_to_work_stack(pdat.bullet, no, shmrank, mintopleafnode);
                 }
             } else {
                 int min_buffer_space =
@@ -2374,7 +2374,7 @@ inline void gwalk::sidm_density_interact(pinfo &pdat, int no, char no_type, unsi
                 if (min_buffer_space >= committed + 8 * TREE_NUM_BEFORE_NODESPLIT)
                     sidm_density_open_node(pdat, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT);
                 else
-                    tree_add_to_work_stack(pdat.target, no, shmrank, mintopleafnode);
+                    tree_add_to_work_stack(pdat.bullet, no, shmrank, mintopleafnode);
             }
         }
     }
@@ -2383,7 +2383,6 @@ inline void gwalk::sidm_density_interact(pinfo &pdat, int no, char no_type, unsi
 void gwalk::density_evaluate_kernel_sidm(pinfo &pdat) {
 
     particle_data *targetP = &Tp->P[pdat.bullet];
-    sph_particle_data *targetSphP = &Tp->SphP[pdat.target];
 
     kernel_density kernel;
 
@@ -2764,7 +2763,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     int nonactTP = 0;
     long long totngbn = 0;
     int npnz = 0;
-    double totSml = 0;
+    double totSml = 0, forceSftLen = 0;
 
     prepare_shared_memory_access();
 
@@ -2795,6 +2794,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 pinfo pdat;
                 int ptype = get_pinfo(target, pdat, useAdpSmLSIDM);
                 vecNgbSIDM.clear();
+                if(!useAdpSmLSIDM) forceSftLen = pdat.typicalDist;
 
                 if(no == MaxPart)
                 {
@@ -2872,12 +2872,12 @@ void gwalk::grav_tree_sidm(int &totscat) {
     long long glob_npnz = 0, glob_totngbn = 0;
     double glob_totSml = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
-    sumup_longs(1, &totngbn, &glob_totngbn, Communicator);
-    MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, Communicator);
+    sumup_longs(1, &totngbn, &glob_totngbn, D->Communicator);
+    MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
     if (useAdpSmLSIDM) {
         D->mpi_printf("SIDM-CHECK-SCAT: tot num of adp sml for SIDM: %f\n", glob_totSml);
     } else {
-        D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %llu\n", All.ForceSoftening[Tp->P[i].getSofteningClass()]);
+        D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %f\n", forceSftLen);
     }
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
     double t4 = Logs.second();

@@ -366,6 +366,7 @@ class gwalk : public gravtree<simparticles>
 
     static inline void kernel_main(double u, double hinv3, double hinv4, double *wk, double *dwk, int mode) {
         // use cubic spline kernel
+        double NORM = (8.0 / M_PI);
         if (u < 0.5) {
             if (mode >= COMPUTE_WK_AND_DWK)
                 *dwk = u * (18.0 * u - 12.0);
