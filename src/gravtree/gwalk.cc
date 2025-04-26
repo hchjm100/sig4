@@ -2763,7 +2763,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     std::unordered_map<MyIDType, scatter_part_data> scatterMemo;
     scatterMemo.reserve(PRE_ALLOCATE_STORAGE_SIDM);
-    initScatterMemo(scatterMemo);
+    initScatterMemo(scatterMemo, useActivePtl);
     std::unordered_set<MyIDType> nonActivePScaMemo;
 
     tree_initialize_leaf_node_access_info();
@@ -3231,10 +3231,15 @@ void gwalk::gravity_tree(int timebin, int &totscat)
   TIMER_STOP(CPU_LOGS);
 }
 
-void gwalk::initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo) {
+void gwalk::initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, bool useActivePtl) {
     // under current configuration, no imported particles
-    for (int i = 0; i < Tp->TimeBinsGravity.NActiveParticles; i++) {
-        int target = Tp->TimeBinsGravity.ActiveParticleList[i];
+    int totPtls;
+    if (useActivePtl) totPtls = Tp->TimeBinsGravity.NActiveParticles;
+    else totPtls = Tp-> NumPart;
+    for (int i = 0; i < totPtls; i++) {
+        int target;
+        if (useActivePtl) target = Tp->TimeBinsGravity.ActiveParticleList[i];
+        else target = i;
         MyIDType id = Tp->P[target].ID.get();
         scatterMemo.emplace(
                 id,                                       // key
@@ -3254,10 +3259,10 @@ void gwalk::initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &sca
 }
 
 void gwalk::getWorkStackGravSIDM(
-        workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount, useActivePtl) {
+        workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount, bool useActivePtl) {
     int totPlts;
     if (useActivePtl) totPlts = Tp->TimeBinsGravity.NActiveParticles;
-    else totPlts =Tp-> NumPart;
+    else totPlts = Tp-> NumPart;
 
     for (int i = 0; i < totPlts; i++) {
         int target;
