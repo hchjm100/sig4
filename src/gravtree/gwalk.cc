@@ -2089,8 +2089,8 @@ void gwalk::grav_tree_sidm2(int &totscat) {
     ResultIndexList = (int *) Mem.mymalloc("ResultIndexList", NumPartImported * sizeof(int));
 
     int ncount = 0;
-    bool sidmCount = false;
-    getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
+    bool sidmCount = false, useActivePtl = false;
+    getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount, useActivePtl);
 
     ResultsActiveImported =
             (resultsactiveimported_data *) Mem.mymalloc_clear("ResultsActiveImported",
@@ -2511,7 +2511,7 @@ void gwalk::calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles) {
     Mem.myfree(Ngbdensdat);
 }
 
-void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM) {
+void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl) {
 
     D->mpi_printf("SIDM-SML: Begin smoothing length calculation. (presently allocated=%g MB)\n",
                   Mem.getAllocatedBytesInMB());
@@ -2533,12 +2533,22 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
     MyFloat *Left = (MyFloat *) Mem.mymalloc("Left", Tp->NumPart * sizeof(MyFloat));
     MyFloat *Right = (MyFloat *) Mem.mymalloc("Right", Tp->NumPart * sizeof(MyFloat));
 
-    int ndensities = ntarget;
+    int ndensities;
 
-    for (int i = 0; i < ntarget; i++) {
-        int target = list[i];
-        targetList[i] = target;
-        Left[target] = Right[target] = 0.0;
+    if (useActivePtl) {
+        ndensities = ntarget;
+        for (int i = 0; i < ntarget; i++) {
+            int target = list[i];
+            targetList[i] = target;
+            Left[target] = Right[target] = 0.0;
+        }
+    } else {
+        ndensities = Tp->NumPart;
+        for (int i = 0; i < ndensities; i++) {
+            int target = i;
+            targetList[i] = target;
+            Left[target] = Right[target] = 0.0;
+        }
     }
 
     int iter = 0;
@@ -2698,12 +2708,12 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
     double ta_sidm = Logs.second();
 
-    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true;
+    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = false;
     double DesNumNgbSIDM = 64, MaxNumNgbDeviationSIDM = 1;
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
         calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, DesNumNgbSIDM,
-                   MaxNumNgbDeviationSIDM);
+                   MaxNumNgbDeviationSIDM, useActivePtl);
     }
 
     // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.
@@ -2719,7 +2729,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     int ncount = 0;
     bool sidmCount = false;
     long long glob_NumOnWorkStack = 0;
-    getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount);
+    getWorkStackGravSIDM(WorkStack, NumOnWorkStack, ncount, sidmCount, useActivePtl);
 
     ResultsActiveImported =
             (resultsactiveimported_data *) Mem.mymalloc_clear("ResultsActiveImported",
@@ -3243,11 +3253,16 @@ void gwalk::initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &sca
     }
 }
 
-void gwalk::getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount) {
-    for (int i = 0; i < Tp->TimeBinsGravity.NActiveParticles; i++) {
-        int target = Tp->TimeBinsGravity.ActiveParticleList[i];
-//    for (int i = 0; i < Tp->NumPart; i++) {
-//        int target = i;
+void gwalk::getWorkStackGravSIDM(
+        workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount, useActivePtl) {
+    int totPlts;
+    if (useActivePtl) totPlts = Tp->TimeBinsGravity.NActiveParticles;
+    else totPlts =Tp-> NumPart;
+
+    for (int i = 0; i < totPlts; i++) {
+        int target;
+        if (useActivePtl) target = Tp->TimeBinsGravity.ActiveParticleList[i];
+        else target = i;
 
         // if we have exported particles, we need to explicitly check whether this particle is among them
         if (NumPartExported > 0) {
