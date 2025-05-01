@@ -92,7 +92,10 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
 inline void gwalk::sidm_grav_eval_pp_interaction(
         pinfo &pdat, const int no, const char jtype, int shmrank, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
 
-    if (vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV) Terminate("SIDM-Grav: vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV");
+    if (vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV) {
+//        Terminate("SIDM-Grav: vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV");
+        return;
+    }
 
     if(jtype == NODE_TYPE_LOCAL_PARTICLE)
     {
@@ -1607,6 +1610,13 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         return a.dr < b.dr;
     });
 
+    double smoothingLenProb;
+    if (vecNgbNew.size() >= MAXNGBS) {
+        smoothingLenProb = vecNgbNew[MAXNGBS - 1].dr;
+    } else {
+        smoothingLenProb = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+    }
+
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
     double totProb = 0.0;
@@ -1627,15 +1637,19 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         double vr = std::sqrt(vr2);
         double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
 
-        double dt_sidm = All.TimeStep;
+//        double dt_sidm = All.TimeStep;
+
         /*
         double dt_sidm = ti_step * All.Timebase_interval;
         if (dt_sidm == 0) dt_sidm = All.TimeStep;
         else dt_sidm = std::min(dt_sidm, All.TimeStep);
         */
+
+        double dt_sidm = ti_step * All.Timebase_interval;
+
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
-        Probij = Probij * get_Wij(pdat.typicalDist, dr);
+        Probij = Probij * get_Wij(smoothingLenProb, dr);
         if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         totProb += Probij / 2.0;
         // As soon as the cumulative probability exceeds the random number, choose this neighbor.
@@ -2708,7 +2722,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
     double ta_sidm = Logs.second();
 
-    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = false;
+    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true;
     double DesNumNgbSIDM = 64, MaxNumNgbDeviationSIDM = 1;
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
