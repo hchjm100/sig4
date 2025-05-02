@@ -1419,7 +1419,8 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
 }
 
 void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml) {
+                                std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml,
+                                double &totProbConstraint) {
     constexpr double PI = 3.14159265358979323846;
     constexpr double C_LIGHT = 299792.458;             // km/s^-1
 
@@ -1531,6 +1532,7 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
         }
 
         ++totscat;
+        totProbConstraint += bullet.bulletScaData.probConstraint;
 
         /* -----------------------------------------------------------
            propagate new partner velocity back to the real particle
@@ -1566,7 +1568,8 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
 }
 
 void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
-                                      std::unordered_map<MyIDType, scatter_part_data> &scatterMemo) {
+                                      std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
+                                      bool useProbConstraint, double MaxProbConstraint) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -1614,12 +1617,12 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
     if (vecNgbNew.size() >= MAXNGBS) {
         smoothingLenProb = vecNgbNew[MAXNGBS - 1].dr;
     } else {
-        smoothingLenProb = All.ForceSoftening[Tp->P[i].getSofteningClass()];
+        smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
     }
 
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
-    double totProb = 0.0;
+    double totProb = 0.0, maxVr = 0, partialConstraint = 0;
     for (const auto &cand: vecNgbNew) {
         ngbdata_sidm_grav *target_dat = cand.data;
 
@@ -1635,6 +1638,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         veldiff[2] = bulletVel[2] - target_dat->Vel[2];
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
+        if (vr > maxVr) maxVr = vr;
         double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
 
 //        double dt_sidm = All.TimeStep;
@@ -1649,11 +1653,19 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
 
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
-        Probij = Probij * get_Wij(smoothingLenProb, dr);
+        double curWij = get_Wij(smoothingLenProb, dr);
+        Probij = Probij * curWij;
         if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         totProb += Probij / 2.0;
+        partialConstraint += (curWij * dt_sidm);
         // As soon as the cumulative probability exceeds the random number, choose this neighbor.
         if (totProb > randgsl) {
+            double probConstraint =
+                    sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * maxVr *
+                    partialConstraint;
+            if (useProbConstraint) {
+                if (probConstraint >= MaxProbConstraint) break;
+            }
             if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
                 Terminate("--- SIDM-ALART: has fetched particle for ngb particle, not expected\n");
             } else if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
@@ -1690,6 +1702,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 bullet.idx_pre = pdat.idx_pre;
                 bullet.parType = pdat.parType;
                 bullet.foreignTask = pdat.foreignTask;
+                bullet.probConstraint = probConstraint;
                 /* ----  partner side  ---- */
                 rec.setPartnerData = true;
                 partnerScatterData &partner = rec.partnerScaData;
@@ -2724,6 +2737,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true;
     double DesNumNgbSIDM = 64, MaxNumNgbDeviationSIDM = 1;
+    bool useProbConstraint = true;
+    double MaxProbConstraint = 0.2;
+
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
         calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, DesNumNgbSIDM,
@@ -2787,7 +2803,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     int nonactTP = 0;
     long long totngbn = 0;
     int npnz = 0;
-    double totSml = 0, forceSftLen = 0;
+    double totSml = 0, forceSftLen = 0, totProbConstraint = 0;
 
     prepare_shared_memory_access();
 
@@ -2847,7 +2863,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 }
                 if (useVogelsAlg) {
                     if (useModifiedVogelsAlg) {
-                        sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo);
+                        sidm_scat_modified_vogels( pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint);
                     } else {
                         sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
                     }
@@ -2883,7 +2899,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
-        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml);
+        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint);
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
@@ -2894,16 +2910,18 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0;
-    double glob_totSml = 0;
+    double glob_totSml = 0, glob_totProbConstraint = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
     sumup_longs(1, &totngbn, &glob_totngbn, D->Communicator);
     MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
+    MPI_Allreduce(&totProbConstraint, &glob_totProbConstraint, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
     if (useAdpSmLSIDM) {
         D->mpi_printf("SIDM-CHECK-SCAT: tot num of adp sml for SIDM: %f\n", glob_totSml);
     } else {
         D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %f\n", forceSftLen);
     }
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot prob for calculating constraint: %f\n", glob_totProbConstraint);
     double t4 = Logs.second();
     D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
 
