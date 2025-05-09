@@ -427,7 +427,8 @@ class gwalk : public gravtree<simparticles>
                                    bool useProbConstraint, double MaxProbConstraint);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                             std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint);
+                             std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
+                             double &totDiffEgy, double &totDiffMtm);
 
     void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, bool useActivePtl);
 
