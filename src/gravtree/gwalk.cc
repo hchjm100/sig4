@@ -1420,7 +1420,7 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
 
 void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                 std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml,
-                                double &totProbConstraint) {
+                                double &totProbConstraint, double &totDiffEgy, double &totDiffMtm) {
     constexpr double PI = 3.14159265358979323846;
     constexpr double C_LIGHT = 299792.458;             // km/s^-1
 
@@ -1471,6 +1471,8 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
         auto &bVel = bullet.bulletScaData.bulletVel;
         auto &pPos = bullet.partnerScaData.partnerPos;
         auto &pVel = bullet.partnerScaData.partnerVel;
+
+        double velBI = std::sqrt(sq_norm3(bVel)), velPI = std::sqrt(sq_norm3(pVel));
 
         /* nearest‑image distance in physical units */
         double posDiff[3];
@@ -1533,6 +1535,19 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
 
         ++totscat;
         totProbConstraint += bullet.bulletScaData.probConstraint;
+        double velBF = std::sqrt(sq_norm3(bVel)), velPF = std::sqrt(sq_norm3(pVel));
+        double finalEgy = 0.5 * m2 * velBF * velBF + 0.5 * m2 * velPF * velPF;
+        double initEgy = 0.5 * m1 * velBI * velBI + 0.5 * m1 * velPI * velPI;
+        // energy difference
+        double diffEgy = finalEgy - initEgy;
+        totDiffEgy += diffEgy;
+        const double vcmf[3] = {0.5 * (bVel[0] + pVel[0]),
+                                0.5 * (bVel[1] + pVel[1]),
+                                0.5 * (bVel[2] + pVel[2])};
+        double normVcmi = std::sqrt(sq_norm3(vcm)), normVcmf = std::sqrt(sq_norm3(vcmf));
+        // momentum difference
+        double diffMtm = m2 * normVcmf - m1 * normVcmi;
+        totDiffMtm += diffMtm;
 
         /* -----------------------------------------------------------
            propagate new partner velocity back to the real particle
@@ -1655,7 +1670,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
         double curWij = get_Wij(smoothingLenProb, dr);
         Probij = Probij * curWij;
-        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+//        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         totProb += Probij / 2.0;
         partialConstraint += (curWij * dt_sidm);
         // As soon as the cumulative probability exceeds the random number, choose this neighbor.
@@ -2803,7 +2818,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     int nonactTP = 0;
     long long totngbn = 0;
     int npnz = 0;
-    double totSml = 0, forceSftLen = 0, totProbConstraint = 0;
+    double totSml = 0, forceSftLen = 0, totProbConstraint = 0, totDiffEgy = 0, totDiffMtm = 0;
 
     prepare_shared_memory_access();
 
@@ -2899,7 +2914,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
-        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint);
+        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm);
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
@@ -2910,11 +2925,13 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0;
-    double glob_totSml = 0, glob_totProbConstraint = 0;
+    double glob_totSml = 0, glob_totProbConstraint = 0, glob_totDiffEgy = 0, glob_totDiffMtm = 0;;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
     sumup_longs(1, &totngbn, &glob_totngbn, D->Communicator);
     MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
     MPI_Allreduce(&totProbConstraint, &glob_totProbConstraint, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
+    MPI_Allreduce(&totDiffEgy, &glob_totDiffEgy, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
+    MPI_Allreduce(&totDiffMtm, &glob_totDiffMtm, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
     if (useAdpSmLSIDM) {
         D->mpi_printf("SIDM-CHECK-SCAT: tot num of adp sml for SIDM: %f\n", glob_totSml);
     } else {
@@ -2922,6 +2939,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
     D->mpi_printf("SIDM-CHECK-SCAT: tot prob for calculating constraint: %f\n", glob_totProbConstraint);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot diff for energy: %f, tot diff for momentum: %f\n", glob_totDiffEgy,
+                  glob_totDiffMtm);
     double t4 = Logs.second();
     D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
 
