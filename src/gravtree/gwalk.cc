@@ -50,13 +50,15 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
         std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
         std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
 //    D->mpi_printf("SIDM-CHECK: pre cands.size for particle: %d\n", cands.size());
+    double totAdpFSLGrav = 0, totFSLGrav = 0;
+    int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
     std::vector<ngbdata_sidm_grav> vecNgbSIDM;
     pinfo pdat;
     getPinfoTreePtl(pdat, jtype, no, shmrank);
     int tot = cands.size();
     for (int i = 0; i < tot; i++) {
         pinfo locpd;
-        get_pinfo(cands[i], locpd, false, false);
+        get_pinfo(cands[i], locpd, false, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
         double posdiff[3];
         /* converts the integer distance to double point */
         Tp->nearest_image_intpos_to_pos(locpd.intpos, pdat.intpos, posdiff);
@@ -207,11 +209,11 @@ inline void gwalk::evaluate_particle_particle_interaction(const pinfo &pdat, con
       intpos = P->IntPos;
       mass   = P->getMass();
 
-#if NSOFTCLASSES > 1
-      MyReal h_j = All.ForceSoftening[P->getSofteningClass()];
-      if(h_j > hmax)
-        hmax = h_j;
-#endif
+//#if NSOFTCLASSES > 1
+//      MyReal h_j = All.ForceSoftening[P->getSofteningClass()];
+//      if(h_j > hmax)
+//        hmax = h_j;
+//#endif
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
       overlap_check = P->InsideOutsideFlag;
 #endif
@@ -225,11 +227,11 @@ inline void gwalk::evaluate_particle_particle_interaction(const pinfo &pdat, con
       intpos = Pointp->IntPos;
       mass   = Pointp->Mass;
 
-#if NSOFTCLASSES > 1
-      MyReal h_j = All.ForceSoftening[Pointp->getSofteningClass()];
-      if(h_j > hmax)
-        hmax = h_j;
-#endif
+//#if NSOFTCLASSES > 1
+//      MyReal h_j = All.ForceSoftening[Pointp->getSofteningClass()];
+//      if(h_j > hmax)
+//        hmax = h_j;
+//#endif
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
       overlap_check = Pointp->InsideOutsideFlag;
 #endif
@@ -243,11 +245,11 @@ inline void gwalk::evaluate_particle_particle_interaction(const pinfo &pdat, con
 
       intpos = foreignpoint->IntPos;
       mass   = foreignpoint->Mass;
-#if NSOFTCLASSES > 1
-      MyReal h_j = All.ForceSoftening[foreignpoint->getSofteningClass()];
-      if(h_j > hmax)
-        hmax = h_j;
-#endif
+//#if NSOFTCLASSES > 1
+//      MyReal h_j = All.ForceSoftening[foreignpoint->getSofteningClass()];
+//      if(h_j > hmax)
+//        hmax = h_j;
+//#endif
 #if defined(PMGRID) && defined(PLACEHIGHRESREGION)
       overlap_check = foreignpoint->InsideOutsideFlag;
 #endif
@@ -366,10 +368,12 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion2(
 
 //    std::vector<int> ncds;
     int tot = cands.size(), cou = 0;
+    double totAdpFSLGrav = 0, totFSLGrav = 0;
+    int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
 //    D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
     for (int i = 0; i < tot; i++) {
         pinfo pdat;
-        get_pinfo(cands[i], pdat, false, false);
+        get_pinfo(cands[i], pdat, false, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
         MyIntPosType search_min[3], search_range[3];
         for (int j = 0; j < 3; j++) {
             search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
@@ -565,19 +569,19 @@ inline int gwalk::evaluate_particle_node_opening_criterion_and_interaction(const
 
   MyReal hmax = pdat.h_i;
 
-#if NSOFTCLASSES > 1
-  MyReal h_j = All.ForceSoftening[nop->maxsofttype];
-
-  if(h_j > hmax)
-    {
-      if(r2 < h_j * h_j)
-        {
-          if(All.ForceSoftening[nop->minsofttype] < All.ForceSoftening[nop->maxsofttype])
-            return NODE_OPEN;
-        }
-      hmax = h_j;
-    }
-#endif
+//#if NSOFTCLASSES > 1
+//  MyReal h_j = All.ForceSoftening[nop->maxsofttype];
+//
+//  if(h_j > hmax)
+//    {
+//      if(r2 < h_j * h_j)
+//        {
+//          if(All.ForceSoftening[nop->minsofttype] < All.ForceSoftening[nop->maxsofttype])
+//            return NODE_OPEN;
+//        }
+//      hmax = h_j;
+//    }
+//#endif
 
     /**************************/
 
@@ -1042,10 +1046,12 @@ void gwalk::sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int min
 
         int openflag = -1;
         int tot = cands.size(), cou = 0;
+        double totAdpFSLGrav = 0, totFSLGrav = 0;
+        int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
 //        if (All.NumCurrentTiStep >= 0 && All.NumCurrentTiStep <= 20) D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
         for (int i = 0; i < tot; i++) {
             pinfo pdat;
-            get_pinfo(cands[i], pdat, false, false);
+            get_pinfo(cands[i], pdat, false, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
             MyIntPosType search_min[3], search_range[3];
             for (int j = 0; j < 3; j++) {
                 search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
@@ -2465,6 +2471,9 @@ void gwalk::density_evaluate_kernel_sidm(pinfo &pdat) {
 
 void gwalk::calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles) {
 
+    double totAdpFSLGrav = 0, totFSLGrav = 0;
+    int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
+
     Ngbdensdat = (ngbdata_density_sidm *) Mem.mymalloc("Ngbdensdat", MAX_NGBS_SIDM_GRAV * sizeof(ngbdata_density_sidm));
 
     NumOnWorkStack = 0;
@@ -2514,7 +2523,7 @@ void gwalk::calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles) {
                     Terminate("SIDM-SML: has treepoint particle, target: %d > Tp->NumPart", target);
                 }
                 pinfo pdat;
-                get_pinfo(target, pdat, false, false);
+                get_pinfo(target, pdat, false, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
 
                 if (no == MaxPart) {
                     // we have a pristine particle that's processed for the first time
@@ -2569,8 +2578,8 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
     Terminate("SIDM-SML: 1 dimision is defined");
 #endif
 
-#if NSOFTCLASSES > 1
-    Terminate("SIDM-SML: NSOFTCLASSES > 1");
+#if NSOFTCLASSES <= 1
+    Terminate("SIDM-SML: NSOFTCLASSES <= 1");
 #endif
 
     double ta = Logs.second();
@@ -2757,8 +2766,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true;
     double DesNumNgbSIDM = 64, MaxNumNgbDeviationSIDM = 1;
-    bool useProbConstraint = true;
-    double MaxProbConstraint = 0.2;
+    bool useProbConstraint = false;
+    double MaxProbConstraint = 1;
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
@@ -2824,6 +2833,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     long long totngbn = 0;
     int npnz = 0;
     double totSml = 0, forceSftLen = 0, totProbConstraint = 0, totDiffEgy = 0, totDiffMtm = 0;
+    double totAdpFSLGrav = 0, totFSLGrav = 0;
+    int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
 
     prepare_shared_memory_access();
 
@@ -2852,7 +2863,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 item++;
 
                 pinfo pdat;
-                int ptype = get_pinfo(target, pdat, useAdpSmLSIDM, false);
+                int ptype = get_pinfo(
+                        target, pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
                 vecNgbSIDM.clear();
                 if(!useAdpSmLSIDM) forceSftLen = pdat.typicalDist;
 
@@ -2930,7 +2942,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0;
-    double glob_totSml = 0, glob_totProbConstraint = 0, glob_totDiffEgy = 0, glob_totDiffMtm = 0;;
+    double glob_totSml = 0, glob_totProbConstraint = 0, glob_totDiffEgy = 0, glob_totDiffMtm = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
     sumup_longs(1, &totngbn, &glob_totngbn, D->Communicator);
     MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
@@ -3026,6 +3038,8 @@ void gwalk::gravity_tree(int timebin, int &totscat)
   interactioncountPN = 0;
 
   bool useAdpFSLGrav = true;
+  double totAdpFSLGrav = 0, totFSLGrav = 0;
+  int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
 
   TIMER_STORE;
   TIMER_START(CPU_TREE);
@@ -3138,7 +3152,8 @@ void gwalk::gravity_tree(int timebin, int &totscat)
                   item++;
 
                   pinfo pdat;
-                  int ptype = get_pinfo(target, pdat, false, useAdpFSLGrav);
+                  int ptype = get_pinfo(
+                          target, pdat, false, useAdpFSLGrav, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
 
                   if(no == MaxPart)
                     {
@@ -3222,6 +3237,19 @@ void gwalk::gravity_tree(int timebin, int &totscat)
   Mem.myfree(WorkStack);
 
   TIMER_STOP(CPU_TREE);
+
+    double glob_totAdpFSLGrav = 0, glob_totFSLGrav = 0;
+    long long glob_totNumAdpFSLGrav = 0, glob_totNumFSLGrav = 0;
+    sumup_large_ints(1, &totNumAdpFSLGrav, &glob_totNumAdpFSLGrav, D->Communicator);
+    sumup_large_ints(1, &totNumFSLGrav, &glob_totNumFSLGrav, D->Communicator);
+    MPI_Allreduce(&totAdpFSLGrav, &glob_totAdpFSLGrav, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
+    MPI_Allreduce(&totFSLGrav, &glob_totFSLGrav, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
+    double avgGlobTotAdpFSLGrav = glob_totNumAdpFSLGrav == 0 ? 0 : glob_totAdpFSLGrav / glob_totNumAdpFSLGrav;
+    double avgGlobTotFSLGrav = glob_totNumFSLGrav == 0 ? 0 : glob_totFSLGrav / glob_totNumFSLGrav;
+    D->mpi_printf("GRAVTREE-ADP: tot force softening len for adp pars: %f, tot num pars who have adaptive force softening len: %llu, tot avg. force softening len for adp pars: %f\n",
+                  glob_totAdpFSLGrav, glob_totNumAdpFSLGrav, avgGlobTotAdpFSLGrav);
+    D->mpi_printf("GRAVTREE-ADP: tot force softening len for all pars: %f, tot num for all pars: %llu, tot avg. force softening len for all pars: %f\n",
+                  glob_totFSLGrav, glob_totNumFSLGrav, avgGlobTotFSLGrav);
 
   D->mpi_printf("GRAVTREE: tree-force is done.\n");
 

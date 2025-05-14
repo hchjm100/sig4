@@ -145,7 +145,8 @@ class gwalk : public gravtree<simparticles>
       }
   }
 
-  inline int get_pinfo(int i, pinfo &pdat, bool useAdpSmLSIDM, bool useAdpFSLGrav)
+  inline int get_pinfo(int i, pinfo &pdat, bool useAdpSmLSIDM, bool useAdpFSLGrav,
+                       double &totAdpFSLGrav, double &totFSLGrav, int &totNumAdpFSLGrav, int &totNumFSLGrav)
   {
     int ptype;
 
@@ -251,20 +252,24 @@ class gwalk : public gravtree<simparticles>
       }
 
 #if NSOFTCLASSES > 1
-    pdat.h_i = All.ForceSoftening[pdat.SofteningClass];
+      if (useAdpFSLGrav) {
+          MyReal initFSL = All.ForceSoftening[pdat.SofteningClass];
+          if (i > Tp->NumPart) Terminate("SIDM-CHECK: should not have imported treepoint particles under this setup");
+          if (Tp->P[i].initHsml) {
+              pdat.h_i = std::min(Tp->P[i].Hsml, initFSL);
+              pdat.h_i = std::max(pdat.h_i, Tp->P[i].minHsml);
+              totAdpFSLGrav += pdat.h_i;
+              totNumAdpFSLGrav++;
+          } else {
+              pdat.h_i = All.ForceSoftening[pdat.SofteningClass];
+          }
+      } else {
+          pdat.h_i = All.ForceSoftening[pdat.SofteningClass];
+      }
+      totFSLGrav += pdat.h_i;
+      totNumFSLGrav++;
 #else
-    if (useAdpFSLGrav) {
-        MyReal initFSL = All.ForceSoftening[pdat.SofteningClass];
-        if (i > Tp->NumPart) Terminate("SIDM-CHECK: should not have imported treepoint particles under this setup");
-        if (Tp->P[i].initHsml) {
-            pdat.h_i = std::min(Tp->P[i].Hsml, initFSL);
-            pdat.h_i = std::max(pdat.h_i, Tp->P[i].minHsml);
-        } else {
-            pdat.h_i = All.ForceSoftening[pdat.SofteningClass];
-        }
-    } else {
-        pdat.h_i = All.ForceSoftening[0];
-    }
+      pdat.h_i = All.ForceSoftening[0];
 #endif
 
     return ptype;
