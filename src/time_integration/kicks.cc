@@ -482,6 +482,8 @@ void sim::initSmlSIDM() {
         if (!Sp.P[i].initHsml) {
             Sp.P[i].Hsml = All.ForceSoftening[Sp.P[i].getSofteningClass()];
             Sp.P[i].initHsml = true;
+            Sp.P[i].hasHsml = false;
+            Sp.P[i].minHsml = 0.0001;
         }
     }
 }

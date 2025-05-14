@@ -56,7 +56,7 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
     int tot = cands.size();
     for (int i = 0; i < tot; i++) {
         pinfo locpd;
-        get_pinfo(cands[i], locpd, false);
+        get_pinfo(cands[i], locpd, false, false);
         double posdiff[3];
         /* converts the integer distance to double point */
         Tp->nearest_image_intpos_to_pos(locpd.intpos, pdat.intpos, posdiff);
@@ -369,7 +369,7 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion2(
 //    D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
     for (int i = 0; i < tot; i++) {
         pinfo pdat;
-        get_pinfo(cands[i], pdat, false);
+        get_pinfo(cands[i], pdat, false, false);
         MyIntPosType search_min[3], search_range[3];
         for (int j = 0; j < 3; j++) {
             search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
@@ -1045,7 +1045,7 @@ void gwalk::sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int min
 //        if (All.NumCurrentTiStep >= 0 && All.NumCurrentTiStep <= 20) D->mpi_printf("SIDM-CHECK: tot: %d\n", tot);
         for (int i = 0; i < tot; i++) {
             pinfo pdat;
-            get_pinfo(cands[i], pdat, false);
+            get_pinfo(cands[i], pdat, false, false);
             MyIntPosType search_min[3], search_range[3];
             for (int j = 0; j < 3; j++) {
                 search_min[j] = pdat.intpos[j] - Tp->pos_to_signedintpos(pdat.typicalDist);
@@ -2514,7 +2514,7 @@ void gwalk::calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles) {
                     Terminate("SIDM-SML: has treepoint particle, target: %d > Tp->NumPart", target);
                 }
                 pinfo pdat;
-                get_pinfo(target, pdat, false);
+                get_pinfo(target, pdat, false, false);
 
                 if (no == MaxPart) {
                     // we have a pristine particle that's processed for the first time
@@ -2567,6 +2567,10 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
 
 #ifdef ONEDIMS
     Terminate("SIDM-SML: 1 dimision is defined");
+#endif
+
+#if NSOFTCLASSES > 1
+    Terminate("SIDM-SML: NSOFTCLASSES > 1");
 #endif
 
     double ta = Logs.second();
@@ -2710,6 +2714,7 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                                 P[target].Hsml /= 1.26;
                         }
                     }
+                    P[target].hasHsml = true;
                 }
             }
         }
@@ -2847,7 +2852,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 item++;
 
                 pinfo pdat;
-                int ptype = get_pinfo(target, pdat, useAdpSmLSIDM);
+                int ptype = get_pinfo(target, pdat, useAdpSmLSIDM, false);
                 vecNgbSIDM.clear();
                 if(!useAdpSmLSIDM) forceSftLen = pdat.typicalDist;
 
@@ -3020,6 +3025,8 @@ void gwalk::gravity_tree(int timebin, int &totscat)
   interactioncountPP = 0;
   interactioncountPN = 0;
 
+  bool useAdpFSLGrav = true;
+
   TIMER_STORE;
   TIMER_START(CPU_TREE);
 
@@ -3131,7 +3138,7 @@ void gwalk::gravity_tree(int timebin, int &totscat)
                   item++;
 
                   pinfo pdat;
-                  int ptype = get_pinfo(target, pdat, false);
+                  int ptype = get_pinfo(target, pdat, false, useAdpFSLGrav);
 
                   if(no == MaxPart)
                     {

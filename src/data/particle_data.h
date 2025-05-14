@@ -49,6 +49,8 @@ struct particle_data
   MyFloat Density;      /*!< current mass density of particle for SIDM */
   MyFloat DhsmlDensityFactor; /*!< correction factor */
   bool initHsml;            /* initialize hsml */
+  bool hasHsml;             /* set up hsml */
+  MyFloat minHsml;          /* minimum hsml */
   MyFloat Hsml;               /*!< current smoothing length */
   MyFloat NumNgb;     /*!< effective number of neighbours */
 
