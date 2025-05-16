@@ -284,6 +284,7 @@ class gwalk : public gravtree<simparticles>
       int parType;                  // particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE ...
       int foreignTask;
       double probConstraint;
+      bool probGrt1;
   };
 
   struct partnerScatterData {
@@ -431,7 +432,7 @@ class gwalk : public gravtree<simparticles>
     void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
-                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1);
 
     void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -444,7 +445,7 @@ class gwalk : public gravtree<simparticles>
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
-                             double &totDiffEgy, double &totDiffMtm);
+                             double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1);
 
     void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, bool useActivePtl);
 
