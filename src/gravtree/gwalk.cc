@@ -1592,11 +1592,17 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
 
 void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                      bool useProbConstraint, double MaxProbConstraint) {
+                                      bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
-    int totNgb = vecNgbSIDM.size();
+    int totNgb = vecNgbSIDM.size(), exptScaNgbNum;
+    if (DesNumNgbSIDM <= totNgb) {
+        exptScaNgbNum = DesNumNgbSIDM;
+    } else {
+        exptScaNgbNum = totNgb;
+    }
+
     int timebin = pdat.timeBinGrav;
     integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
     if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
@@ -1604,7 +1610,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
     const int MAXNGBS = 38;  // maximum number of neighbors
     // Use a priority queue (max-heap) to keep track of the best candidates
     std::priority_queue<Candidate, std::vector<Candidate>, CandidateComparator> candidateQueue;
-    for (int n = 0; n < totNgb; n++) {
+    for (int n = 0; n < exptScaNgbNum; n++) {
         ngbdata_sidm_grav *target_dat = &vecNgbSIDM[n];
         double posdiff[3];
         /* converts the integer distance to double point */
@@ -1640,7 +1646,32 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
     if (vecNgbNew.size() >= MAXNGBS) {
         smoothingLenProb = vecNgbNew[MAXNGBS - 1].dr;
     } else {
-        smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
+        if (totNgb >= MAXNGBS) {
+            std::vector<double> tmpResidualNgb;
+            int rsd = totNgb - exptScaNgbNum;
+            for (int tmpRnd = rsd; tmpRnd < totNgb; tmpRnd++) {
+                ngbdata_sidm_grav *tmp_target_dat = &vecNgbSIDM[tmpRnd];
+                double posdiff[3];
+                Tp->nearest_image_intpos_to_pos(tmp_target_dat->IntPos, pdat.intpos, posdiff);
+                double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+                double eff_dist = pdat.typicalDist;
+                if (dr2 <= eff_dist * eff_dist) {
+                    double dr = std::sqrt(dr2);
+                    tmpResidualNgb.push_back(dr);
+                }
+            }
+            int lenRsdNgb = tmpResidualNgb.size();
+            if (lenRsdNgb + exptScaNgbNum >= MAXNGBS) {
+                std::sort(tmpResidualNgb.begin(), tmpResidualNgb.end(), [](const double &a, const double &b) {
+                    return a < b;
+                });
+                smoothingLenProb = tmpResidualNgb[MAXNGBS - exptScaNgbNum - 1];
+            } else {
+                smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
+            }
+        } else {
+            smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
+        }
     }
 
     // Generate a random number in [0,1) using the GSL random generator
@@ -1935,19 +1966,26 @@ void gwalk::sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
 void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                      std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                      std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
-                                     std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1) {
+                                     std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
+                                     double DesNumNgbSIDM) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
     bool zero_ti = false;
-    int totNgb = vecNgbSIDM.size();
-    std::vector<int> randList(totNgb);
-    get_rand_list(randList.data(), totNgb);
+    int totNgb = vecNgbSIDM.size(), exptNgbN;
+    double adpFSL;
+    if (DesNumNgbSIDM <= totNgb) {
+        exptNgbN = DesNumNgbSIDM;
+    } else {
+        exptNgbN = totNgb;
+    }
+    std::vector<int> randList(exptNgbN);
+    get_rand_list(randList.data(), exptNgbN);
     int timebin = pdat.timeBinGrav;
     integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
     if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
 
-    for (int n = 0; n < totNgb; n++) {
+    for (int n = 0; n < exptNgbN; n++) {
         ngbdata_sidm_grav *target_dat = &vecNgbSIDM[randList[n]];
 
         double posdiff[3];
@@ -2005,7 +2043,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
         Probij = Probij * get_Wij(pdat.typicalDist, dr);
-        if (Probij > 1) totProbGrt1++
+        if (Probij > 1) totProbGrt1++;
 //            printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         // consider half the probability
 //        if (gsl_rng_uniform(random_generator) > Probij / 2) continue;
@@ -2704,32 +2742,32 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                         if (Right[target] == 0 && Left[target] == 0)
                             Terminate("SIDM-SML: Right[i] == 0 && Left[i] == 0 P[i].Hsml=%g\n", P[target].Hsml);
 
-//                        if (Right[target] == 0 && Left[target] > 0) {
-//                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb) {
-//                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
-//                                                 P[target].DhsmlDensityFactor;
-//
-//                                if (fac < 1.26)
-//                                    P[target].Hsml *= fac;
-//                                else
-//                                    P[target].Hsml *= 1.26;
-//                            } else
-//                                P[target].Hsml *= 1.26;
-//                        }
+                        if (Right[target] == 0 && Left[target] > 0) {
+                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb) {
+                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
+                                                 P[target].DhsmlDensityFactor;
 
-//                        if (Right[target] > 0 && Left[target] == 0) {
-//                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb &&
-//                                iter < 4) {
-//                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
-//                                                 P[target].DhsmlDensityFactor;
-//
-//                                if (fac > 1 / 1.26)
-//                                    P[target].Hsml *= fac;
-//                                else
-//                                    P[target].Hsml /= 1.26;
-//                            } else
-//                                P[target].Hsml /= 1.26;
-//                        }
+                                if (fac < 1.26)
+                                    P[target].Hsml *= fac;
+                                else
+                                    P[target].Hsml *= 1.26;
+                            } else
+                                P[target].Hsml *= 1.26;
+                        }
+
+                        if (Right[target] > 0 && Left[target] == 0) {
+                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb &&
+                                iter < 4) {
+                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
+                                                 P[target].DhsmlDensityFactor;
+
+                                if (fac > 1 / 1.26)
+                                    P[target].Hsml *= fac;
+                                else
+                                    P[target].Hsml /= 1.26;
+                            } else
+                                P[target].Hsml /= 1.26;
+                        }
                     }
                     P[target].hasHsml = true;
                 }
@@ -2772,14 +2810,16 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
     double ta_sidm = Logs.second();
 
-    bool useVogelsAlg = false, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true;
-    double DesNumNgbSIDM = 48, MaxNumNgbDeviationSIDM = 0;
+    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true;
+    double DesNumNgbSIDM = 30;
+    // make sure avg. number of ngb > 38
+    double NgbNumGtr38 = 25, MaxNumNgbDeviationSIDM = 1;
     bool useProbConstraint = false;
     double MaxProbConstraint = 1;
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
-        calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, DesNumNgbSIDM,
+        calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, NgbNumGtr38,
                    MaxNumNgbDeviationSIDM, useActivePtl);
     }
 
@@ -2903,12 +2943,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 }
                 if (useVogelsAlg) {
                     if (useModifiedVogelsAlg) {
-                        sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint);
+                        sidm_scat_modified_vogels(
+                                pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM);
                     } else {
                         sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
                     }
                 } else {
-                    sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM, totProbGrt1);
+                    sidm_grav_scatter_kernel(
+                            pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM, totProbGrt1, DesNumNgbSIDM);
                 }
             }
             else {
@@ -2964,7 +3006,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     } else {
         D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %f\n", forceSftLen);
     }
-    D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu\n", glob_npnz, glob_totngbn);
+    double avgNgbNum = glob_totngbn/glob_npnz;
+    D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu, avg. num of ngb: %f\n",
+                  glob_npnz, glob_totngbn, avgNgbNum);
     D->mpi_printf("SIDM-CHECK-SCAT: tot prob for calculating constraint: %f\n", glob_totProbConstraint);
     D->mpi_printf("SIDM-CHECK-SCAT: tot diff for energy: %f, tot diff for momentum: %f\n", glob_totDiffEgy,
                   glob_totDiffMtm);
