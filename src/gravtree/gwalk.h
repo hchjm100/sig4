@@ -432,7 +432,8 @@ class gwalk : public gravtree<simparticles>
     void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
-                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1);
+                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
+                                  double DesNumNgbSIDM);
 
     void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -441,7 +442,7 @@ class gwalk : public gravtree<simparticles>
 
     void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                   bool useProbConstraint, double MaxProbConstraint);
+                                   bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
