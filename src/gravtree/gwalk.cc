@@ -1649,26 +1649,28 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         if (totNgb >= MAXNGBS) {
             std::vector<double> tmpResidualNgb;
             int rsd = totNgb - exptScaNgbNum;
-            for (int tmpRnd = rsd; tmpRnd < totNgb; tmpRnd++) {
-                ngbdata_sidm_grav *tmp_target_dat = &vecNgbSIDM[tmpRnd];
-                double posdiff[3];
-                Tp->nearest_image_intpos_to_pos(tmp_target_dat->IntPos, pdat.intpos, posdiff);
-                double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
-                double eff_dist = pdat.typicalDist;
-                if (dr2 <= eff_dist * eff_dist) {
-                    double dr = std::sqrt(dr2);
-                    tmpResidualNgb.push_back(dr);
+            if (rsd > 0) {
+                for (int tmpRnd = exptScaNgbNum; tmpRnd < totNgb; tmpRnd++) {
+                    ngbdata_sidm_grav *tmp_target_dat = &vecNgbSIDM[tmpRnd];
+                    double posdiff[3];
+                    Tp->nearest_image_intpos_to_pos(tmp_target_dat->IntPos, pdat.intpos, posdiff);
+                    double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+                    double eff_dist = pdat.typicalDist;
+                    if (dr2 <= eff_dist * eff_dist) {
+                        double dr = std::sqrt(dr2);
+                        tmpResidualNgb.push_back(dr);
+                    }
                 }
-            }
-            int lenRsdNgb = tmpResidualNgb.size();
-            if (lenRsdNgb + exptScaNgbNum >= MAXNGBS) {
-                std::sort(tmpResidualNgb.begin(), tmpResidualNgb.end(), [](const double &a, const double &b) {
-                    return a < b;
-                });
-                smoothingLenProb = tmpResidualNgb[MAXNGBS - exptScaNgbNum - 1];
-            } else {
-                smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
-            }
+                int lenRsdNgb = tmpResidualNgb.size();
+                if (lenRsdNgb + vecNgbNew.size() >= MAXNGBS) {
+                    std::sort(tmpResidualNgb.begin(), tmpResidualNgb.end(), [](const double &a, const double &b) {
+                        return a < b;
+                    });
+                    smoothingLenProb = tmpResidualNgb[MAXNGBS - vecNgbNew.size() - 1];
+                } else {
+                    smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
+                }
+            } else smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
         } else {
             smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
         }
@@ -1973,11 +1975,20 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
 
     bool zero_ti = false;
     int totNgb = vecNgbSIDM.size(), exptNgbN;
-    double adpFSL;
-    if (DesNumNgbSIDM <= totNgb) {
+    double adpFSLCur = 0;
+    if (DesNumNgbSIDM < totNgb) {
         exptNgbN = DesNumNgbSIDM;
+        for (int cou = 0; cou < exptNgbN; cou++) {
+            ngbdata_sidm_grav *tmpTargetDat = &vecNgbSIDM[cou];
+            double posdiff[3];
+            Tp->nearest_image_intpos_to_pos(tmpTargetDat->IntPos, pdat.intpos, posdiff);
+            double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+            double dr = std::sqrt(dr2);
+            if (dr > adpFSLCur) adpFSLCur = dr;
+        }
     } else {
         exptNgbN = totNgb;
+        adpFSLCur = pdat.typicalDist;
     }
     std::vector<int> randList(exptNgbN);
     get_rand_list(randList.data(), exptNgbN);
@@ -1992,7 +2003,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         /* converts the integer distance to double point */
         Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
         double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
-        double eff_dist = pdat.typicalDist;
+        double eff_dist = adpFSLCur;
         if (dr2 > eff_dist * eff_dist) continue;
         double dr = std::sqrt(dr2);
 
@@ -2042,7 +2053,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
 
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
-        Probij = Probij * get_Wij(pdat.typicalDist, dr);
+        Probij = Probij * get_Wij(adpFSLCur, dr);
         if (Probij > 1) totProbGrt1++;
 //            printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         // consider half the probability
@@ -2810,17 +2821,18 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
     double ta_sidm = Logs.second();
 
-    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true;
-    double DesNumNgbSIDM = 30;
+    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
+    useActivePtlNgbFind = false;
+    double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
-    double NgbNumGtr38 = 25, MaxNumNgbDeviationSIDM = 1;
+    double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
     bool useProbConstraint = false;
     double MaxProbConstraint = 1;
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
         calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, NgbNumGtr38,
-                   MaxNumNgbDeviationSIDM, useActivePtl);
+                   MaxNumNgbDeviationSIDM, useActivePtlNgbFind);
     }
 
     // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.
@@ -3006,7 +3018,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     } else {
         D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %f\n", forceSftLen);
     }
-    double avgNgbNum = glob_totngbn/glob_npnz;
+    double avgNgbNum = glob_npnz == 0 ? 0 : glob_totngbn/glob_npnz;
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu, avg. num of ngb: %f\n",
                   glob_npnz, glob_totngbn, avgNgbNum);
     D->mpi_printf("SIDM-CHECK-SCAT: tot prob for calculating constraint: %f\n", glob_totProbConstraint);
