@@ -256,7 +256,7 @@ class gwalk : public gravtree<simparticles>
           MyReal initFSL = All.ForceSoftening[pdat.SofteningClass];
           if (i > Tp->NumPart) Terminate("SIDM-CHECK: should not have imported treepoint particles under this setup");
           if (Tp->P[i].initHsml) {
-              pdat.h_i = std::min(Tp->P[i].Hsml, initFSL);
+              pdat.h_i = Tp->P[i].curFSL;
               pdat.h_i = std::max(pdat.h_i, Tp->P[i].minHsml);
               totAdpFSLGrav += pdat.h_i;
               totNumAdpFSLGrav++;

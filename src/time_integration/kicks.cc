@@ -481,9 +481,12 @@ void sim::initSmlSIDM() {
     for(int i = 0; i < Sp.NumPart; i++) {
         if (!Sp.P[i].initHsml) {
             Sp.P[i].Hsml = All.ForceSoftening[Sp.P[i].getSofteningClass()];
+            Sp.P[i].prevHsml = All.ForceSoftening[Sp.P[i].getSofteningClass()];
+            Sp.P[i].prevFSL = All.ForceSoftening[Sp.P[i].getSofteningClass()];
+            Sp.P[i].curFSL = All.ForceSoftening[Sp.P[i].getSofteningClass()];
             Sp.P[i].initHsml = true;
             Sp.P[i].hasHsml = false;
-            Sp.P[i].minHsml = 0.000001;
+            Sp.P[i].minHsml = 1e-15;
         }
     }
 }

@@ -2313,6 +2313,7 @@ void gwalk::grav_tree_sidm2(int &totscat) {
 inline void gwalk::clear_density_res_sidm(particle_data *P) {
     P->Density = 0;
     P->DhsmlDensityFactor = 0;
+    P->prevHsml = P->Hsml;
 }
 
 inline int gwalk::sidm_density_evaluate_particle_node_opening_criterion(pinfo &pdat, gravnode *nop) {
@@ -2781,6 +2782,10 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                         }
                     }
                     P[target].hasHsml = true;
+                    MyFloat curFactorFSL = P[target].Hsml / P[target].prevHsml;
+                    MyFloat tmpPrevFSL = P[target].curFSL;
+                    P[target].curFSL = curFactorFSL * P[target].prevFSL;
+                    P[target].prevFSL = tmpPrevFSL;
                 }
             }
         }
