@@ -51,8 +51,11 @@ struct particle_data
   bool initHsml;            /* initialize hsml */
   bool hasHsml;             /* set up hsml */
   MyFloat minHsml;          /* minimum hsml */
+  MyFloat prevHsml;               /*!< previous smoothing length */
   MyFloat Hsml;               /*!< current smoothing length */
   MyFloat NumNgb;     /*!< effective number of neighbours */
+  MyFloat prevFSL;           /*!< previous force smoothing length for gravity */
+  MyFloat curFSL;           /*!< current force smoothing length for gravity */
 
   copyable_atomic<integertime> Ti_Current; /**< current time on integer timeline */
   float OldAcc;                            /**< magnitude of old gravitational force. Used in relative opening criterion */
