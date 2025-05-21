@@ -18,6 +18,7 @@
 #include <string.h>
 #include <algorithm>
 #include <random>
+#include <cmath>
 
 #include "../data/allvars.h"
 #include "../data/dtypes.h"
@@ -2782,10 +2783,12 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                         }
                     }
                     P[target].hasHsml = true;
-                    MyFloat curFactorFSL = P[target].Hsml / P[target].prevHsml;
-                    MyFloat tmpPrevFSL = P[target].curFSL;
-                    P[target].curFSL = curFactorFSL * P[target].prevFSL;
-                    P[target].prevFSL = tmpPrevFSL;
+                    if (All.NumCurrentTiStep >= 2) {
+                        MyFloat curFactorFSL = P[target].Hsml / P[target].prevHsml;
+                        MyFloat tmpPrevFSL = P[target].curFSL;
+                        P[target].curFSL = curFactorFSL * P[target].prevFSL;
+                        P[target].prevFSL = tmpPrevFSL;
+                    }
                 }
             }
         }
@@ -2817,6 +2820,51 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                   Logs.timediff(ta, tb));
 }
 
+void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind) {
+
+    int totNPtl, couNumR = 0;
+    long long prevCoutRis = All.CurrCouNSIDM;
+    double prevFSLCoutRis = All.CurrFSLByCouN;
+    if (All.RadiusCount == 0 || prevFSLCoutRis == 0)
+        Terminate("SIDM-SCA: All.RadiusCount = %f, All.CurrFSLByCouN = %f\n", All.RadiusCount, All.CurrFSLByCouN);
+    if (useActFSLFind) {
+        totNPtl = ntarget;
+    } else {
+        totNPtl = Tp->NumPart;
+    }
+    MyIntPosType centerIntPos[3];
+    for (int i = 0; i < 3; i++) centerIntPos[i] = Tp->pos_to_signedintpos(0);
+
+    for (int cou = 0; cou < totNPtl; cou++) {
+        int target;
+        if (useActFSLFind) {
+            target = list[cou];
+        } else {
+            target = cou;
+        }
+        particle_data *P = Tp->P;
+        double posdiff[3];
+        Tp->nearest_image_intpos_to_pos(P[target].IntPos, centerIntPos, posdiff);
+        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+        double dr = std::sqrt(dr2);
+        if (dr <= All.RadiusCount) couNumR++;
+    }
+    long long glob_couNumR = 0;
+    sumup_large_ints(1, &couNumR, &glob_couNumR, D->Communicator);
+    if (glob_couNumR > 0) {
+        if (prevCoutRis > 0) {
+            // epsilon_old = k * prevCoutRis^-0.4
+            // epsilon_new = k * glob_couNumR^-0.4
+            // epsilon_new = epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
+            double nwFSLByCoutN = prevFSLCoutRis * std::pow(static_cast<double>(glob_couNumR / prevCoutRis), -0.4);
+            All.CurrFSLByCouN = nwFSLByCoutN;
+            All.CurrCouNSIDM = glob_couNumR;
+        } else {
+            All.CurrCouNSIDM = glob_couNumR;
+        }
+    }
+}
+
 void gwalk::grav_tree_sidm(int &totscat) {
 
     TIMER_STORE;
@@ -2827,7 +2875,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double ta_sidm = Logs.second();
 
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
-    useActivePtlNgbFind = false;
+    useActivePtlNgbFind = false, useActFSLFind = false;
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
@@ -2839,6 +2887,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
         calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, NgbNumGtr38,
                    MaxNumNgbDeviationSIDM, useActivePtlNgbFind);
     }
+
+    calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot num ptls in radius(%d kpc): %lld, force softening len: %f\n",
+                  All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
 
     // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.
 
@@ -3024,12 +3076,12 @@ void gwalk::grav_tree_sidm(int &totscat) {
         D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %f\n", forceSftLen);
     }
     double avgNgbNum = glob_npnz == 0 ? 0 : glob_totngbn/glob_npnz;
-    D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %d, tot num of ngb: %llu, avg. num of ngb: %f\n",
+    D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %lld, tot num of ngb: %lld, avg. num of ngb: %f\n",
                   glob_npnz, glob_totngbn, avgNgbNum);
     D->mpi_printf("SIDM-CHECK-SCAT: tot prob for calculating constraint: %f\n", glob_totProbConstraint);
     D->mpi_printf("SIDM-CHECK-SCAT: tot diff for energy: %f, tot diff for momentum: %f\n", glob_totDiffEgy,
                   glob_totDiffMtm);
-    D->mpi_printf("SIDM-CHECK-SCAT: tot num par which scatter prob > 1: %llu\n", glob_totProbGrt1);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot num par which scatter prob > 1: %lld\n", glob_totProbGrt1);
     double t4 = Logs.second();
     D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
 
@@ -3039,7 +3091,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     int nfetloc = vecResExpFetchGrav.size();
     long long glob_expcount = 0;
     sumup_large_ints(1, &nfetloc, &glob_expcount, D->Communicator);
-    D->mpi_printf("SIDM: number of sending exchange vel particle for fetching: %d\n", glob_expcount);
+    D->mpi_printf("SIDM: number of sending exchange vel particle for fetching: %lld\n", glob_expcount);
     scatter_exchange_vel_grav(vecResExpFetchGrav);
     double t6 = Logs.second();
     D->mpi_printf("SIDM: exporting fetched particles are done which took %g sec\n", Logs.timediff(t5, t6));
@@ -3109,7 +3161,7 @@ void gwalk::gravity_tree(int timebin, int &totscat)
   interactioncountPP = 0;
   interactioncountPN = 0;
 
-  bool useAdpFSLGrav = false;
+  bool useAdpFSLGrav = true;
   double totAdpFSLGrav = 0, totFSLGrav = 0;
   int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
 
