@@ -40,6 +40,7 @@ class gwalk : public gravtree<simparticles>
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
+  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind);
 
  private:
   long long interactioncountPP;
@@ -256,7 +257,8 @@ class gwalk : public gravtree<simparticles>
           MyReal initFSL = All.ForceSoftening[pdat.SofteningClass];
           if (i > Tp->NumPart) Terminate("SIDM-CHECK: should not have imported treepoint particles under this setup");
           if (Tp->P[i].initHsml) {
-              pdat.h_i = Tp->P[i].curFSL;
+              pdat.h_i = All.CurrFSLByCouN;
+              pdat.h_i = std::min(pdat.h_i, initFSL);
               pdat.h_i = std::max(pdat.h_i, Tp->P[i].minHsml);
               totAdpFSLGrav += pdat.h_i;
               totNumAdpFSLGrav++;

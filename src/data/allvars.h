@@ -174,6 +174,11 @@ struct global_data_all_processes : public parameters
   double TimeLastStatistics;    /**< simulation time when the energy statistics was computed the last time */
   int NumCurrentTiStep;         /**< counts the number of system steps taken up to this point */
 
+  /* SIDM global settings, mainly using for force softening length */
+  double RadiusCount;          /* initial setting of radius for counting number of particles */
+  long long CurrCouNSIDM;      /* current number of particles in RadiusCount */
+  double CurrFSLByCouN;        /* current force softening length by counting number of particles in RadiusCount */
+
   /* Current time of the simulation, global step, and end of simulation */
 
   double Time;      /**< current time of the simulation */
