@@ -2824,7 +2824,8 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
-    int totNPtl, couNumR = 0;
+    int totNPtl;
+    long long couNumR = 0;
     long long prevCoutRis = All.CurrCouNSIDM;
     double prevFSLCoutRis = All.CurrFSLByCouN;
     if (All.RadiusCount == 0 || prevFSLCoutRis == 0)
@@ -2838,19 +2839,19 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
     std::vector<posCenFSLSIDM> vecPosCenFSL;
     vecPosCenFSL.reserve(totNPtl);
 
-    const particle_data *P = Tp->P;
+    particle_data *P = Tp->P;
     for (int i = 0; i < totNPtl; ++i) {
         int target = useActFSLFind ? list[i] : i;
-        posCenFSLSIDM &p = vecPosCenFSL.emplace_back();
+        vecPosCenFSL.emplace_back();
+        posCenFSLSIDM& p = vecPosCenFSL.back();
         Tp->intpos_to_pos(P[target].IntPos, p.posForFSL);
-        p.r2 = p.posForFSL[0] * p.posForFSL[0]
-               + p.posForFSL[1] * p.posForFSL[1]
-               + p.posForFSL[2] * p.posForFSL[2];
+        p.potentialFSL = P[target].Potential;
+        if (p.potentialFSL > 0) Terminate("SIDM-SCA: P[target].Potential(%f) > 0\n", p.potentialFSL);
     }
 
-    // sort by increasing r2
+    // sort by increasing potentialFSL
     std::sort(vecPosCenFSL.begin(), vecPosCenFSL.end(),
-              [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
+              [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.potentialFSL < b.potentialFSL; });
 
     MPI_Datatype partType = create_MPI_posCen_type();
     int size = D->NTask, rank = D->ThisTask;
@@ -2889,7 +2890,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                global.begin() + offset,
                                global.begin() + offset + counts[p],
                                [](const posCenFSLSIDM &a,
-                                  const posCenFSLSIDM &b) { return a.r2 < b.r2; });
+                                  const posCenFSLSIDM &b) { return a.potentialFSL < b.potentialFSL; });
             offset += counts[p];
         }
 
@@ -2938,8 +2939,8 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                + (tmpPosCen.posForFSL[1] - cenPos2[1]) * (tmpPosCen.posForFSL[1] - cenPos2[1])
                                + (tmpPosCen.posForFSL[2] - cenPos2[2]) * (tmpPosCen.posForFSL[2] - cenPos2[2]);
             }
-            std::sort(global.begin(), global.end(),
-                      [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
+//            std::sort(global.begin(), global.end(),
+//                      [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
         } else {
             D->mpi_printf("SIDM-FSL: round2 no update cen, min cenx: %f, min ceny: %f, min cenz: %f, min r2: %f\n",
                           global[0].posForFSL[0], global[0].posForFSL[1], global[0].posForFSL[2], global[0].r2);
@@ -2951,8 +2952,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
             if (dr <= All.RadiusCount) couNumR++;
         }
 
-        long long glob_couNumR = 0;
-        sumup_large_ints(1, &couNumR, &glob_couNumR, D->Communicator);
+        long long glob_couNumR = couNumR;
         if (glob_couNumR > 0) {
             if (prevCoutRis > 0) {
                 // epsilon_old = k * prevCoutRis^-0.4
