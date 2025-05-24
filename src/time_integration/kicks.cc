@@ -478,10 +478,6 @@ void sim::do_sidm_whole_step() {
 }
 
 void sim::initSmlSIDM() {
-    All.RadiusCount = 0.01;
-    All.CurrCouNSIDM = 0;
-    All.CurrFSLByCouN = All.ForceSoftening[Sp.P[i].getSofteningClass()];
-
     for(int i = 0; i < Sp.NumPart; i++) {
         if (!Sp.P[i].initHsml) {
             Sp.P[i].Hsml = All.ForceSoftening[Sp.P[i].getSofteningClass()];
@@ -491,6 +487,9 @@ void sim::initSmlSIDM() {
             Sp.P[i].initHsml = true;
             Sp.P[i].hasHsml = false;
             Sp.P[i].minHsml = 1e-15;
+            All.RadiusCount = 0.01;
+            All.CurrCouNSIDM = 0;
+            All.CurrFSLByCouN = All.ForceSoftening[Sp.P[i].getSofteningClass()];
         }
     }
 }
