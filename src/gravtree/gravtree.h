@@ -335,25 +335,6 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
 
     export_vel_sidm_grav *resultsExpVelSIDMGrav;
 
-    struct posCenFSLSIDM
-    {
-        double posForFSL[3];   /* particle position at its current time */
-        double r2;             /* squared distance from centre */
-    };
-
-    MPI_Datatype create_MPI_posCen_type() {
-        MPI_Datatype dtype;
-        int blocklen[2] = {3, 1};
-        MPI_Aint disp[2];
-        disp[0] = static_cast<MPI_Aint>(offsetof(posCenFSLSIDM, posForFSL));
-        disp[1] = static_cast<MPI_Aint>(offsetof(posCenFSLSIDM, r2));
-        MPI_Datatype types[2] = {MPI_DOUBLE, MPI_DOUBLE};
-
-        MPI_Type_create_struct(2, blocklen, disp, types, &dtype);
-        MPI_Type_commit(&dtype);
-        return dtype;
-    }
-
   ewald_data PotTaylor;
   int num_layers = 0;
 

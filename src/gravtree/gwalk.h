@@ -376,6 +376,25 @@ class gwalk : public gravtree<simparticles>
         double mj_wk;
     };
 
+    struct posCenFSLSIDM {
+        double posForFSL[3];   // particle position at its current time
+        double r2;             // squared distance from centre
+        double potentialFSL;   // potential
+    };
+
+    MPI_Datatype create_MPI_posCen_type() {
+        MPI_Datatype dtype;
+        int blocklen[3] = {3, 1, 1};
+        MPI_Aint disp[3];
+        disp[0] = static_cast<MPI_Aint>(offsetof(posCenFSLSIDM, posForFSL));
+        disp[1] = static_cast<MPI_Aint>(offsetof(posCenFSLSIDM, r2));
+        disp[2] = static_cast<MPI_Aint>(offsetof(posCenFSLSIDM, potentialFSL));
+        MPI_Datatype types[3] = {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE};
+        MPI_Type_create_struct(3, blocklen, disp, types, &dtype);
+        MPI_Type_commit(&dtype);
+        return dtype;
+    }
+
     static inline void kernel_hinv(double h, double *hinv, double *hinv3, double *hinv4)
     {
         *hinv = 1.0 / h;
