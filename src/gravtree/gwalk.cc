@@ -1696,7 +1696,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         if (vr > maxVr) maxVr = vr;
-        double sigma_m_tot = 100; // fixed cross section, unit: cm^{2} * g^{-1}
+        double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
 
 //        double dt_sidm = All.TimeStep;
 
@@ -2015,7 +2015,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
-        double sigma_m_tot = 100; // fixed cross section, unit: cm^{2} * g^{-1}
+        double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
         double cdx_x = veldiff[0] / vr;
         double cdx_y = veldiff[1] / vr;
         double cdx_z = veldiff[2] / vr;
@@ -2820,7 +2820,9 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                   Logs.timediff(ta, tb));
 }
 
-void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind) {
+void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM) {
+
+    if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
     int totNPtl, couNumR = 0;
     long long prevCoutRis = All.CurrCouNSIDM;
@@ -2832,37 +2834,141 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind) {
     } else {
         totNPtl = Tp->NumPart;
     }
-    MyIntPosType centerIntPos[3];
-    for (int i = 0; i < 3; i++) centerIntPos[i] = Tp->pos_to_signedintpos(0);
 
-    for (int cou = 0; cou < totNPtl; cou++) {
-        int target;
-        if (useActFSLFind) {
-            target = list[cou];
-        } else {
-            target = cou;
-        }
-        particle_data *P = Tp->P;
-        double posdiff[3];
-        Tp->nearest_image_intpos_to_pos(P[target].IntPos, centerIntPos, posdiff);
-        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
-        double dr = std::sqrt(dr2);
-        if (dr <= All.RadiusCount) couNumR++;
+    std::vector<posCenFSLSIDM> vecPosCenFSL;
+    vecPosCenFSL.reserve(totNPtl);
+
+    const particle_data *P = Tp->P;
+    for (int i = 0; i < totNPtl; ++i) {
+        int target = useActFSLFind ? list[i] : i;
+        posCenFSLSIDM &p = vecPosCenFSL.emplace_back();
+        Tp->intpos_to_pos(P[target].IntPos, p.posForFSL);
+        p.r2 = p.posForFSL[0] * p.posForFSL[0]
+               + p.posForFSL[1] * p.posForFSL[1]
+               + p.posForFSL[2] * p.posForFSL[2];
     }
-    long long glob_couNumR = 0;
-    sumup_large_ints(1, &couNumR, &glob_couNumR, D->Communicator);
-    if (glob_couNumR > 0) {
-        if (prevCoutRis > 0) {
-            // epsilon_old = k * prevCoutRis^-0.4
-            // epsilon_new = k * glob_couNumR^-0.4
-            // epsilon_new = epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
-            double nwFSLByCoutN = prevFSLCoutRis * std::pow(static_cast<double>(glob_couNumR / prevCoutRis), -0.4);
-            All.CurrFSLByCouN = nwFSLByCoutN;
-            All.CurrCouNSIDM = glob_couNumR;
+
+    // sort by increasing r2
+    std::sort(vecPosCenFSL.begin(), vecPosCenFSL.end(),
+              [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
+
+    MPI_Datatype partType = create_MPI_posCen_type();
+    int size = D->NTask, rank = D->ThisTask;
+
+    int local_count = static_cast<int>(vecPosCenFSL.size());
+    std::vector<int> counts, displs;
+    if (rank == 0) {
+        counts.resize(size);
+        displs.resize(size);
+    }
+
+    // gather counts
+    MPI_Gather(&local_count, 1, MPI_INT, rank == 0 ? counts.data() : nullptr, 1, MPI_INT, 0, D->Communicator);
+
+    std::vector<posCenFSLSIDM> global;
+    if (rank == 0) {
+        displs[0] = 0;
+        int total = counts[0];
+        for (int p = 1; p < size; ++p) {
+            displs[p] = displs[p - 1] + counts[p - 1];
+            total += counts[p];
+        }
+        global.resize(total);
+    }
+
+    MPI_Gatherv(vecPosCenFSL.data(), local_count, partType,
+                rank == 0 ? global.data() : nullptr,
+                rank == 0 ? counts.data() : nullptr,
+                rank == 0 ? displs.data() : nullptr,
+                partType, 0, D->Communicator);
+
+    if (rank == 0) {
+        int offset = counts[0];
+        for (int p = 1; p < size; ++p) {
+            std::inplace_merge(global.begin(),
+                               global.begin() + offset,
+                               global.begin() + offset + counts[p],
+                               [](const posCenFSLSIDM &a,
+                                  const posCenFSLSIDM &b) { return a.r2 < b.r2; });
+            offset += counts[p];
+        }
+
+        int round1 = 300, round2 = 200, nptl2 = 0;
+        std::size_t globNum = global.size();
+        if (globNum < round1) Terminate("SIDM-SCA: globNum(%zu) < round1(%d)\n", globNum, round1);
+        std::vector<double> vecSumPos1(3, 0), cenPos1(3, 0), vecSumPos2(3, 0), cenPos2(3, 0);
+        for (int i = 0; i < round1; i++) {
+            vecSumPos1[0] += global[i].posForFSL[0];
+            vecSumPos1[1] += global[i].posForFSL[1];
+            vecSumPos1[2] += global[i].posForFSL[2];
+        }
+        cenPos1[0] = vecSumPos1[0] / round1;
+        cenPos1[1] = vecSumPos1[1] / round1;
+        cenPos1[2] = vecSumPos1[2] / round1;
+        D->mpi_printf("SIDM-FSL: round1, cenx: %f, ceny: %f, cenz: %f\n", cenPos1[0], cenPos1[1], cenPos1[2]);
+
+        for (std::size_t i = 0; i < globNum; ++i) {
+            posCenFSLSIDM& tmpPosCen = global[i];
+            tmpPosCen.r2 = (tmpPosCen.posForFSL[0] - cenPos1[0]) * (tmpPosCen.posForFSL[0] - cenPos1[0])
+                    + (tmpPosCen.posForFSL[1] - cenPos1[1]) * (tmpPosCen.posForFSL[1] - cenPos1[1])
+                    + (tmpPosCen.posForFSL[2] - cenPos1[2]) * (tmpPosCen.posForFSL[2] - cenPos1[2]);
+        }
+        std::sort(global.begin(), global.end(),
+                  [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
+
+        for (int i = 0; i < round2; ++i) {
+            posCenFSLSIDM& tmpPosCen = global[i];
+            if (tmpPosCen.r2 < 25) {
+                vecSumPos2[0] += global[i].posForFSL[0];
+                vecSumPos2[1] += global[i].posForFSL[1];
+                vecSumPos2[2] += global[i].posForFSL[2];
+                nptl2++;
+            }
+        }
+        if (nptl2 > 0) {
+            cenPos2[0] = vecSumPos2[0] / nptl2;
+            cenPos2[1] = vecSumPos2[1] / nptl2;
+            cenPos2[2] = vecSumPos2[2] / nptl2;
+            D->mpi_printf("SIDM-FSL: round2, cenx: %f, ceny: %f, cenz: %f, num: %d\n",
+                          cenPos2[0], cenPos2[1], cenPos2[2], nptl2);
+
+            for (std::size_t i = 0; i < globNum; ++i) {
+                posCenFSLSIDM& tmpPosCen = global[i];
+                tmpPosCen.r2 = (tmpPosCen.posForFSL[0] - cenPos2[0]) * (tmpPosCen.posForFSL[0] - cenPos2[0])
+                               + (tmpPosCen.posForFSL[1] - cenPos2[1]) * (tmpPosCen.posForFSL[1] - cenPos2[1])
+                               + (tmpPosCen.posForFSL[2] - cenPos2[2]) * (tmpPosCen.posForFSL[2] - cenPos2[2]);
+            }
+            std::sort(global.begin(), global.end(),
+                      [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
         } else {
-            All.CurrCouNSIDM = glob_couNumR;
+            D->mpi_printf("SIDM-FSL: round2 no update cen, min cenx: %f, min ceny: %f, min cenz: %f, min r2: %f\n",
+                          global[0].posForFSL[0], global[0].posForFSL[1], global[0].posForFSL[2], global[0].r2);
+        }
+
+        for (std::size_t i = 0; i < globNum; ++i) {
+            posCenFSLSIDM& tmpPosCen = global[i];
+            double dr = std::sqrt(tmpPosCen.r2);
+            if (dr <= All.RadiusCount) couNumR++;
+        }
+
+        long long glob_couNumR = 0;
+        sumup_large_ints(1, &couNumR, &glob_couNumR, D->Communicator);
+        if (glob_couNumR > 0) {
+            if (prevCoutRis > 0) {
+                // epsilon_old = k * prevCoutRis^-0.4
+                // epsilon_new = k * glob_couNumR^-0.4
+                // epsilon_new = epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
+                double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
+                double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
+                All.CurrFSLByCouN = nwFSLByCoutN;
+                All.CurrCouNSIDM = glob_couNumR;
+            } else {
+                All.CurrCouNSIDM = glob_couNumR;
+            }
         }
     }
+
+    MPI_Type_free(&partType);
 }
 
 void gwalk::grav_tree_sidm(int &totscat) {
@@ -2876,6 +2982,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
     useActivePtlNgbFind = false, useActFSLFind = false;
+    bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
+    int updateFSLIntervalSIDM = 10;     /* update FSL every interval timesteps */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
@@ -2888,8 +2996,13 @@ void gwalk::grav_tree_sidm(int &totscat) {
                    MaxNumNgbDeviationSIDM, useActivePtlNgbFind);
     }
 
-    calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind);
-    D->mpi_printf("SIDM-CHECK-SCAT: tot num ptls in radius(%d kpc): %lld, force softening len: %f\n",
+    D->mpi_printf("SIDM-CHECK-FSL-PRE: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
+                  All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
+    if(calFSLByUpdateNum) {
+        calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
+                   updateFSLIntervalSIDM);
+    }
+    D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
 
     // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.
