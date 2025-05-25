@@ -178,6 +178,7 @@ struct global_data_all_processes : public parameters
   double RadiusCount;          /* initial setting of radius for counting number of particles */
   long long CurrCouNSIDM;      /* current number of particles in RadiusCount */
   double CurrFSLByCouN;        /* current force softening length by counting number of particles in RadiusCount */
+  long long NFailedCalSFSIDM;  /* number of times for failed calculating softening length by equation */
 
   /* Current time of the simulation, global step, and end of simulation */
 

@@ -489,6 +489,7 @@ void sim::initSmlSIDM() {
             Sp.P[i].minHsml = 1e-15;
             All.RadiusCount = 0.01;
             All.CurrCouNSIDM = 0;
+            All.NFailedCalSFSIDM = 0;
             All.CurrFSLByCouN = All.ForceSoftening[Sp.P[i].getSofteningClass()];
         }
     }
