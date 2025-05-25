@@ -2820,7 +2820,7 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                   Logs.timediff(ta, tb));
 }
 
-void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM) {
+void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
@@ -2957,9 +2957,9 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
             if (prevCoutRis > 0) {
                 // epsilon_old = k * prevCoutRis^-0.4
                 // epsilon_new = k * glob_couNumR^-0.4
-                // epsilon_new = epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
+                // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
                 double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
-                double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
+                double nwFSLByCoutN = facFSLUpdate * prevFSLCoutRis * std::pow(ratio, -0.4);
                 All.CurrFSLByCouN = nwFSLByCoutN;
                 All.CurrCouNSIDM = glob_couNumR;
             } else {
@@ -2984,6 +2984,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     useActivePtlNgbFind = false, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     int updateFSLIntervalSIDM = 10;     /* update FSL every interval timesteps */
+    double facFSLUpdate = 0.8;          /* factor of updating FSL */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
@@ -3000,7 +3001,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
     if(calFSLByUpdateNum) {
         calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                   updateFSLIntervalSIDM);
+                   updateFSLIntervalSIDM, facFSLUpdate);
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
