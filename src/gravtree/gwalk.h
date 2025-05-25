@@ -40,7 +40,11 @@ class gwalk : public gravtree<simparticles>
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
-  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate);
+  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
+                  bool useEstimateFSL);
+  void compute_halo_params(const std::vector<posCenFSLSIDM>& global, double rho_crit, double& R200, double& rs,
+                           double& c200, double mass, int nbins);
+  double cal_softening_length(double rs, double c, std::size_t Ntot);
 
  private:
   long long interactioncountPP;
