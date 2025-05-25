@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <random>
 #include <cmath>
+#include <limits>
 
 #include "../data/allvars.h"
 #include "../data/dtypes.h"
@@ -2820,14 +2821,116 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                   Logs.timediff(ta, tb));
 }
 
-void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate) {
+void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double rho_crit, double &R200, double &rs,
+                                double &c200, double mass, int nbins) {
+
+    if (nbins < 3) nbins = 3;
+    struct RM {
+        double r, m;
+    };
+    std::vector<RM> rm;
+    rm.reserve(global.size());
+    for (const auto &p: global)
+        rm.push_back({std::sqrt(p.r2), mass});
+
+    std::sort(rm.begin(), rm.end(),
+              [](const RM &a, const RM &b) { return a.r < b.r; });
+
+    const double thresh = 200.0 * rho_crit;
+    R200 = std::numeric_limits<double>::quiet_NaN();
+    double cumM = 0.0, prev_mean_rho = 0.0;
+    for (size_t i = 0; i < rm.size(); ++i) {
+        cumM += rm[i].m;
+        double r = rm[i].r;
+        double mean_rho =
+                cumM / (4.0 / 3.0 * M_PI * r * r * r);
+
+        if (i > 0 && mean_rho < thresh) {
+            // linear interpolation between the last two shells for better accuracy
+            double r1 = rm[i - 1].r, r2 = r;
+            double rho1 = prev_mean_rho, rho2 = mean_rho;
+            double t = (thresh - rho1) / (rho2 - rho1);
+            R200 = r1 + t * (r2 - r1);
+            break;
+        }
+        prev_mean_rho = mean_rho;
+    }
+
+    if (std::isnan(R200)) {
+        D->mpi_printf("SIDM-FSL: R200 is nan\n");
+        R200 = rm.back().r;
+    }
+
+    const double r_min = std::max(rm.front().r, R200 * 1e-3);
+    const double logr_min = std::log(r_min);
+    const double logr_max = std::log(R200);
+    const double dlog = (logr_max - logr_min) / nbins;
+    const double EPS_RHO = std::numeric_limits<double>::min();;
+
+    std::vector<double> shell_M(nbins, 0.0), shell_V(nbins, 0.0);
+    for (const auto &rm_i: rm) {
+        if (rm_i.r < r_min || rm_i.r > R200) continue;
+        const int b = std::min(nbins - 1, int((std::log(rm_i.r) - logr_min) / dlog));
+        shell_M[b] += rm_i.m;
+    }
+    for (int k = 0; k < nbins; ++k) {
+        const double r_in = std::exp(logr_min + k * dlog);
+        const double r_out = std::exp(logr_min + (k + 1) * dlog);
+        shell_V[k] = (4.0 / 3.0) * M_PI * (r_out * r_out * r_out - r_in * r_in * r_in);
+    }
+
+    std::vector<double> rho(nbins), rmid(nbins);
+    for (int k = 0; k < nbins; ++k) {
+        rmid[k] = std::exp(logr_min + (k + 0.5) * dlog);
+        const double raw_rho = shell_M[k] / shell_V[k];
+        rho[k] = (raw_rho > 0.0) ? raw_rho : EPS_RHO;
+    }
+
+    // find rs where slope = −2, log-slope: d ln rho / d ln r
+    rs = std::numeric_limits<double>::quiet_NaN();
+    for (int k = 1; k < nbins - 1; ++k) {
+        if (rho[k - 1] <= EPS_RHO || rho[k] <= EPS_RHO || rho[k + 1] <= EPS_RHO) continue;
+
+        const double slope = (std::log(rho[k + 1]) - std::log(rho[k - 1]))
+                             / (std::log(rmid[k + 1]) - std::log(rmid[k - 1]));
+        if (slope > -2.0 && rho[k + 1] < rho[k - 1]) {
+            const double slope_lo = (std::log(rho[k]) - std::log(rho[k - 1]))
+                                    / (std::log(rmid[k]) - std::log(rmid[k - 1]));
+            const double slope_hi = (std::log(rho[k + 1]) - std::log(rho[k]))
+                                    / (std::log(rmid[k + 1]) - std::log(rmid[k]));
+            double denom = slope_hi - slope_lo;
+            if (std::abs(denom) < 1e-12) continue;
+            double t = (-2.0 - slope_lo) / denom;
+            rs = rmid[k - 1] + t * (rmid[k] - rmid[k - 1]);
+            break;
+        }
+    }
+    if (std::isnan(rs)) {
+        D->mpi_printf("SIDM-FSL: rs is nan\n");
+        rs = R200 / 10.0;
+    }
+
+    c200 = R200 / rs;
+}
+
+double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
+    if (c <= 0.0 || Ntot == 0) Terminate("SIDM-SCA: c(%f) <= 0.0 || Ntot(%zu) == 0\n", c, Ntot);
+
+    const double f_c = std::log(1.0 + c) * c / (1.0 + c);
+    const double g_N = 0.32 * std::pow(static_cast<double>(Ntot) / 1000.0, -0.8);
+    const double h_c = 1.12 * std::pow(c, 1.26);
+    return rs * f_c * std::sqrt(g_N / h_c);
+}
+
+void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
+                       bool useEstimateFSL) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
     int totNPtl;
     long long couNumR = 0;
     long long prevCoutRis = All.CurrCouNSIDM;
-    double prevFSLCoutRis = All.CurrFSLByCouN;
+    double prevFSLCoutRis = All.CurrFSLByCouN, mass = 0;
     if (All.RadiusCount == 0 || prevFSLCoutRis == 0)
         Terminate("SIDM-SCA: All.RadiusCount = %f, All.CurrFSLByCouN = %f\n", All.RadiusCount, All.CurrFSLByCouN);
     if (useActFSLFind) {
@@ -2846,6 +2949,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         posCenFSLSIDM& p = vecPosCenFSL.back();
         Tp->intpos_to_pos(P[target].IntPos, p.posForFSL);
         p.potentialFSL = P[target].Potential;
+        if (mass == 0) mass = P[target].getMass();
         if (p.potentialFSL > 0) Terminate("SIDM-SCA: P[target].Potential(%f) > 0\n", p.potentialFSL);
     }
 
@@ -2939,8 +3043,6 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                + (tmpPosCen.posForFSL[1] - cenPos2[1]) * (tmpPosCen.posForFSL[1] - cenPos2[1])
                                + (tmpPosCen.posForFSL[2] - cenPos2[2]) * (tmpPosCen.posForFSL[2] - cenPos2[2]);
             }
-//            std::sort(global.begin(), global.end(),
-//                      [](const posCenFSLSIDM &a, const posCenFSLSIDM &b) { return a.r2 < b.r2; });
         } else {
             D->mpi_printf("SIDM-FSL: round2 no update cen, min cenx: %f, min ceny: %f, min cenz: %f, min r2: %f\n",
                           global[0].posForFSL[0], global[0].posForFSL[1], global[0].posForFSL[2], global[0].r2);
@@ -2955,13 +3057,35 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         long long glob_couNumR = couNumR;
         if (glob_couNumR > 0) {
             if (prevCoutRis > 0) {
-                // epsilon_old = k * prevCoutRis^-0.4
-                // epsilon_new = k * glob_couNumR^-0.4
-                // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
-                double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
-                double nwFSLByCoutN = facFSLUpdate * prevFSLCoutRis * std::pow(ratio, -0.4);
-                All.CurrFSLByCouN = nwFSLByCoutN;
-                All.CurrCouNSIDM = glob_couNumR;
+                double nwFSLByCoutN;
+                if (useEstimateFSL) {
+                    // epsilon_old = k * prevCoutRis^-0.4
+                    // epsilon_new = k * glob_couNumR^-0.4
+                    // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
+                    double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
+                    nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
+                } else {
+                    // calculate R200, rs and c200
+                    const double rho_crit = 1.27e-8;          // 10^10 * Msun * kpc^-3
+                    double R200, rs, c;
+                    int nbins = 25;
+                    compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
+                    double nwSofteningLen = cal_softening_length(rs, c, globNum);
+                    nwFSLByCoutN = 2.8 * nwSofteningLen;
+                    D->mpi_printf("SIDM-FSL: c: %f, rs: %f, R200: %f, newSL: %f, newFSL: %f, totNum: %zu\n",
+                                  c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
+                }
+
+                if (All.CurrFSLByCouN > nwFSLByCoutN) {
+                    All.CurrFSLByCouN = nwFSLByCoutN;
+                    All.CurrCouNSIDM = glob_couNumR;
+                    D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %f, newNum: %lld\n",
+                                  All.CurrFSLByCouN, All.CurrCouNSIDM);
+                } else {
+                    D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %f, curNum: %lld\n",
+                                  nwFSLByCoutN, glob_couNumR);
+                }
+
             } else {
                 All.CurrCouNSIDM = glob_couNumR;
             }
@@ -2983,8 +3107,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
     useActivePtlNgbFind = false, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
-    int updateFSLIntervalSIDM = 10;     /* update FSL every interval timesteps */
-    double facFSLUpdate = 0.8;          /* factor of updating FSL */
+    bool useEstimateFSL = false;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
+    int updateFSLIntervalSIDM = 100;     /* update FSL every interval timesteps */
+    double facFSLUpdate = 0.8;          /* factor of updating FSL, no use */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
@@ -3001,7 +3126,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
     if(calFSLByUpdateNum) {
         calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                   updateFSLIntervalSIDM, facFSLUpdate);
+                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL);
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
