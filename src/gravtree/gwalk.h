@@ -40,7 +40,7 @@ class gwalk : public gravtree<simparticles>
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
-  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM);
+  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate);
 
  private:
   long long interactioncountPP;
