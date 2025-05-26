@@ -2900,11 +2900,16 @@ void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double
                                     / (std::log(rmid[k]) - std::log(rmid[k - 1]));
             const double slope_hi = (std::log(rho[k + 1]) - std::log(rho[k]))
                                     / (std::log(rmid[k + 1]) - std::log(rmid[k]));
-            double denom = slope_hi - slope_lo;
-            if (std::abs(denom) < 1e-12) continue;
-            double t = (-2.0 - slope_lo) / denom;
-            rs = rmid[k - 1] + t * (rmid[k] - rmid[k - 1]);
-            break;
+            const bool brackets_crossing =
+                    (slope_lo <= -2.0 && slope_hi >= -2.0) ||
+                    (slope_lo >= -2.0 && slope_hi <= -2.0);
+            if (brackets_crossing) {
+                double denom = slope_hi - slope_lo;
+                if (std::abs(denom) < 1e-12) continue;
+                double t = (-2.0 - slope_lo) / denom;
+                rs = rmid[k - 1] + t * (rmid[k] - rmid[k - 1]);
+                break;
+            }
         }
     }
     if (std::isnan(rs)) {
@@ -2917,11 +2922,16 @@ void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double
 
 double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
     if (c <= 0.0 || Ntot == 0) Terminate("SIDM-SCA: c(%f) <= 0.0 || Ntot(%zu) == 0\n", c, Ntot);
+    const double C_MAX = 1e5;
+    if (c > C_MAX) c = C_MAX;
 
     const double f_c = std::log(1.0 + c) * c / (1.0 + c);
     const double g_N = 0.32 * std::pow(static_cast<double>(Ntot) / 1000.0, -0.8);
     const double h_c = 1.12 * std::pow(c, 1.26);
-    return rs * f_c * std::sqrt(g_N / h_c);
+
+    double radicand = g_N / h_c;
+    if (radicand < 0.0) Terminate("SIDM-SCA: radicand = g_N(%e) / h_c(%e) < 0\n", g_N, h_c);
+    return rs * f_c * std::sqrt(radicand);
 }
 
 void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
@@ -3066,34 +3076,40 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                     // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
                     double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
                     nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
+                    if (All.CurrFSLByCouN > nwFSLByCoutN) {
+                        All.CurrFSLByCouN = nwFSLByCoutN;
+                        All.CurrCouNSIDM = glob_couNumR;
+                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %f, newNum: %lld\n",
+                                      All.CurrFSLByCouN, All.CurrCouNSIDM);
+                    } else {
+                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %f, curNum: %lld\n",
+                                      nwFSLByCoutN, glob_couNumR);
+                    }
                 } else {
                     // calculate R200, rs and c200
-                    const double rho_crit = 127;          // Msun * kpc^-3
-                    double R200, rs, c, nwMass = mass * 1e10;   // nwMass: Msun
+                    const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
+                    double R200, rs, c;
+                    double minFSLByEq = 1e-20;
                     int nbins = 25;
-                    D->mpi_printf("SIDM-SML: mass: %e, nwMass: %e\n", mass, nwMass);
-                    compute_halo_params(global, rho_crit, R200, rs, c, nwMass, nbins);
+                    D->mpi_printf("SIDM-SML: mass: %e\n", mass);
+                    compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
                     if (c > 0 && rs > 0 && R200 > 0) {
                         double nwSofteningLen = cal_softening_length(rs, c, globNum);
                         nwFSLByCoutN = 2.8 * nwSofteningLen;
-                        D->mpi_printf("SIDM-FSL: c: %f, rs: %f, R200: %f, newSL: %f, newFSL: %f, totNum: %zu\n",
+                        D->mpi_printf("SIDM-FSL: c: %e, rs: %e, R200: %e, newSL: %e, newFSL: %e, totNum: %zu\n",
                                       c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
+                        All.CurrFSLByCouN = nwFSLByCoutN;
+                        All.CurrCouNSIDM = glob_couNumR;
+                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
+                                      All.CurrFSLByCouN, All.CurrCouNSIDM);
                     } else {
                         nwFSLByCoutN = All.CurrFSLByCouN;
                         All.NFailedCalSFSIDM++;
-                        D->mpi_printf("SIDM-FSL: cal SL failed(times: %lld), c: %f, rs: %f, R200: %f, totNum: %zu\n",
+                        D->mpi_printf("SIDM-FSL: cal SL failed(times: %lld), c: %e, rs: %e, R200: %e, totNum: %zu\n",
                                       All.NFailedCalSFSIDM, c, rs, R200, globNum);
+                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
+                                      nwFSLByCoutN, glob_couNumR);
                     }
-                }
-
-                if (All.CurrFSLByCouN > nwFSLByCoutN) {
-                    All.CurrFSLByCouN = nwFSLByCoutN;
-                    All.CurrCouNSIDM = glob_couNumR;
-                    D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %f, newNum: %lld\n",
-                                  All.CurrFSLByCouN, All.CurrCouNSIDM);
-                } else {
-                    D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %f, curNum: %lld\n",
-                                  nwFSLByCoutN, glob_couNumR);
                 }
 
             } else {
