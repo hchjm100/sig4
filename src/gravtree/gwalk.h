@@ -42,8 +42,6 @@ class gwalk : public gravtree<simparticles>
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
   void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
                   bool useEstimateFSL);
-  void compute_halo_params(const std::vector<posCenFSLSIDM>& global, double rho_crit, double& R200, double& rs,
-                           double& c200, double mass, int nbins);
   double cal_softening_length(double rs, double c, std::size_t Ntot);
 
  private:
@@ -512,6 +510,9 @@ class gwalk : public gravtree<simparticles>
     inline void sidm_density_check_particle_particle_interaction(pinfo &pdat, int p, int p_type, unsigned char shmrank);
 
     void density_evaluate_kernel_sidm(pinfo &pdat);
+
+    void compute_halo_params(const std::vector<posCenFSLSIDM>& global, double rho_crit, double& R200, double& rs,
+                             double& c200, double mass, int nbins);
 
     template <typename T>
     inline double sq_norm3(const T (&v)[3])

@@ -2825,6 +2825,8 @@ void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double
                                 double &c200, double mass, int nbins) {
 
     if (nbins < 3) nbins = 3;
+    if (mass == 0) Terminate("SIDM-SML: mass == 0\n");
+
     struct RM {
         double r, m;
     };
@@ -3066,14 +3068,22 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                     nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
                 } else {
                     // calculate R200, rs and c200
-                    const double rho_crit = 1.27e-8;          // 10^10 * Msun * kpc^-3
-                    double R200, rs, c;
+                    const double rho_crit = 127;          // Msun * kpc^-3
+                    double R200, rs, c, nwMass = mass * 1e10;   // nwMass: Msun
                     int nbins = 25;
-                    compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
-                    double nwSofteningLen = cal_softening_length(rs, c, globNum);
-                    nwFSLByCoutN = 2.8 * nwSofteningLen;
-                    D->mpi_printf("SIDM-FSL: c: %f, rs: %f, R200: %f, newSL: %f, newFSL: %f, totNum: %zu\n",
-                                  c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
+                    D->mpi_printf("SIDM-SML: mass: %e, nwMass: %e\n", mass, nwMass);
+                    compute_halo_params(global, rho_crit, R200, rs, c, nwMass, nbins);
+                    if (c > 0 && rs > 0 && R200 > 0) {
+                        double nwSofteningLen = cal_softening_length(rs, c, globNum);
+                        nwFSLByCoutN = 2.8 * nwSofteningLen;
+                        D->mpi_printf("SIDM-FSL: c: %f, rs: %f, R200: %f, newSL: %f, newFSL: %f, totNum: %zu\n",
+                                      c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
+                    } else {
+                        nwFSLByCoutN = All.CurrFSLByCouN;
+                        All.NFailedCalSFSIDM++;
+                        D->mpi_printf("SIDM-FSL: cal SL failed(times: %lld), c: %f, rs: %f, R200: %f, totNum: %zu\n",
+                                      All.NFailedCalSFSIDM, c, rs, R200, globNum);
+                    }
                 }
 
                 if (All.CurrFSLByCouN > nwFSLByCoutN) {
