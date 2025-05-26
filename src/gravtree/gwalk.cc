@@ -2821,7 +2821,7 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                   Logs.timediff(ta, tb));
 }
 
-void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double rho_crit, double &R200, double &rs,
+bool gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double rho_crit, double &R200, double &rs,
                                 double &c200, double mass, int nbins) {
 
     if (nbins < 3) nbins = 3;
@@ -2860,7 +2860,7 @@ void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double
 
     if (std::isnan(R200)) {
         D->mpi_printf("SIDM-FSL: R200 is nan\n");
-        R200 = rm.back().r;
+        return false;
     }
 
     const double r_min = std::max(rm.front().r, R200 * 1e-3);
@@ -2914,10 +2914,11 @@ void gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double
     }
     if (std::isnan(rs)) {
         D->mpi_printf("SIDM-FSL: rs is nan\n");
-        rs = R200 / 10.0;
+        return false;
     }
 
     c200 = R200 / rs;
+    return true;
 }
 
 double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
@@ -3067,15 +3068,14 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         }
 
         long long glob_couNumR = couNumR;
-        if (glob_couNumR > 0) {
-            if (prevCoutRis > 0) {
-                double nwFSLByCoutN;
-                if (useEstimateFSL) {
+        if (useEstimateFSL) {
+            if (glob_couNumR > 0) {
+                if (prevCoutRis > 0) {
                     // epsilon_old = k * prevCoutRis^-0.4
                     // epsilon_new = k * glob_couNumR^-0.4
                     // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
                     double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
-                    nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
+                    double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
                     if (All.CurrFSLByCouN > nwFSLByCoutN) {
                         All.CurrFSLByCouN = nwFSLByCoutN;
                         All.CurrCouNSIDM = glob_couNumR;
@@ -3085,35 +3085,36 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                         D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %f, curNum: %lld\n",
                                       nwFSLByCoutN, glob_couNumR);
                     }
-                } else {
-                    // calculate R200, rs and c200
-                    const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
-                    double R200, rs, c;
-                    double minFSLByEq = 1e-20;
-                    int nbins = 25;
-                    D->mpi_printf("SIDM-SML: mass: %e\n", mass);
-                    compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
-                    if (c > 0 && rs > 0 && R200 > 0) {
-                        double nwSofteningLen = cal_softening_length(rs, c, globNum);
-                        nwFSLByCoutN = 2.8 * nwSofteningLen;
-                        D->mpi_printf("SIDM-FSL: c: %e, rs: %e, R200: %e, newSL: %e, newFSL: %e, totNum: %zu\n",
-                                      c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
-                        All.CurrFSLByCouN = nwFSLByCoutN;
-                        All.CurrCouNSIDM = glob_couNumR;
-                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
-                                      All.CurrFSLByCouN, All.CurrCouNSIDM);
-                    } else {
-                        nwFSLByCoutN = All.CurrFSLByCouN;
-                        All.NFailedCalSFSIDM++;
-                        D->mpi_printf("SIDM-FSL: cal SL failed(times: %lld), c: %e, rs: %e, R200: %e, totNum: %zu\n",
-                                      All.NFailedCalSFSIDM, c, rs, R200, globNum);
-                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
-                                      nwFSLByCoutN, glob_couNumR);
-                    }
-                }
 
-            } else {
+                } else {
+                    All.CurrCouNSIDM = glob_couNumR;
+                }
+            }
+        } else {
+            // calculate R200, rs and c200
+            const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
+            double R200, rs, c;
+            double minFSLByEq = 1e-20;
+            int nbins = 25;
+            D->mpi_printf("SIDM-SML: mass: %e\n", mass);
+            bool successCal = compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
+            if (successCal && c > 0 && rs > 0 && R200 > 0) {
+                double nwSofteningLen = cal_softening_length(rs, c, globNum);
+                double nwFSLByCoutN = 2.8 * nwSofteningLen;
+                D->mpi_printf("SIDM-FSL: c: %e, rs: %e, R200: %e, newSL: %e, newFSL: %e, totNum: %zu\n",
+                              c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
+                All.CurrFSLByCouN = nwFSLByCoutN;
                 All.CurrCouNSIDM = glob_couNumR;
+                D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
+                              All.CurrFSLByCouN, All.CurrCouNSIDM);
+            } else {
+                double nwFSLByCoutN = All.CurrFSLByCouN;
+                All.NFailedCalSFSIDM++;
+                D->mpi_printf(
+                        "SIDM-FSL: cal SL failed(times: %lld), c: %e, rs: %e, R200: %e, totNum: %zu\n",
+                        All.NFailedCalSFSIDM, c, rs, R200, globNum);
+                D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
+                              nwFSLByCoutN, glob_couNumR);
             }
         }
     }
@@ -3131,7 +3132,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double ta_sidm = Logs.second();
 
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
-    useActivePtlNgbFind = false, useActFSLFind = false;
+    useActivePtlNgbFind = true, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     bool useEstimateFSL = false;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
     int updateFSLIntervalSIDM = 100;     /* update FSL every interval timesteps */

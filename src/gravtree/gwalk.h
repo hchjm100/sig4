@@ -511,7 +511,7 @@ class gwalk : public gravtree<simparticles>
 
     void density_evaluate_kernel_sidm(pinfo &pdat);
 
-    void compute_halo_params(const std::vector<posCenFSLSIDM>& global, double rho_crit, double& R200, double& rs,
+    bool compute_halo_params(const std::vector<posCenFSLSIDM>& global, double rho_crit, double& R200, double& rs,
                              double& c200, double mass, int nbins);
 
     template <typename T>
