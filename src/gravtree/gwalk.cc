@@ -1594,7 +1594,8 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
 
 void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                      bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM) {
+                                      bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
+                                      double fixed_sigma_m) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -1697,7 +1698,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         if (vr > maxVr) maxVr = vr;
-        double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
+        double sigma_m_tot = fixed_sigma_m; // fixed cross section, unit: cm^{2} * g^{-1}
 
 //        double dt_sidm = All.TimeStep;
 
@@ -1971,7 +1972,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                      std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                      std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                      std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
-                                     double DesNumNgbSIDM) {
+                                     double DesNumNgbSIDM, double fixed_sigma_m) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -2016,7 +2017,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
-        double sigma_m_tot = 50; // fixed cross section, unit: cm^{2} * g^{-1}
+        double sigma_m_tot = fixed_sigma_m; // fixed cross section, unit: cm^{2} * g^{-1}
         double cdx_x = veldiff[0] / vr;
         double cdx_y = veldiff[1] / vr;
         double cdx_z = veldiff[2] / vr;
@@ -2936,7 +2937,7 @@ double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
 }
 
 void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                       bool useEstimateFSL) {
+                       bool useEstimateFSL, double expoFacFSL) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
@@ -3075,7 +3076,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                     // epsilon_new = k * glob_couNumR^-0.4
                     // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
                     double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
-                    double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, -0.4);
+                    double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, expoFacFSL);
                     if (All.CurrFSLByCouN > nwFSLByCoutN) {
                         All.CurrFSLByCouN = nwFSLByCoutN;
                         All.CurrCouNSIDM = glob_couNumR;
@@ -3103,10 +3104,21 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                 double nwFSLByCoutN = 2.8 * nwSofteningLen;
                 D->mpi_printf("SIDM-FSL: c: %e, rs: %e, R200: %e, newSL: %e, newFSL: %e, totNum: %zu\n",
                               c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
-                All.CurrFSLByCouN = nwFSLByCoutN;
-                All.CurrCouNSIDM = glob_couNumR;
-                D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
-                              All.CurrFSLByCouN, All.CurrCouNSIDM);
+                if (All.CurrFSLByCouN > nwFSLByCoutN) {
+                    double diffTmp = (All.CurrFSLByCouN - nwFSLByCoutN) / All.CurrFSLByCouN;
+                    if (diffTmp < 0.5) {
+                        All.CurrFSLByCouN = nwFSLByCoutN;
+                        All.CurrCouNSIDM = glob_couNumR;
+                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
+                                      All.CurrFSLByCouN, All.CurrCouNSIDM);
+                    } else {
+                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
+                                      nwFSLByCoutN, glob_couNumR);
+                    }
+                } else {
+                    D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
+                                  nwFSLByCoutN, glob_couNumR);
+                }
             } else {
                 double nwFSLByCoutN = All.CurrFSLByCouN;
                 All.NFailedCalSFSIDM++;
@@ -3136,12 +3148,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     bool useEstimateFSL = false;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
     int updateFSLIntervalSIDM = 100;     /* update FSL every interval timesteps */
+    double expoFacFSL = -0.4;            /* exponential factor in formula for updating FSL */
     double facFSLUpdate = 0.8;          /* factor of updating FSL, no use */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
     bool useProbConstraint = false;
     double MaxProbConstraint = 1;
+    double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
@@ -3153,7 +3167,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
     if(calFSLByUpdateNum) {
         calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL);
+                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL, expoFacFSL);
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
@@ -3278,14 +3292,15 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 }
                 if (useVogelsAlg) {
                     if (useModifiedVogelsAlg) {
-                        sidm_scat_modified_vogels(
-                                pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM);
+                        sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint,
+                                                  DesNumNgbSIDM, fixed_sigma_m);
                     } else {
+                        // outdated, no use
                         sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
                     }
                 } else {
-                    sidm_grav_scatter_kernel(
-                            pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM, totProbGrt1, DesNumNgbSIDM);
+                    sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM, totProbGrt1,
+                                             DesNumNgbSIDM, fixed_sigma_m);
                 }
             }
             else {
