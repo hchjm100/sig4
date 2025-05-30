@@ -41,7 +41,7 @@ class gwalk : public gravtree<simparticles>
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
   void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                  bool useEstimateFSL);
+                  bool useEstimateFSL, double expoFacFSL);
   double cal_softening_length(double rs, double c, std::size_t Ntot);
 
  private:
@@ -456,7 +456,7 @@ class gwalk : public gravtree<simparticles>
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
-                                  double DesNumNgbSIDM);
+                                  double DesNumNgbSIDM, double fixed_sigma_m);
 
     void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -465,7 +465,8 @@ class gwalk : public gravtree<simparticles>
 
     void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                   bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM);
+                                   bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
+                                   double fixed_sigma_m);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
