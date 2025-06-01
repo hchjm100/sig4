@@ -2936,10 +2936,35 @@ double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
     return rs * f_c * std::sqrt(radicand);
 }
 
+void gwalk::calCurPEKEForFSL(double &curPE, duoble &curKE) {
+
+    double local[2] = {0.0, 0.0};           // [0] = PE, [1] = KE
+    for (int i = 0; i < Tp->NumPart; ++i) {
+        const double m = Tp->P[i].getMass();
+        const double halfm = 0.5 * m;
+
+        local[0] += halfm * Tp->P[i].Potential / All.cf_atime;
+
+        const double vx = Tp->P[i].Vel[0];
+        const double vy = Tp->P[i].Vel[1];
+        const double vz = Tp->P[i].Vel[2];
+        local[1] += halfm * (vx * vx + vy * vy + vz * vz);
+    }
+
+    MPI_Allreduce(MPI_IN_PLACE, local, 2, MPI_DOUBLE, MPI_SUM, D->Communicator);
+
+    curPE = local[0];
+    curKE = local[1];
+}
+
 void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                       bool useEstimateFSL, double expoFacFSL) {
+                       bool useEstimateFSL, double thresholdUpdateExpoFactor, double intervalUpdateExpoFactor) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
+
+#ifndef EVALPOTENTIAL
+    Terminate("SIDM-SML: EVALPOTENTIAL is not defined");
+#endif
 
     int totNPtl;
     long long couNumR = 0;
@@ -3024,7 +3049,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         cenPos1[0] = vecSumPos1[0] / round1;
         cenPos1[1] = vecSumPos1[1] / round1;
         cenPos1[2] = vecSumPos1[2] / round1;
-        D->mpi_printf("SIDM-FSL: round1, cenx: %f, ceny: %f, cenz: %f\n", cenPos1[0], cenPos1[1], cenPos1[2]);
+        D->mpi_printf("SIDM-FSL: round1, cenx: %e, ceny: %e, cenz: %e\n", cenPos1[0], cenPos1[1], cenPos1[2]);
 
         for (std::size_t i = 0; i < globNum; ++i) {
             posCenFSLSIDM& tmpPosCen = global[i];
@@ -3048,7 +3073,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
             cenPos2[0] = vecSumPos2[0] / nptl2;
             cenPos2[1] = vecSumPos2[1] / nptl2;
             cenPos2[2] = vecSumPos2[2] / nptl2;
-            D->mpi_printf("SIDM-FSL: round2, cenx: %f, ceny: %f, cenz: %f, num: %d\n",
+            D->mpi_printf("SIDM-FSL: round2, cenx: %e, ceny: %e, cenz: %e, num: %d\n",
                           cenPos2[0], cenPos2[1], cenPos2[2], nptl2);
 
             for (std::size_t i = 0; i < globNum; ++i) {
@@ -3058,7 +3083,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                + (tmpPosCen.posForFSL[2] - cenPos2[2]) * (tmpPosCen.posForFSL[2] - cenPos2[2]);
             }
         } else {
-            D->mpi_printf("SIDM-FSL: round2 no update cen, min cenx: %f, min ceny: %f, min cenz: %f, min r2: %f\n",
+            D->mpi_printf("SIDM-FSL: round2 no update cen, min cenx: %e, min ceny: %e, min cenz: %e, min r2: %e\n",
                           global[0].posForFSL[0], global[0].posForFSL[1], global[0].posForFSL[2], global[0].r2);
         }
 
@@ -3072,18 +3097,34 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         if (useEstimateFSL) {
             if (glob_couNumR > 0) {
                 if (prevCoutRis > 0) {
+                    double curPE, curKE, curTotE;
+                    calCurPEKEForFSL(curPE, curKE);
+                    curTotE = curPE + curKE;
+                    if (std::abs(curPE) > std::abs(curKE)
+                        && All.hasInitTotalEnergySIDM
+                        && std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+                        && (std::abs(All.InitTotalEnergySIDM) - std::abs(curTotE)) / std::abs(All.InitTotalEnergySIDM)
+                            < thresholdUpdateExpoFactor) {
+                        double oldExpoFac = All.ExpoFacFSLSIDM;
+                        double relaEneChange =
+                                std::abs(All.InitTotalEnergySIDM) - std::abs(curTotE)) / std::abs(All.InitTotalEnergySIDM);
+                        All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
+                        D->mpi_printf("SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, threshold: %f\n",
+                                      All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, thresholdUpdateExpoFactor);
+                    }
+
                     // epsilon_old = k * prevCoutRis^-0.4
                     // epsilon_new = k * glob_couNumR^-0.4
                     // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
                     double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
-                    double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, expoFacFSL);
+                    double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, All.ExpoFacFSLSIDM);
                     if (All.CurrFSLByCouN > nwFSLByCoutN) {
                         All.CurrFSLByCouN = nwFSLByCoutN;
                         All.CurrCouNSIDM = glob_couNumR;
-                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %f, newNum: %lld\n",
+                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
                                       All.CurrFSLByCouN, All.CurrCouNSIDM);
                     } else {
-                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %f, curNum: %lld\n",
+                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
                                       nwFSLByCoutN, glob_couNumR);
                     }
 
@@ -3146,9 +3187,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
     useActivePtlNgbFind = true, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
-    bool useEstimateFSL = false;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
+    bool useEstimateFSL = true;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
     int updateFSLIntervalSIDM = 100;     /* update FSL every interval timesteps */
-    double expoFacFSL = -0.4;            /* exponential factor in formula for updating FSL */
+    double thresholdUpdateExpoFactor = 0.999;   /* threshold for updating exponential factor expoFacFSL in FSL */
+    double intervalUpdateExpoFactor = -0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
     double facFSLUpdate = 0.8;          /* factor of updating FSL, no use */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
@@ -3163,13 +3205,20 @@ void gwalk::grav_tree_sidm(int &totscat) {
                    MaxNumNgbDeviationSIDM, useActivePtlNgbFind);
     }
 
-    D->mpi_printf("SIDM-CHECK-FSL-PRE: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
+    D->mpi_printf("SIDM-CHECK-FSL-PRE: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
     if(calFSLByUpdateNum) {
+        if (!All.hasInitTotalEnergySIDM) {
+            double curPE, curKE;
+            calCurPEKEForFSL(curPE, curKE);
+            All.hasInitTotalEnergySIDM = true;
+            All.InitTotalEnergySIDM = curPE + curKE;
+        }
         calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL, expoFacFSL);
+                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL, thresholdUpdateExpoFactor,
+                   intervalUpdateExpoFactor);
     }
-    D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %f\n",
+    D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
 
     // Create list of targets (the work queue). There are initially two possible sources of points, local ones, and imported ones.

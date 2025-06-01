@@ -152,14 +152,8 @@ void sim::run(void)
       /* hydro-forces, second half-step. This will also update the predicted velocities/entropies with the new current ones */
       do_hydro_step_second_half();
 
-      /* sidm scattering, whole step */
-//      do_sidm_whole_step();
-
       /* this does the closing gravity half-step for the timebins that end at the current synchronization point */
       do_gravity_step_second_half();
-
-      /* sidm scattering, second half-step */
-//      do_sidm_step_second_half();
 
       /* do any extra physics, in a Strang-split way, for the timesteps that are finished */
       calculate_non_standard_physics_end_of_step();
