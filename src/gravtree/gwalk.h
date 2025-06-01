@@ -41,7 +41,8 @@ class gwalk : public gravtree<simparticles>
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
   void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                  bool useEstimateFSL, double expoFacFSL);
+                  bool useEstimateFSL, double thresholdUpdateExpoFactor, double intervalUpdateExpoFactor);
+  void calCurPEKEForFSL(double &curPE, duoble &curKE);
   double cal_softening_length(double rs, double c, std::size_t Ntot);
 
  private:

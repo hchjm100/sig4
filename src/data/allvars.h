@@ -179,6 +179,9 @@ struct global_data_all_processes : public parameters
   long long CurrCouNSIDM;      /* current number of particles in RadiusCount */
   double CurrFSLByCouN;        /* current force softening length by counting number of particles in RadiusCount */
   long long NFailedCalSFSIDM;  /* number of times for failed calculating softening length by equation */
+  bool hasInitTotalEnergySIDM; /* flag for determining whether initial total energy is set */
+  double InitTotalEnergySIDM;  /* initial total energy for updating FSL */
+  double ExpoFacFSLSIDM;       /* exponential factor in formula for updating FSL */
 
   /* Current time of the simulation, global step, and end of simulation */
 
