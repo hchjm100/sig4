@@ -2970,26 +2970,6 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
     double curPE, curKE, curTotE;
     calCurPEKEForFSL(curPE, curKE);
     curTotE = curPE + curKE;
-    if (std::abs(curPE) > std::abs(curKE)
-        && All.hasInitTotalEnergySIDM) {
-        if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
-            && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
-            double oldExpoFac = All.ExpoFacFSLSIDM;
-            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
-            All.ExpoFacFSLSIDM += (-1 * intervalUpdateExpoFactor);
-            D->mpi_printf(
-                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
-                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, lowerThresholdUpdateExpoFactor);
-        } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
-                   && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
-            double oldExpoFac = All.ExpoFacFSLSIDM;
-            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
-            All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
-            D->mpi_printf(
-                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
-                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, upperThresholdUpdateExpoFactor);
-        }
-    }
 
     int totNPtl;
     long long couNumR = 0;
@@ -3122,19 +3102,59 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         if (useEstimateFSL) {
             if (glob_couNumR > 0) {
                 if (prevCoutRis > 0) {
-                    // epsilon_old = k * prevCoutRis^-0.4
-                    // epsilon_new = k * glob_couNumR^-0.4
-                    // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
-                    double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
-                    double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, All.ExpoFacFSLSIDM);
-                    if (All.CurrFSLByCouN > nwFSLByCoutN) {
-                        All.CurrFSLByCouN = nwFSLByCoutN;
-                        All.CurrCouNSIDM = glob_couNumR;
-                        D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
-                                      All.CurrFSLByCouN, All.CurrCouNSIDM);
-                    } else {
-                        D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
-                                      nwFSLByCoutN, glob_couNumR);
+                    if (std::abs(curPE) > std::abs(curKE)
+                        && All.hasInitTotalEnergySIDM) {
+                        if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+                            && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
+                            double oldExpoFac = All.ExpoFacFSLSIDM;
+                            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                            All.ExpoFacFSLSIDM += (-1 * intervalUpdateExpoFactor);
+                            D->mpi_printf(
+                                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
+                                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, lowerThresholdUpdateExpoFactor);
+
+                            if (glob_couNumR == prevCoutRis && relaEneChange > 0.5) {
+                                double oldCurFSL = All.CurrFSLByCouN;
+                                All.CurrFSLByCouN *= relaEneChange;
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL changed although Num. of ptls no change, newFSL: %e, oldFSL: %e, relative ene.: %f\n",
+                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                            }
+                        } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
+                                   && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
+                            double oldExpoFac = All.ExpoFacFSLSIDM;
+                            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                            All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
+                            D->mpi_printf(
+                                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
+                                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, upperThresholdUpdateExpoFactor);
+
+                            if (glob_couNumR == prevCoutRis && relaEneChange < 1.5) {
+                                double oldCurFSL = All.CurrFSLByCouN;
+                                All.CurrFSLByCouN *= relaEneChange;
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL changed although Num. of ptls no change, newFSL: %e, oldFSL: %e, relative ene.: %f\n",
+                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                            }
+                        }
+                    }
+
+                    if (glob_couNumR != prevCoutRis) {
+
+                        // epsilon_old = k * prevCoutRis^-0.4
+                        // epsilon_new = k * glob_couNumR^-0.4
+                        // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
+                        double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
+                        double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, All.ExpoFacFSLSIDM);
+                        if (All.CurrFSLByCouN > nwFSLByCoutN) {
+                            All.CurrFSLByCouN = nwFSLByCoutN;
+                            All.CurrCouNSIDM = glob_couNumR;
+                            D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
+                                          All.CurrFSLByCouN, All.CurrCouNSIDM);
+                        } else {
+                            D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
+                                          nwFSLByCoutN, glob_couNumR);
+                        }
                     }
 
                 } else {

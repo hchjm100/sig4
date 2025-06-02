@@ -177,7 +177,7 @@ struct global_data_all_processes : public parameters
   /* SIDM global settings, mainly using for force softening length */
   double RadiusCount;          /* initial setting of radius for counting number of particles */
   long long CurrCouNSIDM;      /* current number of particles in RadiusCount */
-  double CurrFSLByCouN;        /* current force softening length by counting number of particles in RadiusCount */
+  double CurrFSLByCouN;        /* current force softening length by counting number of particles in RadiusCount or difference of ennergy */
   long long NFailedCalSFSIDM;  /* number of times for failed calculating softening length by equation */
   bool hasInitTotalEnergySIDM; /* flag for determining whether initial total energy is set */
   double InitTotalEnergySIDM;  /* initial total energy for updating FSL */
