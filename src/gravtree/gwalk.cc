@@ -2936,7 +2936,7 @@ double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
     return rs * f_c * std::sqrt(radicand);
 }
 
-void gwalk::calCurPEKEForFSL(double &curPE, duoble &curKE) {
+void gwalk::calCurPEKEForFSL(double &curPE, double &curKE) {
 
     double local[2] = {0.0, 0.0};           // [0] = PE, [1] = KE
     for (int i = 0; i < Tp->NumPart; ++i) {
@@ -2958,13 +2958,38 @@ void gwalk::calCurPEKEForFSL(double &curPE, duoble &curKE) {
 }
 
 void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                       bool useEstimateFSL, double thresholdUpdateExpoFactor, double intervalUpdateExpoFactor) {
+                       bool useEstimateFSL, double lowerThresholdUpdateExpoFactor,
+                       double upperThresholdUpdateExpoFactor, double intervalUpdateExpoFactor) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
 #ifndef EVALPOTENTIAL
     Terminate("SIDM-SML: EVALPOTENTIAL is not defined");
 #endif
+
+    double curPE, curKE, curTotE;
+    calCurPEKEForFSL(curPE, curKE);
+    curTotE = curPE + curKE;
+    if (std::abs(curPE) > std::abs(curKE)
+        && All.hasInitTotalEnergySIDM) {
+        if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+            && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
+            double oldExpoFac = All.ExpoFacFSLSIDM;
+            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+            All.ExpoFacFSLSIDM += (-1 * intervalUpdateExpoFactor);
+            D->mpi_printf(
+                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
+                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, lowerThresholdUpdateExpoFactor);
+        } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
+                   && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
+            double oldExpoFac = All.ExpoFacFSLSIDM;
+            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+            All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
+            D->mpi_printf(
+                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
+                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, upperThresholdUpdateExpoFactor);
+        }
+    }
 
     int totNPtl;
     long long couNumR = 0;
@@ -3097,22 +3122,6 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         if (useEstimateFSL) {
             if (glob_couNumR > 0) {
                 if (prevCoutRis > 0) {
-                    double curPE, curKE, curTotE;
-                    calCurPEKEForFSL(curPE, curKE);
-                    curTotE = curPE + curKE;
-                    if (std::abs(curPE) > std::abs(curKE)
-                        && All.hasInitTotalEnergySIDM
-                        && std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
-                        && (std::abs(All.InitTotalEnergySIDM) - std::abs(curTotE)) / std::abs(All.InitTotalEnergySIDM)
-                            < thresholdUpdateExpoFactor) {
-                        double oldExpoFac = All.ExpoFacFSLSIDM;
-                        double relaEneChange =
-                                std::abs(All.InitTotalEnergySIDM) - std::abs(curTotE)) / std::abs(All.InitTotalEnergySIDM);
-                        All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
-                        D->mpi_printf("SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, threshold: %f\n",
-                                      All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, thresholdUpdateExpoFactor);
-                    }
-
                     // epsilon_old = k * prevCoutRis^-0.4
                     // epsilon_new = k * glob_couNumR^-0.4
                     // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
@@ -3189,8 +3198,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     bool useEstimateFSL = true;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
     int updateFSLIntervalSIDM = 100;     /* update FSL every interval timesteps */
-    double thresholdUpdateExpoFactor = 0.999;   /* threshold for updating exponential factor expoFacFSL in FSL */
-    double intervalUpdateExpoFactor = -0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
+    double lowerThresholdUpdateExpoFactor = 0.999;   /* lower threshold for updating exponential factor expoFacFSL in FSL */
+    double upperThresholdUpdateExpoFactor = 1.001;   /* upper threshold for updating exponential factor expoFacFSL in FSL */
+    double intervalUpdateExpoFactor = 0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
     double facFSLUpdate = 0.8;          /* factor of updating FSL, no use */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
@@ -3215,8 +3225,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
             All.InitTotalEnergySIDM = curPE + curKE;
         }
         calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL, thresholdUpdateExpoFactor,
-                   intervalUpdateExpoFactor);
+                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL, lowerThresholdUpdateExpoFactor,
+                   upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor);
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
