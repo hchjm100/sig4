@@ -3210,7 +3210,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                                 "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e < oldFSL: %e, relative ene.: %f\n",
                                                 All.CurrFSLByCouN, oldCurFSL, relaEneChange);
                                     } else {
-                                        D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f <= 0.5\n", relaEneChange);
+                                        D->mpi_printf("SIDM-FSL: FSL no change(no use count), relative ene.: %f <= 0.5\n", relaEneChange);
                                     }
                                 } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
                                            && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
@@ -3222,7 +3222,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                                 "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e > oldFSL: %e, relative ene.: %f\n",
                                                 All.CurrFSLByCouN, oldCurFSL, relaEneChange);
                                     } else {
-                                        D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f >= 1.5\n", relaEneChange);
+                                        D->mpi_printf("SIDM-FSL: FSL no change(no use count), relative ene.: %f >= 1.5\n", relaEneChange);
                                     }
                                 }
                             }
@@ -3231,6 +3231,67 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
 
                 } else {
                     All.CurrCouNSIDM = glob_couNumR;
+                    if (std::abs(curPE) > std::abs(curKE)
+                        && All.hasInitTotalEnergySIDM) {
+                        if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+                            && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
+                            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                            if (relaEneChange > 0.5) {
+                                double oldCurFSL = All.CurrFSLByCouN;
+                                All.CurrFSLByCouN *= relaEneChange;
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL changed by energy diff.(prevCoutRis = 0), newFSL: %e < oldFSL: %e, relative ene.: %f\n",
+                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                            } else {
+                                D->mpi_printf("SIDM-FSL: FSL no change(prevCoutRis = 0), relative ene.: %f <= 0.5\n",
+                                              relaEneChange);
+                            }
+                        } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
+                                   && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
+                            double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                            if (relaEneChange < 1.5) {
+                                double oldCurFSL = All.CurrFSLByCouN;
+                                All.CurrFSLByCouN *= relaEneChange;
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL changed by energy diff.(prevCoutRis = 0), newFSL: %e > oldFSL: %e, relative ene.: %f\n",
+                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                            } else {
+                                D->mpi_printf("SIDM-FSL: FSL no change(prevCoutRis = 0), relative ene.: %f >= 1.5\n",
+                                              relaEneChange);
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (std::abs(curPE) > std::abs(curKE)
+                    && All.hasInitTotalEnergySIDM) {
+                    if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+                        && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
+                        double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                        if (relaEneChange > 0.5) {
+                            double oldCurFSL = All.CurrFSLByCouN;
+                            All.CurrFSLByCouN *= relaEneChange;
+                            D->mpi_printf(
+                                    "SIDM-FSL: FSL changed by energy diff.(glob_couNumR = 0), newFSL: %e < oldFSL: %e, relative ene.: %f\n",
+                                    All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                        } else {
+                            D->mpi_printf("SIDM-FSL: FSL no change(glob_couNumR = 0), relative ene.: %f <= 0.5\n",
+                                          relaEneChange);
+                        }
+                    } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
+                               && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
+                        double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                        if (relaEneChange < 1.5) {
+                            double oldCurFSL = All.CurrFSLByCouN;
+                            All.CurrFSLByCouN *= relaEneChange;
+                            D->mpi_printf(
+                                    "SIDM-FSL: FSL changed by energy diff.(glob_couNumR = 0), newFSL: %e > oldFSL: %e, relative ene.: %f\n",
+                                    All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                        } else {
+                            D->mpi_printf("SIDM-FSL: FSL no change(glob_couNumR = 0), relative ene.: %f >= 1.5\n",
+                                          relaEneChange);
+                        }
+                    }
                 }
             }
         } else {
