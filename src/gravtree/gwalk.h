@@ -24,7 +24,7 @@
 
 #include "../mpi_utils/shared_mem_handler.h"
 
-#define MAX_NGBS_SIDM_GRAV 500000
+#define MAX_NGBS_SIDM_GRAV 1000000
 #define PRE_ALLOCATE_STORAGE_SIDM 5000000
 #define COMPUTE_WK_AND_DWK 0
 
@@ -40,9 +40,11 @@ class gwalk : public gravtree<simparticles>
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
-  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                  bool useEstimateFSL, double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
+  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
+                  double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                   double intervalUpdateExpoFactor);
+  void calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThresholdUpdateExpoFactor,
+                           double upperThresholdUpdateExpoFactor);
   void calCurPEKEForFSL(double &curPE, double &curKE);
   double cal_softening_length(double rs, double c, std::size_t Ntot);
 
