@@ -3198,8 +3198,34 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
                                           All.CurrFSLByCouN, All.CurrCouNSIDM);
                         } else {
-                            D->mpi_printf("SIDM-FSL: cur FSL no changed, curFSL: %e, curNum: %lld\n",
-                                          nwFSLByCoutN, glob_couNumR);
+                            if (std::abs(curPE) > std::abs(curKE)
+                                && All.hasInitTotalEnergySIDM) {
+                                if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+                                    && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
+                                    double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                                    if (relaEneChange > 0.5) {
+                                        double oldCurFSL = All.CurrFSLByCouN;
+                                        All.CurrFSLByCouN *= relaEneChange;
+                                        D->mpi_printf(
+                                                "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e < oldFSL: %e, relative ene.: %f\n",
+                                                All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                                    } else {
+                                        D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f <= 0.5\n", relaEneChange);
+                                    }
+                                } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
+                                           && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
+                                    double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                                    if (relaEneChange < 1.5) {
+                                        double oldCurFSL = All.CurrFSLByCouN;
+                                        All.CurrFSLByCouN *= relaEneChange;
+                                        D->mpi_printf(
+                                                "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e > oldFSL: %e, relative ene.: %f\n",
+                                                All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                                    } else {
+                                        D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f >= 1.5\n", relaEneChange);
+                                    }
+                                }
+                            }
                         }
                     }
 
