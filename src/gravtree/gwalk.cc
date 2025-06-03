@@ -2957,9 +2957,55 @@ void gwalk::calCurPEKEForFSL(double &curPE, double &curKE) {
     curKE = local[1];
 }
 
-void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, double facFSLUpdate,
-                       bool useEstimateFSL, double lowerThresholdUpdateExpoFactor,
-                       double upperThresholdUpdateExpoFactor, double intervalUpdateExpoFactor) {
+void gwalk::calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThresholdUpdateExpoFactor,
+                                double upperThresholdUpdateExpoFactor) {
+
+    if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
+
+#ifndef EVALPOTENTIAL
+    Terminate("SIDM-SML: EVALPOTENTIAL is not defined");
+#endif
+
+    double curPE, curKE, curTotE;
+    calCurPEKEForFSL(curPE, curKE);
+    curTotE = curPE + curKE;
+
+    int rank = D->ThisTask;
+    if (rank == 0) {
+        if (std::abs(curPE) > std::abs(curKE)
+            && All.hasInitTotalEnergySIDM) {
+            if (std::abs(curTotE) < std::abs(All.InitTotalEnergySIDM)
+                && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
+                double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                if (relaEneChange > 0.5) {
+                    double oldCurFSL = All.CurrFSLByCouN;
+                    All.CurrFSLByCouN *= relaEneChange;
+                    D->mpi_printf(
+                            "SIDM-FSL: FSL changed by energy diff., newFSL: %e < oldFSL: %e, relative ene.: %f\n",
+                            All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                } else {
+                    D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f <= 0.5\n", relaEneChange);
+                }
+            } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
+                       && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
+                double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
+                if (relaEneChange < 1.5) {
+                    double oldCurFSL = All.CurrFSLByCouN;
+                    All.CurrFSLByCouN *= relaEneChange;
+                    D->mpi_printf(
+                            "SIDM-FSL: FSL changed by energy diff., newFSL: %e > oldFSL: %e, relative ene.: %f\n",
+                            All.CurrFSLByCouN, oldCurFSL, relaEneChange);
+                } else {
+                    D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f >= 1.5\n", relaEneChange);
+                }
+            }
+        }
+    }
+}
+
+void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
+                       double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
+                       double intervalUpdateExpoFactor) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
 
@@ -3221,7 +3267,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double lowerThresholdUpdateExpoFactor = 0.999;   /* lower threshold for updating exponential factor expoFacFSL in FSL */
     double upperThresholdUpdateExpoFactor = 1.001;   /* upper threshold for updating exponential factor expoFacFSL in FSL */
     double intervalUpdateExpoFactor = 0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
-    double facFSLUpdate = 0.8;          /* factor of updating FSL, no use */
+    bool useEnergyChangeSolely = false;        /* only use energy change for updating FSL */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
@@ -3244,9 +3290,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
             All.hasInitTotalEnergySIDM = true;
             All.InitTotalEnergySIDM = curPE + curKE;
         }
-        calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                   updateFSLIntervalSIDM, facFSLUpdate, useEstimateFSL, lowerThresholdUpdateExpoFactor,
-                   upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor);
+        if (useEnergyChangeSolely) {
+            calFSLByEneDiffSIDM(updateFSLIntervalSIDM, lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor);
+        } else {
+            calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
+                       updateFSLIntervalSIDM, useEstimateFSL, lowerThresholdUpdateExpoFactor,
+                       upperThresholdUpdateExpoFactor,
+                       intervalUpdateExpoFactor);
+        }
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
