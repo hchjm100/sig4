@@ -42,9 +42,10 @@ class gwalk : public gravtree<simparticles>
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
   void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
                   double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
-                  double intervalUpdateExpoFactor);
+                  double intervalUpdateExpoFactor, double timesInterval4EneDiffFactor);
   void calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThresholdUpdateExpoFactor,
-                           double upperThresholdUpdateExpoFactor);
+                           double upperThresholdUpdateExpoFactor, double timesInterval4EneDiffFactor);
+  double calFactorEneDiffFSLSIDM(double relaEneChange, double timesInterval4EneDiffFactor);
   void calCurPEKEForFSL(double &curPE, double &curKE);
   double cal_softening_length(double rs, double c, std::size_t Ntot);
 
