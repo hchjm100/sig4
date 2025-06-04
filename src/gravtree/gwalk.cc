@@ -2998,10 +2998,17 @@ void gwalk::calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThreshold
                 if (relaEneChange > 0.5) {
                     double oldCurFSL = All.CurrFSLByCouN;
                     double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                    All.CurrFSLByCouN *= factorFSL;
-                    D->mpi_printf(
-                            "SIDM-FSL: FSL changed by energy diff., newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                            All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                    double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                    if (All.CurrFSLByCouN > tmpNewFSL) {
+                        All.CurrFSLByCouN = tmpNewFSL;
+                        D->mpi_printf(
+                                "SIDM-FSL: FSL changed by energy diff., newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                    } else {
+                        D->mpi_printf(
+                                "SIDM-FSL: FSL no changed by energy diff., newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                All.CurrFSLByCouN, relaEneChange, factorFSL);
+                    }
                 } else {
                     D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f <= 0.5\n", relaEneChange);
                 }
@@ -3011,10 +3018,17 @@ void gwalk::calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThreshold
                 if (relaEneChange < 1.5) {
                     double oldCurFSL = All.CurrFSLByCouN;
                     double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                    All.CurrFSLByCouN *= factorFSL;
-                    D->mpi_printf(
-                            "SIDM-FSL: FSL changed by energy diff., newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                            All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                    double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                    if (All.CurrFSLByCouN > tmpNewFSL) {
+                        All.CurrFSLByCouN = tmpNewFSL;
+                        D->mpi_printf(
+                                "SIDM-FSL: FSL changed by energy diff., newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                    } else {
+                        D->mpi_printf(
+                                "SIDM-FSL: FSL no changed by energy diff., newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                All.CurrFSLByCouN, relaEneChange, factorFSL);
+                    }
                 } else {
                     D->mpi_printf("SIDM-FSL: FSL no change, relative ene.: %f >= 1.5\n", relaEneChange);
                 }
@@ -3182,10 +3196,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             if (glob_couNumR == prevCoutRis && relaEneChange > 0.5) {
                                 double oldCurFSL = All.CurrFSLByCouN;
                                 double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                                All.CurrFSLByCouN *= factorFSL;
-                                D->mpi_printf(
-                                        "SIDM-FSL: FSL changed although Num. of ptls no change, newFSL: %e, oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                                if (All.CurrFSLByCouN > tmpNewFSL) {
+                                    All.CurrFSLByCouN = tmpNewFSL;
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL changed although Num. of ptls no change, newFSL: %e, oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                } else {
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL no changed although Num. of ptls no change, curFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, relaEneChange, factorFSL);
+                                }
                             }
                         } else if (std::abs(curTotE) > std::abs(All.InitTotalEnergySIDM)
                                    && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
@@ -3199,10 +3220,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             if (glob_couNumR == prevCoutRis && relaEneChange < 1.5) {
                                 double oldCurFSL = All.CurrFSLByCouN;
                                 double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                                All.CurrFSLByCouN *= factorFSL;
-                                D->mpi_printf(
-                                        "SIDM-FSL: FSL changed although Num. of ptls no change, newFSL: %e, oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                                if (All.CurrFSLByCouN > tmpNewFSL) {
+                                    All.CurrFSLByCouN = tmpNewFSL;
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL changed although Num. of ptls no change, newFSL: %e, oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                } else {
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL no changed although Num. of ptls no change, newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, relaEneChange, factorFSL);
+                                }
                             }
                         }
                     }
@@ -3228,10 +3256,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                     if (relaEneChange > 0.5) {
                                         double oldCurFSL = All.CurrFSLByCouN;
                                         double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                                        All.CurrFSLByCouN *= factorFSL;
-                                        D->mpi_printf(
-                                                "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                                All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                        double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                                        if (All.CurrFSLByCouN > tmpNewFSL) {
+                                            All.CurrFSLByCouN = tmpNewFSL;
+                                            D->mpi_printf(
+                                                    "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                                    All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                        } else {
+                                            D->mpi_printf(
+                                                    "SIDM-FSL: FSL no changed by energy diff.(no use count), newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                                    All.CurrFSLByCouN, relaEneChange, factorFSL);
+                                        }
                                     } else {
                                         D->mpi_printf("SIDM-FSL: FSL no change(no use count), relative ene.: %f <= 0.5\n", relaEneChange);
                                     }
@@ -3241,10 +3276,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                     if (relaEneChange < 1.5) {
                                         double oldCurFSL = All.CurrFSLByCouN;
                                         double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                                        All.CurrFSLByCouN *= factorFSL;
-                                        D->mpi_printf(
-                                                "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                                All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                        double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                                        if (All.CurrFSLByCouN > tmpNewFSL) {
+                                            All.CurrFSLByCouN = tmpNewFSL;
+                                            D->mpi_printf(
+                                                    "SIDM-FSL: FSL changed by energy diff.(no use count), newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                                    All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                        } else {
+                                            D->mpi_printf(
+                                                    "SIDM-FSL: FSL no changed by energy diff.(no use count), newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                                    All.CurrFSLByCouN, relaEneChange, factorFSL);
+                                        }
                                     } else {
                                         D->mpi_printf("SIDM-FSL: FSL no change(no use count), relative ene.: %f >= 1.5\n", relaEneChange);
                                     }
@@ -3263,10 +3305,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             if (relaEneChange > 0.5) {
                                 double oldCurFSL = All.CurrFSLByCouN;
                                 double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                                All.CurrFSLByCouN *= factorFSL;
-                                D->mpi_printf(
-                                        "SIDM-FSL: FSL changed by energy diff.(prevCoutRis = 0), newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                                if (All.CurrFSLByCouN > tmpNewFSL) {
+                                    All.CurrFSLByCouN = tmpNewFSL;
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL changed by energy diff.(prevCoutRis = 0), newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                } else {
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL no changed by energy diff.(prevCoutRis = 0), newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, relaEneChange, factorFSL);
+                                }
                             } else {
                                 D->mpi_printf("SIDM-FSL: FSL no change(prevCoutRis = 0), relative ene.: %f <= 0.5\n",
                                               relaEneChange);
@@ -3277,10 +3326,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             if (relaEneChange < 1.5) {
                                 double oldCurFSL = All.CurrFSLByCouN;
                                 double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                                All.CurrFSLByCouN *= factorFSL;
-                                D->mpi_printf(
-                                        "SIDM-FSL: FSL changed by energy diff.(prevCoutRis = 0), newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                                if (All.CurrFSLByCouN > tmpNewFSL) {
+                                    All.CurrFSLByCouN = tmpNewFSL;
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL changed by energy diff.(prevCoutRis = 0), newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                                } else {
+                                    D->mpi_printf(
+                                            "SIDM-FSL: FSL no changed by energy diff.(prevCoutRis = 0), newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                            All.CurrFSLByCouN, relaEneChange, factorFSL);
+                                }
                             } else {
                                 D->mpi_printf("SIDM-FSL: FSL no change(prevCoutRis = 0), relative ene.: %f >= 1.5\n",
                                               relaEneChange);
@@ -3297,10 +3353,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                         if (relaEneChange > 0.5) {
                             double oldCurFSL = All.CurrFSLByCouN;
                             double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                            All.CurrFSLByCouN *= factorFSL;
-                            D->mpi_printf(
-                                    "SIDM-FSL: FSL changed by energy diff.(glob_couNumR = 0), newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                    All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                            double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                            if (All.CurrFSLByCouN > tmpNewFSL) {
+                                All.CurrFSLByCouN = tmpNewFSL;
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL changed by energy diff.(glob_couNumR = 0), newFSL: %e < oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                            } else {
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL no changed by energy diff.(glob_couNumR = 0), newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                        All.CurrFSLByCouN, relaEneChange, factorFSL);
+                            }
                         } else {
                             D->mpi_printf("SIDM-FSL: FSL no change(glob_couNumR = 0), relative ene.: %f <= 0.5\n",
                                           relaEneChange);
@@ -3311,10 +3374,17 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                         if (relaEneChange < 1.5) {
                             double oldCurFSL = All.CurrFSLByCouN;
                             double factorFSL = calFactorEneDiffFSLSIDM(relaEneChange, timesInterval4EneDiffFactor);
-                            All.CurrFSLByCouN *= factorFSL;
-                            D->mpi_printf(
-                                    "SIDM-FSL: FSL changed by energy diff.(glob_couNumR = 0), newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
-                                    All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                            double tmpNewFSL = All.CurrFSLByCouN * factorFSL;
+                            if (All.CurrFSLByCouN > tmpNewFSL) {
+                                All.CurrFSLByCouN = tmpNewFSL;
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL changed by energy diff.(glob_couNumR = 0), newFSL: %e > oldFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                        All.CurrFSLByCouN, oldCurFSL, relaEneChange, factorFSL);
+                            } else {
+                                D->mpi_printf(
+                                        "SIDM-FSL: FSL no changed by energy diff.(glob_couNumR = 0), newFSL: %e, relative ene.: %f, factorFSL: %f\n",
+                                        All.CurrFSLByCouN, relaEneChange, factorFSL);
+                            }
                         } else {
                             D->mpi_printf("SIDM-FSL: FSL no change(glob_couNumR = 0), relative ene.: %f >= 1.5\n",
                                           relaEneChange);
