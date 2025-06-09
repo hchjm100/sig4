@@ -463,7 +463,7 @@ class gwalk : public gravtree<simparticles>
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
-                                  double DesNumNgbSIDM, double fixed_sigma_m);
+                                  double DesNumNgbSIDM, double fixed_sigma_m, bool useTimeDependentCrossSection);
 
     void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -473,7 +473,7 @@ class gwalk : public gravtree<simparticles>
     void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                    bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
-                                   double fixed_sigma_m);
+                                   double fixed_sigma_m, bool useTimeDependentCrossSection);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
@@ -503,7 +503,10 @@ class gwalk : public gravtree<simparticles>
             const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
             std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
             std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
+
     double get_Wij(double h, double dr);
+
+    double sigmaViscosityCroSec(double vr, double sigma_m0 = 147.1, double w_cs = 120.0);
 
     void calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles);
 
