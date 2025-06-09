@@ -1592,10 +1592,25 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
     }
 }
 
+double gwalk::sigmaViscosityCroSec(double vr, double sigma_m0 = 147.1, double w_cs = 120.0) {
+    // guard against division by zero
+    constexpr double tiny = std::numeric_limits<double>::epsilon();
+    vr = std::max(vr, tiny);
+
+    const double v2     = vr * vr;
+    const double w2     = w_cs * w_cs;
+    const double ratio  = v2 / w2;
+
+    const double pref   = 6.0 * sigma_m0 * std::pow(w_cs, 6) / std::pow(vr, 6);
+    const double bracket = (2.0 + ratio) * std::log(1.0 + ratio) - 2.0 * ratio;
+
+    return pref * bracket;   // unit: cm^{2} * g^{-1}
+}
+
 void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                       bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
-                                      double fixed_sigma_m) {
+                                      double fixed_sigma_m, bool useTimeDependentCrossSection) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -1698,7 +1713,14 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         if (vr > maxVr) maxVr = vr;
-        double sigma_m_tot = fixed_sigma_m; // fixed cross section, unit: cm^{2} * g^{-1}
+
+        double sigma_m_tot;     // unit: cm^{2} * g^{-1}
+        if (useTimeDependentCrossSection) {
+            // from eq. A1 in https://arxiv.org/abs/2306.01830; by default, set sigma_m0 = 147.1, w_cs = 120.0
+            sigma_m_tot = sigmaViscosityCroSec(vr);
+        } else {
+            sigma_m_tot = fixed_sigma_m;    // fixed cross section
+        }
 
 //        double dt_sidm = All.TimeStep;
 
@@ -1972,7 +1994,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                      std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
                                      std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                      std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
-                                     double DesNumNgbSIDM, double fixed_sigma_m) {
+                                     double DesNumNgbSIDM, double fixed_sigma_m, bool useTimeDependentCrossSection) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -2017,7 +2039,15 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
-        double sigma_m_tot = fixed_sigma_m; // fixed cross section, unit: cm^{2} * g^{-1}
+
+        double sigma_m_tot; // unit: cm^{2} * g^{-1}
+        if (useTimeDependentCrossSection) {
+            // from eq. A1 in https://arxiv.org/abs/2306.01830; by default, set sigma_m0 = 147.1, w_cs = 120.0
+            sigma_m_tot = sigmaViscosityCroSec(vr);
+        } else {
+            sigma_m_tot = fixed_sigma_m;    // fixed cross section
+        }
+
         double cdx_x = veldiff[0] / vr;
         double cdx_y = veldiff[1] / vr;
         double cdx_z = veldiff[2] / vr;
@@ -2958,19 +2988,20 @@ void gwalk::calCurPEKEForFSL(double &curPE, double &curKE) {
 }
 
 double gwalk::calFactorEneDiffFSLSIDM(double relaEneChange, double timesInterval4EneDiffFactor) {
+    D->mpi_printf("SIDM-FSL: relaEneChange: %f\n", relaEneChange);
     double resFactor;
     if (relaEneChange < 1) {
         resFactor = 1 - (1 - relaEneChange) * timesInterval4EneDiffFactor;
-        if (resFactor < 0.5) {
-            D->mpi_printf("SIDM-FSL: resFactor(%f) < 0.5\n", resFactor);
-            resFactor = 0.5;
-        }
+//        if (resFactor < 0.5) {
+//            D->mpi_printf("SIDM-FSL: resFactor(%f) < 0.5\n", resFactor);
+//            resFactor = 0.5;
+//        }
     } else {
         resFactor = 1 + (relaEneChange - 1) * timesInterval4EneDiffFactor;
-        if (resFactor > 1.5) {
-            D->mpi_printf("SIDM-FSL: resFactor(%f) > 1.5\n", resFactor);
-            resFactor = 1.5;
-        }
+//        if (resFactor > 3) {
+//            D->mpi_printf("SIDM-FSL: resFactor(%f) > 3\n", resFactor);
+//            resFactor = 3;
+//        }
     }
     return resFactor;
 }
@@ -3457,19 +3488,20 @@ void gwalk::grav_tree_sidm(int &totscat) {
     useActivePtlNgbFind = true, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     bool useEstimateFSL = true;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
-    int updateFSLIntervalSIDM = 100;     /* update FSL every interval timesteps */
+    int updateFSLIntervalSIDM = 200;     /* update FSL every interval timesteps */
     double lowerThresholdUpdateExpoFactor = 0.999;   /* lower threshold for updating exponential factor expoFacFSL in FSL */
     double upperThresholdUpdateExpoFactor = 1.001;   /* upper threshold for updating exponential factor expoFacFSL in FSL */
     double intervalUpdateExpoFactor = 0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
     bool useEnergyChangeSolely = false;        /* only use energy change for updating FSL */
-    double less1timesInterval4EneDiffFactor = 1;    /* times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1 */
-    double greater1timesInterval4EneDiffFactor = 2;     /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
+    double less1timesInterval4EneDiffFactor = 0.6;    /* times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1 */
+    double greater1timesInterval4EneDiffFactor = 5;     /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
     bool useProbConstraint = false;
     double MaxProbConstraint = 1;
     double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
+    bool useTimeDependentCrossSection = false;          /* use time-dependent cross section */
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
@@ -3620,14 +3652,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 if (useVogelsAlg) {
                     if (useModifiedVogelsAlg) {
                         sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint,
-                                                  DesNumNgbSIDM, fixed_sigma_m);
+                                                  DesNumNgbSIDM, fixed_sigma_m, useTimeDependentCrossSection);
                     } else {
                         // outdated, no use
                         sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
                     }
                 } else {
                     sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM, totProbGrt1,
-                                             DesNumNgbSIDM, fixed_sigma_m);
+                                             DesNumNgbSIDM, fixed_sigma_m, useTimeDependentCrossSection);
                 }
             }
             else {
