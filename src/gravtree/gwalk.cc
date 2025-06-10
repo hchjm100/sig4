@@ -1592,7 +1592,7 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
     }
 }
 
-double gwalk::sigmaViscosityCroSec(double vr, double sigma_m0 = 147.1, double w_cs = 120.0) {
+double gwalk::sigmaViscosityCroSec(double vr, double sigma_m0, double w_cs) {
     // guard against division by zero
     constexpr double tiny = std::numeric_limits<double>::epsilon();
     vr = std::max(vr, tiny);
@@ -3221,10 +3221,16 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
                             double oldExpoFac = All.ExpoFacFSLSIDM;
                             double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
-                            All.ExpoFacFSLSIDM += (-1 * intervalUpdateExpoFactor);
-                            D->mpi_printf(
-                                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
-                                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, lowerThresholdUpdateExpoFactor);
+                            if (glob_couNumR >= prevCoutRis) {
+                                All.ExpoFacFSLSIDM += (-1 * intervalUpdateExpoFactor);
+                                D->mpi_printf(
+                                        "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
+                                        All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, lowerThresholdUpdateExpoFactor);
+                            } else {
+                                D->mpi_printf(
+                                        "SIDM-FSL: expo factor no change, curExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
+                                        All.ExpoFacFSLSIDM, relaEneChange, lowerThresholdUpdateExpoFactor);
+                            }
 
                             if (glob_couNumR == prevCoutRis && relaEneChange > 0.5) {
                                 double oldCurFSL = All.CurrFSLByCouN;
@@ -3246,10 +3252,16 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                    && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
                             double oldExpoFac = All.ExpoFacFSLSIDM;
                             double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
-                            All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
-                            D->mpi_printf(
-                                    "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
-                                    All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, upperThresholdUpdateExpoFactor);
+                            if (glob_couNumR >= prevCoutRis) {
+                                All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
+                                D->mpi_printf(
+                                        "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
+                                        All.ExpoFacFSLSIDM, oldExpoFac, relaEneChange, upperThresholdUpdateExpoFactor);
+                            } else {
+                                D->mpi_printf(
+                                        "SIDM-FSL: expo factor no change, curExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
+                                        All.ExpoFacFSLSIDM, relaEneChange, upperThresholdUpdateExpoFactor);
+                            }
 
                             if (glob_couNumR == prevCoutRis && relaEneChange < 1.5) {
                                 double oldCurFSL = All.CurrFSLByCouN;
@@ -3271,7 +3283,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                     }
 
                     if (glob_couNumR != prevCoutRis) {
-
+                        All.CurrCouNSIDM = glob_couNumR;
                         // epsilon_old = k * prevCoutRis^-0.4
                         // epsilon_new = k * glob_couNumR^-0.4
                         // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
@@ -3279,7 +3291,6 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                         double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, All.ExpoFacFSLSIDM);
                         if (All.CurrFSLByCouN > nwFSLByCoutN) {
                             All.CurrFSLByCouN = nwFSLByCoutN;
-                            All.CurrCouNSIDM = glob_couNumR;
                             D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
                                           All.CurrFSLByCouN, All.CurrCouNSIDM);
                         } else {
