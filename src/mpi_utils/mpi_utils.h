@@ -112,6 +112,7 @@
 #define TAG_FETCH_SPH_TREETIMESTEP 4000
 #define TAG_FETCH_SIDM 5000
 #define TAG_FETCH_SIDM_DENSITY 6000
+#define TAG_SEND_PTL_SC_SIDM 6100
 
 void my_mpi_types_init(void);
 

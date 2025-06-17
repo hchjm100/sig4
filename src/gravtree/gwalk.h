@@ -404,6 +404,79 @@ class gwalk : public gravtree<simparticles>
         return dtype;
     }
 
+    enum Command : int {
+        CMD_TRY_SCAT = 0,
+        CMD_INSERT_MULTI_SC_PTL = 1,
+        CMD_DONE_P2 = 2
+    };
+
+    /*  { int , unsigned int , unsigned int }  */
+    struct Msg {
+        int cmd;
+        MyIDType a, b;
+    };
+
+    struct BulletInfoInldMsg {
+        Msg btMsg;
+        MyIDType particleIDForSc;
+
+        BulletInfoInldMsg(int cmd, MyIDType a, MyIDType b)
+                : particleIDForSc(a) {
+            if (a > b) std::swap(a, b);
+            btMsg = {cmd, a, b};
+        }
+    };
+
+    inline MPI_Datatype makeMsgType() {
+        MPI_Datatype t;
+        int blen[3] = {1, 1, 1};
+        MPI_Aint disp[3];
+        Msg dummy;
+        MPI_Aint base;
+        MPI_Get_address(&dummy, &base);
+        MPI_Get_address(&dummy.cmd, &disp[0]);
+        MPI_Get_address(&dummy.a, &disp[1]);
+        MPI_Get_address(&dummy.b, &disp[2]);
+        for (int i = 0; i < 3; ++i) disp[i] -= base;
+        MPI_Datatype types[3] = {MPI_INT, MPI_UNSIGNED, MPI_UNSIGNED};
+        MPI_Type_create_struct(3, blen, disp, types, &t);
+        MPI_Type_commit(&t);
+        return t;
+    }
+
+    static int insertSym(std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &table, MyIDType a, MyIDType b) {
+
+        if (a > b) std::swap(a, b);
+
+        auto& setA  = table[a];
+        if (setA.find(b) != setA.end()) {
+            // this event is repeated scattering
+            return 0;
+        }
+
+        auto& setB  = table[b];
+        bool multi = (setA.size() > 0) || (setB.size() > 0);
+        if (multi) {
+            // this event is multi-scattering
+            return 1;
+        } else {
+            // this event is first scattering for a and b
+            setA.insert(b);
+            setB.insert(a);
+            return 2;
+        }
+    }
+
+    static void insertMultiScSym(
+            std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &table, MyIDType a, MyIDType b) {
+        table[a].insert(b);
+        table[b].insert(a);
+    }
+
+    static inline void pushForSc(std::vector<BulletInfoInldMsg> &v, int cmd, MyIDType a, MyIDType b) {
+        v.emplace_back(cmd, a, b);
+    }
+
     static inline void kernel_hinv(double h, double *hinv, double *hinv3, double *hinv4)
     {
         *hinv = 1.0 / h;
@@ -477,7 +550,8 @@ class gwalk : public gravtree<simparticles>
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
-                             double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1);
+                             double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1, bool allowMultiScatter,
+                             double tolerateMultiScFac);
 
     void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, bool useActivePtl);
 
@@ -524,6 +598,11 @@ class gwalk : public gravtree<simparticles>
 
     bool compute_halo_params(const std::vector<posCenFSLSIDM>& global, double rho_crit, double& R200, double& rs,
                              double& c200, double mass, int nbins);
+
+    void ownerLoop(int nRanks, MPI_Datatype MSG);
+
+    void doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, double &totSml, double &totProbConstraint,
+                               double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1);
 
     template <typename T>
     inline double sq_norm3(const T (&v)[3])

@@ -47,6 +47,8 @@
  *  short-range part.
  */
 
+static std::unordered_map<MyIDType, std::unordered_set<MyIDType>> doneMemo;
+
 inline void gwalk::sidm_grav_eval_pp_interaction2(
         const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
         std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -1426,168 +1428,388 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
     }
 }
 
+void gwalk::doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, double &totSml, double &totProbConstraint,
+                                  double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1) {
+    /* Sanity flags */
+    if (!bullet.setBulletData || !bullet.setPartnerData)
+        Terminate("--- SIDM‑ALERT: bullet flags unset (bulletID %llu) in calScatterVogelsAlg",
+                  static_cast<unsigned long long>(bullet.particleID));
+
+    /* Short aliases */
+    auto &bPos = bullet.bulletScaData.bulletPos;
+    auto &bVel = bullet.bulletScaData.bulletVel;
+    auto &pPos = bullet.partnerScaData.partnerPos;
+    auto &pVel = bullet.partnerScaData.partnerVel;
+
+    double velBI = std::sqrt(sq_norm3(bVel)), velPI = std::sqrt(sq_norm3(pVel));
+
+    /* nearest‑image distance in physical units */
+    double posDiff[3];
+    Tp->nearest_image_intpos_to_pos(pPos, bPos, posDiff);
+
+    const double dr2 = sq_norm3(posDiff);
+    const double dr = std::sqrt(dr2);
+
+    /* relative velocity */
+    double velDiff[3] = {bVel[0] - pVel[0], bVel[1] - pVel[1], bVel[2] - pVel[2]};
+    const double vr2 = sq_norm3(velDiff);
+    const double vr = std::sqrt(vr2);
+
+    /* scattering geometry */
+    const double cos_th = dot3(posDiff, velDiff) / (dr * vr);
+
+    double cdx[3] = {velDiff[0] / vr, velDiff[1] / vr, velDiff[2] / vr};
+    double cdz[3] = {cdx[0] * cos_th - posDiff[0] / dr,
+                     cdx[1] * cos_th - posDiff[1] / dr,
+                     cdx[2] * cos_th - posDiff[2] / dr};
+
+    double ncd = std::sqrt(sq_norm3(cdz));
+    if (ncd == 0.0) {                      // extremely rare fallback
+        printf("--- SIDM-modified-Vogels: ncd==0, extremely rare...");
+        cdz[0] = 0.0;
+        cdz[1] = -cdx[2];
+        cdz[2] = cdx[1];
+        ncd = std::sqrt(sq_norm3(cdz));
+    }
+    for (int k = 0; k < 3; ++k) cdz[k] /= ncd;   // normalise
+
+    double cdy[3] = {cdz[1] * cdx[2] - cdz[2] * cdx[1],
+                     cdz[2] * cdx[0] - cdz[0] * cdx[2],
+                     cdz[0] * cdx[1] - cdz[1] * cdx[0]};
+
+    /* random scattering angles */
+    const double cos_thp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+    const double sin_thp = std::sqrt(1.0 - cos_thp * cos_thp);
+    const double phi_p = gsl_rng_uniform(random_generator) * 2.0 * PI;
+    const double cos_phi = std::cos(phi_p);
+    const double sin_phi = std::sin(phi_p);
+
+    double vhat_b[3] = {
+            sin_thp * cos_phi * cdy[0] + sin_thp * sin_phi * cdz[0] + cos_thp * cdx[0],
+            sin_thp * cos_phi * cdy[1] + sin_thp * sin_phi * cdz[1] + cos_thp * cdx[1],
+            sin_thp * cos_phi * cdy[2] + sin_thp * sin_phi * cdz[2] + cos_thp * cdx[2]
+    };
+
+    /* centre‑of‑mass and new velocities */
+    const double m1 = bullet.bulletScaData.bulletMass, m2 = m1, Delta = 0;
+    const double vcm[3] = {0.5 * (bVel[0] + pVel[0]),
+                           0.5 * (bVel[1] + pVel[1]),
+                           0.5 * (bVel[2] + pVel[2])};
+
+    const double vrp = std::sqrt((4.0 * Delta * C_LIGHT * C_LIGHT + m1 * vr * vr) / m2);
+    for (int k = 0; k < 3; ++k) {
+        bVel[k] = vcm[k] + 0.5 * vrp * vhat_b[k];
+        pVel[k] = vcm[k] - 0.5 * vrp * vhat_b[k];
+    }
+
+    ++totscat;
+    totProbConstraint += bullet.bulletScaData.probConstraint;
+    if (bullet.bulletScaData.probGrt1) totProbGrt1++;
+    double velBF = std::sqrt(sq_norm3(bVel)), velPF = std::sqrt(sq_norm3(pVel));
+    double finalEgy = 0.5 * m2 * velBF * velBF + 0.5 * m2 * velPF * velPF;
+    double initEgy = 0.5 * m1 * velBI * velBI + 0.5 * m1 * velPI * velPI;
+    // energy difference
+    double diffEgy = finalEgy - initEgy;
+    totDiffEgy += diffEgy;
+    const double vcmf[3] = {0.5 * (bVel[0] + pVel[0]),
+                            0.5 * (bVel[1] + pVel[1]),
+                            0.5 * (bVel[2] + pVel[2])};
+    double normVcmi = std::sqrt(sq_norm3(vcm)), normVcmf = std::sqrt(sq_norm3(vcmf));
+    // momentum difference
+    double diffMtm = m2 * normVcmf - m1 * normVcmi;
+    totDiffMtm += diffMtm;
+
+    /* -----------------------------------------------------------
+       propagate new partner velocity back to the real particle
+       -----------------------------------------------------------*/
+    switch (bullet.partnerScaData.p_type) {
+        case NODE_TYPE_LOCAL_PARTICLE: {
+            particle_data *P = get_Pp(bullet.partnerScaData.p, bullet.partnerScaData.shmrank);
+            copy3(pVel, P->Vel);
+            break;
+        }
+        case NODE_TYPE_FETCHED_PARTICLE:
+            Terminate("--- SIDM‑ALERT: fetched particle not expected (partner) in calScatterVogelsAlg");
+            break;
+        case NODE_TYPE_TREEPOINT_PARTICLE:
+            Terminate("--- SIDM‑ALERT: tree‑point particle not expected (partner) in calScatterVogelsAlg");
+            break;
+        default:
+            Terminate("--- SIDM‑ALERT: illegal partner type %d in calScatterVogelsAlg",
+                      bullet.partnerScaData.p_type);
+    }
+
+    /* update bullet */
+    if (bullet.bulletScaData.parType == NODE_TYPE_LOCAL_PARTICLE) {
+        particle_data *P = &Tp->P[bullet.bulletScaData.bullet];
+        copy3(bVel, P->Vel);
+        totSml += P->Hsml;
+    } else if (bullet.bulletScaData.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+        Terminate("--- SIDM‑ALERT: tree‑point particle not expected (bullet) in calScatterVogelsAlg");
+    } else {
+        Terminate("--- SIDM‑ALERT: illegal bullet type %d in calScatterVogelsAlg",
+                  bullet.bulletScaData.parType);
+    }
+}
+
+void gwalk::ownerLoop(int nRanks, MPI_Datatype MSG) {
+
+    int doneP2 = 0;
+    Msg pkt;
+    int reply;
+    MPI_Status st;
+
+    while (doneP2 < nRanks - 1)     /* -1 because rank0 itself never sends DONE */
+    {
+        MPI_Recv(&pkt, 1, MSG, MPI_ANY_SOURCE, TAG_SEND_PTL_SC_SIDM, D->Communicator, &st);
+
+        switch (pkt.cmd) {
+            case CMD_TRY_SCAT:
+                /* accept scatter if it has not happened before or multi-scattering probably */
+                reply = insertSym(doneMemo, pkt.a, pkt.b);
+                MPI_Send(&reply, 1, MPI_INT, st.MPI_SOURCE, TAG_SEND_PTL_SC_SIDM, D->Communicator);
+                break;
+            case CMD_INSERT_MULTI_SC_PTL:
+                insertMultiScSym(doneMemo, pkt.a, pkt.b);
+                break;
+            case CMD_DONE_P2:
+                ++doneP2;
+                break;
+        }
+    }
+}
+
 void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                 std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml,
                                 double &totProbConstraint, double &totDiffEgy, double &totDiffMtm,
-                                long long &totProbGrt1) {
+                                long long &totProbGrt1, bool allowMultiScatter, double tolerateMultiScFac) {
+#ifndef IDS_32BIT
+    Terminate("SIDM-SC: IDS_32BIT is not defined");
+#endif
     constexpr double PI = 3.14159265358979323846;
-    constexpr double C_LIGHT = 299792.458;             // km/s^-1
+    constexpr double C_LIGHT = 299792.458;             // km s^-1
+    int size = D->NTask, rank = D->ThisTask;
 
-    for (auto &kv: scatterMemo) {
-        scatter_part_data &bullet = kv.second;
-        if (bullet.isScattered || !bullet.hasPartner) continue;
+    if(allowMultiScatter) {
 
-        /*--------------------------------------------------
-            locate partner once – no second hash later
-          --------------------------------------------------*/
-        auto itPartner = scatterMemo.find(bullet.partnerID);
-        if (itPartner == scatterMemo.end()) {
-            auto itNonActiveMemo = nonActivePScaMemo.find(bullet.partnerID);
-            // if the non-active particle has already scattered
-            if (itNonActiveMemo != nonActivePScaMemo.end()) continue;
-            nonActivePScaMemo.emplace(bullet.partnerID);
-            bullet.isScattered = true;
-        } else {
-            scatter_part_data &partner = itPartner->second;
+        MPI_Datatype MSG = makeMsgType();
+        if (rank == 0) {
+            ownerLoop(size, MSG);
+        }
 
-            /* partner already scattered?
-             * case1: partner has own partner
-             * case 1-1: partnerData.partnerID != bulletData.particleID, which means this partner has multi-particle
-             * to be scattered, assume the partner will scatter with this bullet;
-             * case 1-2: partnerData.partnerID == bulletData.particleID, will scatter each other;
-             * case2: partner has not own partner, partner scatter with this bullet.
-            */
-            if (partner.isScattered) {
-                if (partner.hasPartner && partner.partnerID == bullet.particleID)
-                    bullet.isScattered = true;        // we were its partner
-                continue;                             // nothing more to do
+        std::vector<BulletInfoInldMsg> req;
+        for (auto &kv: scatterMemo) {
+            auto &bl = kv.second;
+            if (bl.hasPartner) pushForSc(req, CMD_TRY_SCAT, bl.particleID, bl.partnerID);
+        }
+
+        int reply;
+        MPI_Status st;
+        for (auto &m: req) {
+            Msg mybtMsg = m.btMsg;
+            MyIDType myParticleID = m.particleIDForSc;
+            if (rank == 0) {
+                /* rank0 doesn't use MPI */
+                reply = insertSym(doneMemo, mybtMsg.a, mybtMsg.b);
+            } else {
+                MPI_Send(&mybtMsg, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
+                MPI_Recv(&reply, 1, MPI_INT, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator, &st);
             }
+            if (reply != 0) {
+                auto itFindBullet = scatterMemo.find(myParticleID);
+                if (itFindBullet == scatterMemo.end())
+                    Terminate("--- SIDM‑ALERT: bullet (bulletID %u) unfound", myParticleID);
+                if (reply == 2) {
+                    // first scattering
+                    scatter_part_data curBulletInfo = itFindBullet->second;
+                    doMultiScatterByVogel(
+                            curBulletInfo, totscat, totSml, totProbConstraint, totDiffEgy, totDiffMtm, totProbGrt1);
+                } else if (reply == 1) {
+                    // multi-scattering, generate a random number in [0,1)
+                    double randgsl = gsl_rng_uniform(random_generator);
+                    if (tolerateMultiScFac > randgsl) {
+                        // multi-scattering happens
+                        if (rank == 0) {
+                            insertMultiScSym(doneMemo, mybtMsg.a, mybtMsg.b);
+                        } else {
+                            Msg multiMsg = {CMD_INSERT_MULTI_SC_PTL, mybtMsg.a, mybtMsg.b};
+                            MPI_Send(&multiMsg, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
+                        }
+                        scatter_part_data curBulletInfo = itFindBullet->second;
+                        doMultiScatterByVogel(
+                                curBulletInfo, totscat, totSml, totProbConstraint, totDiffEgy, totDiffMtm, totProbGrt1);
+                    }
+                } else {
+                    Terminate("--- SIDM‑ALERT: unlegal reply: %d", reply);
+                }
+            }
+        }
+        if (rank != 0) {
+            Msg done{CMD_DONE_P2, 0, 0};
+            MPI_Send(&done, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
+        }
+        MPI_Type_free(&MSG);
+
+        doneMemo.clear();
+
+    } else {
+        for (auto &kv: scatterMemo) {
+            scatter_part_data &bullet = kv.second;
+            if (bullet.isScattered || !bullet.hasPartner) continue;
 
             /*--------------------------------------------------
-               Mark both as scattered – from here on they stay so
+                locate partner once – no second hash later
               --------------------------------------------------*/
-            bullet.isScattered = true;
-            partner.isScattered = true;
-        }
+            auto itPartner = scatterMemo.find(bullet.partnerID);
+            if (itPartner == scatterMemo.end()) {
+                auto itNonActiveMemo = nonActivePScaMemo.find(bullet.partnerID);
+                // if the non-active particle has already scattered
+                if (itNonActiveMemo != nonActivePScaMemo.end()) continue;
+                nonActivePScaMemo.emplace(bullet.partnerID);
+                bullet.isScattered = true;
+            } else {
+                scatter_part_data &partner = itPartner->second;
 
-        /* Sanity flags */
-        if (!bullet.setBulletData || !bullet.setPartnerData)
-            Terminate("--- SIDM‑ALERT: bullet flags unset (bulletID %llu) in calScatterVogelsAlg",
-                      static_cast<unsigned long long>(bullet.particleID));
+                /* partner already scattered?
+                 * case1: partner has own partner
+                 * case 1-1: partnerData.partnerID != bulletData.particleID, which means this partner has multi-particle
+                 * to be scattered, assume the partner will scatter with this bullet;
+                 * case 1-2: partnerData.partnerID == bulletData.particleID, will scatter each other;
+                 * case2: partner has not own partner, partner scatter with this bullet.
+                */
+                if (partner.isScattered) {
+                    if (partner.hasPartner && partner.partnerID == bullet.particleID)
+                        bullet.isScattered = true;        // we were its partner
+                    continue;                             // nothing more to do
+                }
 
-        /* Short aliases */
-        auto &bPos = bullet.bulletScaData.bulletPos;
-        auto &bVel = bullet.bulletScaData.bulletVel;
-        auto &pPos = bullet.partnerScaData.partnerPos;
-        auto &pVel = bullet.partnerScaData.partnerVel;
-
-        double velBI = std::sqrt(sq_norm3(bVel)), velPI = std::sqrt(sq_norm3(pVel));
-
-        /* nearest‑image distance in physical units */
-        double posDiff[3];
-        Tp->nearest_image_intpos_to_pos(pPos, bPos, posDiff);
-
-        const double dr2 = sq_norm3(posDiff);
-        const double dr = std::sqrt(dr2);
-
-        /* relative velocity */
-        double velDiff[3] = {bVel[0] - pVel[0], bVel[1] - pVel[1], bVel[2] - pVel[2]};
-        const double vr2 = sq_norm3(velDiff);
-        const double vr = std::sqrt(vr2);
-
-        /* scattering geometry */
-        const double cos_th = dot3(posDiff, velDiff) / (dr * vr);
-
-        double cdx[3] = {velDiff[0] / vr, velDiff[1] / vr, velDiff[2] / vr};
-        double cdz[3] = {cdx[0] * cos_th - posDiff[0] / dr,
-                         cdx[1] * cos_th - posDiff[1] / dr,
-                         cdx[2] * cos_th - posDiff[2] / dr};
-
-        double ncd = std::sqrt(sq_norm3(cdz));
-        if (ncd == 0.0) {                      // extremely rare fallback
-            printf("--- SIDM-modified-Vogels: ncd==0, extremely rare...");
-            cdz[0] = 0.0;
-            cdz[1] = -cdx[2];
-            cdz[2] = cdx[1];
-            ncd = std::sqrt(sq_norm3(cdz));
-        }
-        for (int k = 0; k < 3; ++k) cdz[k] /= ncd;   // normalise
-
-        double cdy[3] = {cdz[1] * cdx[2] - cdz[2] * cdx[1],
-                         cdz[2] * cdx[0] - cdz[0] * cdx[2],
-                         cdz[0] * cdx[1] - cdz[1] * cdx[0]};
-
-        /* random scattering angles */
-        const double cos_thp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
-        const double sin_thp = std::sqrt(1.0 - cos_thp * cos_thp);
-        const double phi_p = gsl_rng_uniform(random_generator) * 2.0 * PI;
-        const double cos_phi = std::cos(phi_p);
-        const double sin_phi = std::sin(phi_p);
-
-        double vhat_b[3] = {
-                sin_thp * cos_phi * cdy[0] + sin_thp * sin_phi * cdz[0] + cos_thp * cdx[0],
-                sin_thp * cos_phi * cdy[1] + sin_thp * sin_phi * cdz[1] + cos_thp * cdx[1],
-                sin_thp * cos_phi * cdy[2] + sin_thp * sin_phi * cdz[2] + cos_thp * cdx[2]
-        };
-
-        /* centre‑of‑mass and new velocities */
-        const double m1 = bullet.bulletScaData.bulletMass, m2 = m1, Delta = 0;
-        const double vcm[3] = {0.5 * (bVel[0] + pVel[0]),
-                               0.5 * (bVel[1] + pVel[1]),
-                               0.5 * (bVel[2] + pVel[2])};
-
-        const double vrp = std::sqrt((4.0 * Delta * C_LIGHT * C_LIGHT + m1 * vr * vr) / m2);
-        for (int k = 0; k < 3; ++k) {
-            bVel[k] = vcm[k] + 0.5 * vrp * vhat_b[k];
-            pVel[k] = vcm[k] - 0.5 * vrp * vhat_b[k];
-        }
-
-        ++totscat;
-        totProbConstraint += bullet.bulletScaData.probConstraint;
-        if (bullet.bulletScaData.probGrt1) totProbGrt1++;
-        double velBF = std::sqrt(sq_norm3(bVel)), velPF = std::sqrt(sq_norm3(pVel));
-        double finalEgy = 0.5 * m2 * velBF * velBF + 0.5 * m2 * velPF * velPF;
-        double initEgy = 0.5 * m1 * velBI * velBI + 0.5 * m1 * velPI * velPI;
-        // energy difference
-        double diffEgy = finalEgy - initEgy;
-        totDiffEgy += diffEgy;
-        const double vcmf[3] = {0.5 * (bVel[0] + pVel[0]),
-                                0.5 * (bVel[1] + pVel[1]),
-                                0.5 * (bVel[2] + pVel[2])};
-        double normVcmi = std::sqrt(sq_norm3(vcm)), normVcmf = std::sqrt(sq_norm3(vcmf));
-        // momentum difference
-        double diffMtm = m2 * normVcmf - m1 * normVcmi;
-        totDiffMtm += diffMtm;
-
-        /* -----------------------------------------------------------
-           propagate new partner velocity back to the real particle
-           -----------------------------------------------------------*/
-        switch (bullet.partnerScaData.p_type) {
-            case NODE_TYPE_LOCAL_PARTICLE: {
-                particle_data *P = get_Pp(bullet.partnerScaData.p, bullet.partnerScaData.shmrank);
-                copy3(pVel, P->Vel);
-                break;
+                /*--------------------------------------------------
+                   Mark both as scattered – from here on they stay so
+                  --------------------------------------------------*/
+                bullet.isScattered = true;
+                partner.isScattered = true;
             }
-            case NODE_TYPE_FETCHED_PARTICLE:
-                Terminate("--- SIDM‑ALERT: fetched particle not expected (partner) in calScatterVogelsAlg");
-                break;
-            case NODE_TYPE_TREEPOINT_PARTICLE:
-                Terminate("--- SIDM‑ALERT: tree‑point particle not expected (partner) in calScatterVogelsAlg");
-                break;
-            default:
-                Terminate("--- SIDM‑ALERT: illegal partner type %d in calScatterVogelsAlg",
-                          bullet.partnerScaData.p_type);
-        }
 
-        /* update bullet */
-        if (bullet.bulletScaData.parType == NODE_TYPE_LOCAL_PARTICLE) {
-            particle_data *P = &Tp->P[bullet.bulletScaData.bullet];
-            copy3(bVel, P->Vel);
-            totSml += P->Hsml;
-        } else if (bullet.bulletScaData.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
-            Terminate("--- SIDM‑ALERT: tree‑point particle not expected (bullet) in calScatterVogelsAlg");
-        } else {
-            Terminate("--- SIDM‑ALERT: illegal bullet type %d in calScatterVogelsAlg", bullet.bulletScaData.parType);
+            /* Sanity flags */
+            if (!bullet.setBulletData || !bullet.setPartnerData)
+                Terminate("--- SIDM‑ALERT: bullet flags unset (bulletID %llu) in calScatterVogelsAlg",
+                          static_cast<unsigned long long>(bullet.particleID));
+
+            /* Short aliases */
+            auto &bPos = bullet.bulletScaData.bulletPos;
+            auto &bVel = bullet.bulletScaData.bulletVel;
+            auto &pPos = bullet.partnerScaData.partnerPos;
+            auto &pVel = bullet.partnerScaData.partnerVel;
+
+            double velBI = std::sqrt(sq_norm3(bVel)), velPI = std::sqrt(sq_norm3(pVel));
+
+            /* nearest‑image distance in physical units */
+            double posDiff[3];
+            Tp->nearest_image_intpos_to_pos(pPos, bPos, posDiff);
+
+            const double dr2 = sq_norm3(posDiff);
+            const double dr = std::sqrt(dr2);
+
+            /* relative velocity */
+            double velDiff[3] = {bVel[0] - pVel[0], bVel[1] - pVel[1], bVel[2] - pVel[2]};
+            const double vr2 = sq_norm3(velDiff);
+            const double vr = std::sqrt(vr2);
+
+            /* scattering geometry */
+            const double cos_th = dot3(posDiff, velDiff) / (dr * vr);
+
+            double cdx[3] = {velDiff[0] / vr, velDiff[1] / vr, velDiff[2] / vr};
+            double cdz[3] = {cdx[0] * cos_th - posDiff[0] / dr,
+                             cdx[1] * cos_th - posDiff[1] / dr,
+                             cdx[2] * cos_th - posDiff[2] / dr};
+
+            double ncd = std::sqrt(sq_norm3(cdz));
+            if (ncd == 0.0) {                      // extremely rare fallback
+                printf("--- SIDM-modified-Vogels: ncd==0, extremely rare...");
+                cdz[0] = 0.0;
+                cdz[1] = -cdx[2];
+                cdz[2] = cdx[1];
+                ncd = std::sqrt(sq_norm3(cdz));
+            }
+            for (int k = 0; k < 3; ++k) cdz[k] /= ncd;   // normalise
+
+            double cdy[3] = {cdz[1] * cdx[2] - cdz[2] * cdx[1],
+                             cdz[2] * cdx[0] - cdz[0] * cdx[2],
+                             cdz[0] * cdx[1] - cdz[1] * cdx[0]};
+
+            /* random scattering angles */
+            const double cos_thp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+            const double sin_thp = std::sqrt(1.0 - cos_thp * cos_thp);
+            const double phi_p = gsl_rng_uniform(random_generator) * 2.0 * PI;
+            const double cos_phi = std::cos(phi_p);
+            const double sin_phi = std::sin(phi_p);
+
+            double vhat_b[3] = {
+                    sin_thp * cos_phi * cdy[0] + sin_thp * sin_phi * cdz[0] + cos_thp * cdx[0],
+                    sin_thp * cos_phi * cdy[1] + sin_thp * sin_phi * cdz[1] + cos_thp * cdx[1],
+                    sin_thp * cos_phi * cdy[2] + sin_thp * sin_phi * cdz[2] + cos_thp * cdx[2]
+            };
+
+            /* centre‑of‑mass and new velocities */
+            const double m1 = bullet.bulletScaData.bulletMass, m2 = m1, Delta = 0;
+            const double vcm[3] = {0.5 * (bVel[0] + pVel[0]),
+                                   0.5 * (bVel[1] + pVel[1]),
+                                   0.5 * (bVel[2] + pVel[2])};
+
+            const double vrp = std::sqrt((4.0 * Delta * C_LIGHT * C_LIGHT + m1 * vr * vr) / m2);
+            for (int k = 0; k < 3; ++k) {
+                bVel[k] = vcm[k] + 0.5 * vrp * vhat_b[k];
+                pVel[k] = vcm[k] - 0.5 * vrp * vhat_b[k];
+            }
+
+            ++totscat;
+            totProbConstraint += bullet.bulletScaData.probConstraint;
+            if (bullet.bulletScaData.probGrt1) totProbGrt1++;
+            double velBF = std::sqrt(sq_norm3(bVel)), velPF = std::sqrt(sq_norm3(pVel));
+            double finalEgy = 0.5 * m2 * velBF * velBF + 0.5 * m2 * velPF * velPF;
+            double initEgy = 0.5 * m1 * velBI * velBI + 0.5 * m1 * velPI * velPI;
+            // energy difference
+            double diffEgy = finalEgy - initEgy;
+            totDiffEgy += diffEgy;
+            const double vcmf[3] = {0.5 * (bVel[0] + pVel[0]),
+                                    0.5 * (bVel[1] + pVel[1]),
+                                    0.5 * (bVel[2] + pVel[2])};
+            double normVcmi = std::sqrt(sq_norm3(vcm)), normVcmf = std::sqrt(sq_norm3(vcmf));
+            // momentum difference
+            double diffMtm = m2 * normVcmf - m1 * normVcmi;
+            totDiffMtm += diffMtm;
+
+            /* -----------------------------------------------------------
+               propagate new partner velocity back to the real particle
+               -----------------------------------------------------------*/
+            switch (bullet.partnerScaData.p_type) {
+                case NODE_TYPE_LOCAL_PARTICLE: {
+                    particle_data *P = get_Pp(bullet.partnerScaData.p, bullet.partnerScaData.shmrank);
+                    copy3(pVel, P->Vel);
+                    break;
+                }
+                case NODE_TYPE_FETCHED_PARTICLE:
+                    Terminate("--- SIDM‑ALERT: fetched particle not expected (partner) in calScatterVogelsAlg");
+                    break;
+                case NODE_TYPE_TREEPOINT_PARTICLE:
+                    Terminate("--- SIDM‑ALERT: tree‑point particle not expected (partner) in calScatterVogelsAlg");
+                    break;
+                default:
+                    Terminate("--- SIDM‑ALERT: illegal partner type %d in calScatterVogelsAlg",
+                              bullet.partnerScaData.p_type);
+            }
+
+            /* update bullet */
+            if (bullet.bulletScaData.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                particle_data *P = &Tp->P[bullet.bulletScaData.bullet];
+                copy3(bVel, P->Vel);
+                totSml += P->Hsml;
+            } else if (bullet.bulletScaData.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                Terminate("--- SIDM‑ALERT: tree‑point particle not expected (bullet) in calScatterVogelsAlg");
+            } else {
+                Terminate("--- SIDM‑ALERT: illegal bullet type %d in calScatterVogelsAlg",
+                          bullet.bulletScaData.parType);
+            }
         }
     }
 }
@@ -3074,7 +3296,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                        double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
                        double greater1timesInterval4EneDiffFactor) {
 
-    if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0) return;
+    if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0 || All.NumCurrentTiStep < 1000) return;
 
 #ifndef EVALPOTENTIAL
     Terminate("SIDM-SML: EVALPOTENTIAL is not defined");
@@ -3212,6 +3434,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         }
 
         long long glob_couNumR = couNumR;
+        D->mpi_printf("SIDM-FSL: cur total num of ptls in radius(%f kpc): %lld\n", All.RadiusCount, glob_couNumR);
         if (useEstimateFSL) {
             if (glob_couNumR > 0) {
                 if (prevCoutRis > 0) {
@@ -3221,7 +3444,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                             && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) < lowerThresholdUpdateExpoFactor) {
                             double oldExpoFac = All.ExpoFacFSLSIDM;
                             double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
-                            if (glob_couNumR >= prevCoutRis) {
+                            if (1) {
                                 All.ExpoFacFSLSIDM += (-1 * intervalUpdateExpoFactor);
                                 D->mpi_printf(
                                         "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, lower threshold: %f\n",
@@ -3252,7 +3475,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                                    && std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM) > upperThresholdUpdateExpoFactor) {
                             double oldExpoFac = All.ExpoFacFSLSIDM;
                             double relaEneChange = std::abs(curTotE) / std::abs(All.InitTotalEnergySIDM);
-                            if (glob_couNumR >= prevCoutRis) {
+                            if (1) {
                                 All.ExpoFacFSLSIDM += intervalUpdateExpoFactor;
                                 D->mpi_printf(
                                         "SIDM-FSL: expo factor changed, newExpoFac: %f, oldExpoFac: %f, relative ene.: %f, upper threshold: %f\n",
@@ -3283,7 +3506,6 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                     }
 
                     if (glob_couNumR != prevCoutRis) {
-                        All.CurrCouNSIDM = glob_couNumR;
                         // epsilon_old = k * prevCoutRis^-0.4
                         // epsilon_new = k * glob_couNumR^-0.4
                         // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
@@ -3291,6 +3513,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                         double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, All.ExpoFacFSLSIDM);
                         if (All.CurrFSLByCouN > nwFSLByCoutN) {
                             All.CurrFSLByCouN = nwFSLByCoutN;
+                            All.CurrCouNSIDM = glob_couNumR;
                             D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
                                           All.CurrFSLByCouN, All.CurrCouNSIDM);
                         } else {
@@ -3513,6 +3736,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double MaxProbConstraint = 1;
     double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
     bool useTimeDependentCrossSection = false;          /* use time-dependent cross section */
+    bool allowMultiScatter = true;           /* allow multi-scattering happens */
+    double tolerateMultiScFac = 0;           /* tolerant fraction of allowing multi-scattering happening */
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
@@ -3701,8 +3926,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
-        calScatterVogelsAlg(
-                totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm, totProbGrt1);
+        calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
+                            totProbGrt1, allowMultiScatter, tolerateMultiScFac);
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
