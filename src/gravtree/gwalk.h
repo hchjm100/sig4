@@ -43,7 +43,7 @@ class gwalk : public gravtree<simparticles>
   void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
                   double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                   double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
-                  double greater1timesInterval4EneDiffFactor);
+                  double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin);
   void calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThresholdUpdateExpoFactor,
                            double upperThresholdUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
                            double greater1timesInterval4EneDiffFactor);
