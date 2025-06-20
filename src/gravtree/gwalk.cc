@@ -1430,6 +1430,9 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
 
 void gwalk::doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, double &totSml, double &totProbConstraint,
                                   double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1) {
+    constexpr double PI = 3.14159265358979323846;
+    constexpr double C_LIGHT = 299792.458;             // km s^-1
+
     /* Sanity flags */
     if (!bullet.setBulletData || !bullet.setPartnerData)
         Terminate("--- SIDM‑ALERT: bullet flags unset (bulletID %llu) in calScatterVogelsAlg",
@@ -3294,9 +3297,9 @@ void gwalk::calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThreshold
 void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
                        double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                        double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
-                       double greater1timesInterval4EneDiffFactor) {
+                       double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin) {
 
-    if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0 || All.NumCurrentTiStep < 1000) return;
+    if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0 || All.NumCurrentTiStep < skipNumTiStepBegin) return;
 
 #ifndef EVALPOTENTIAL
     Terminate("SIDM-SML: EVALPOTENTIAL is not defined");
@@ -3511,7 +3514,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                         // epsilon_new = factor * epsilon_old * (glob_couNumR / prevCoutRis)^-0.4
                         double ratio = static_cast<double>(glob_couNumR) / prevCoutRis;
                         double nwFSLByCoutN = prevFSLCoutRis * std::pow(ratio, All.ExpoFacFSLSIDM);
-                        if (All.CurrFSLByCouN > nwFSLByCoutN) {
+                        if (All.CurrFSLByCouN > nwFSLByCoutN && glob_couNumR > prevCoutRis) {
                             All.CurrFSLByCouN = nwFSLByCoutN;
                             All.CurrCouNSIDM = glob_couNumR;
                             D->mpi_printf("SIDM-FSL: cur FSL changed, newFSL: %e, newNum: %lld\n",
@@ -3729,6 +3732,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool useEnergyChangeSolely = false;        /* only use energy change for updating FSL */
     double less1timesInterval4EneDiffFactor = 0.6;    /* times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1 */
     double greater1timesInterval4EneDiffFactor = 5;     /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
+    int skipNumTiStepBegin = 1000;             /* skip number of timesteps from beginning of run in updating FSL */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
@@ -3761,7 +3765,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
             calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
                        updateFSLIntervalSIDM, useEstimateFSL, lowerThresholdUpdateExpoFactor,
                        upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor, less1timesInterval4EneDiffFactor,
-                       greater1timesInterval4EneDiffFactor);
+                       greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
         }
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
