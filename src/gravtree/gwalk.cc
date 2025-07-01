@@ -3438,6 +3438,27 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
 
         long long glob_couNumR = couNumR;
         D->mpi_printf("SIDM-FSL: cur total num of ptls in radius(%f kpc): %lld\n", All.RadiusCount, glob_couNumR);
+
+        // calculate R200, rs and c200
+        const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
+        double R200, rs, c;
+        double minFSLByEq = 1e-20;
+        int nbins = 80;
+        D->mpi_printf("SIDM-SML: mass: %e\n", mass);
+        bool successCal = compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
+        if (successCal && c > 0 && rs > 0 && R200 > 0) {
+            double nwSofteningLen = cal_softening_length(rs, c, globNum);
+            double nwFSLByCoutN = 2.8 * nwSofteningLen;
+            D->mpi_printf("SIDM-FSL: c: %e, rs: %e, R200: %e, newSL: %e, newFSL: %e, totNum: %zu\n",
+                          c, rs, R200, nwSofteningLen, nwFSLByCoutN, globNum);
+        } else {
+            //double nwFSLByCoutN = All.CurrFSLByCouN;
+            All.NFailedCalSFSIDM++;
+            D->mpi_printf(
+                    "SIDM-FSL: cal SL failed(times: %lld), c: %e, rs: %e, R200: %e, totNum: %zu\n",
+                    All.NFailedCalSFSIDM, c, rs, R200, globNum);
+        }
+
         if (useEstimateFSL) {
             if (glob_couNumR > 0) {
                 if (prevCoutRis > 0) {
