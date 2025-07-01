@@ -3119,7 +3119,7 @@ bool gwalk::compute_halo_params(const std::vector<posCenFSLSIDM> &global, double
         return false;
     }
 
-    const double r_min = std::max(rm.front().r, R200 * 1e-3);
+    const double r_min = rm.front().r;
     const double logr_min = std::log(r_min);
     const double logr_max = std::log(R200);
     const double dlog = (logr_max - logr_min) / nbins;
@@ -3182,7 +3182,7 @@ double gwalk::cal_softening_length(double rs, double c, std::size_t Ntot) {
     const double C_MAX = 1e5;
     if (c > C_MAX) c = C_MAX;
 
-    const double f_c = std::log(1.0 + c) * c / (1.0 + c);
+    const double f_c = std::log(1.0 + c) - c / (1.0 + c);
     const double g_N = 0.32 * std::pow(static_cast<double>(Ntot) / 1000.0, -0.8);
     const double h_c = 1.12 * std::pow(c, 1.26);
 
@@ -3674,7 +3674,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
             const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
             double R200, rs, c;
             double minFSLByEq = 1e-20;
-            int nbins = 25;
+            int nbins = 80;
             D->mpi_printf("SIDM-SML: mass: %e\n", mass);
             bool successCal = compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
             if (successCal && c > 0 && rs > 0 && R200 > 0) {
@@ -3725,13 +3725,13 @@ void gwalk::grav_tree_sidm(int &totscat) {
     useActivePtlNgbFind = true, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     bool useEstimateFSL = true;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
-    int updateFSLIntervalSIDM = 200;     /* update FSL every interval timesteps */
+    int updateFSLIntervalSIDM = 400;     /* update FSL every interval timesteps */
     double lowerThresholdUpdateExpoFactor = 0.999;   /* lower threshold for updating exponential factor expoFacFSL in FSL */
-    double upperThresholdUpdateExpoFactor = 1.001;   /* upper threshold for updating exponential factor expoFacFSL in FSL */
+    double upperThresholdUpdateExpoFactor = 1.01;   /* upper threshold for updating exponential factor expoFacFSL in FSL */
     double intervalUpdateExpoFactor = 0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
     bool useEnergyChangeSolely = false;        /* only use energy change for updating FSL */
     double less1timesInterval4EneDiffFactor = 0.6;    /* times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1 */
-    double greater1timesInterval4EneDiffFactor = 5;     /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
+    double greater1timesInterval4EneDiffFactor = 6;     /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
     int skipNumTiStepBegin = 1000;             /* skip number of timesteps from beginning of run in updating FSL */
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
@@ -3741,7 +3741,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
     bool useTimeDependentCrossSection = false;          /* use time-dependent cross section */
     bool allowMultiScatter = true;           /* allow multi-scattering happens */
-    double tolerateMultiScFac = 0;           /* tolerant fraction of allowing multi-scattering happening */
+    double tolerateMultiScFac = 0.1;           /* tolerant fraction of allowing multi-scattering happening */
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
