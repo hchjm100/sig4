@@ -24,7 +24,7 @@
 
 #include "../mpi_utils/shared_mem_handler.h"
 
-#define MAX_NGBS_SIDM_GRAV 1000000
+#define MAX_NGBS_SIDM_GRAV 5000000
 #define PRE_ALLOCATE_STORAGE_SIDM 5000000
 #define COMPUTE_WK_AND_DWK 0
 
