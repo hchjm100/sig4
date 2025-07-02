@@ -1570,10 +1570,14 @@ void gwalk::ownerLoop(int nRanks, MPI_Datatype MSG) {
             case CMD_TRY_SCAT:
                 /* accept scatter if it has not happened before or multi-scattering probably */
                 reply = insertSym(doneMemo, pkt.a, pkt.b);
-                MPI_Send(&reply, 1, MPI_INT, st.MPI_SOURCE, TAG_SEND_PTL_SC_SIDM, D->Communicator);
+                MPI_Send(&reply, 1, MPI_INT, st.MPI_SOURCE, TAG_RESPONSE_PTL_SC_SIDM, D->Communicator);
                 break;
             case CMD_INSERT_MULTI_SC_PTL:
                 insertMultiScSym(doneMemo, pkt.a, pkt.b);
+                break;
+            case CMD_TRY_SC_OVERLAP:
+                reply = insertSymOverlap(doneMemo, pkt.a, pkt.b);
+                MPI_Send(&reply, 1, MPI_INT, st.MPI_SOURCE, TAG_RESPONSE_PTL_SC_SIDM, D->Communicator);
                 break;
             case CMD_DONE_P2:
                 ++doneP2;
@@ -1615,8 +1619,9 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
                 /* rank0 doesn't use MPI */
                 reply = insertSym(doneMemo, mybtMsg.a, mybtMsg.b);
             } else {
-                MPI_Send(&mybtMsg, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
-                MPI_Recv(&reply, 1, MPI_INT, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator, &st);
+                MPI_Sendrecv(&mybtMsg, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM,
+                             &reply, 1, MPI_INT, 0, TAG_RESPONSE_PTL_SC_SIDM,
+                             D->Communicator, &st);
             }
             if (reply != 0) {
                 auto itFindBullet = scatterMemo.find(myParticleID);
@@ -1653,7 +1658,10 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
         }
         MPI_Type_free(&MSG);
 
-        doneMemo.clear();
+        // just for clarity
+        if (rank == 0) {
+            doneMemo.clear();
+        }
 
     } else {
         for (auto &kv: scatterMemo) {
@@ -1830,6 +1838,197 @@ double gwalk::sigmaViscosityCroSec(double vr, double sigma_m0, double w_cs) {
     const double bracket = (2.0 + ratio) * std::log(1.0 + ratio) - 2.0 * ratio;
 
     return pref * bracket;   // unit: cm^{2} * g^{-1}
+}
+
+void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                 std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, double DesNumNgbSIDM,
+                                 double fixed_sigma_m, bool useTimeDependentCrossSection, int &totscat,
+                                 long long &totProbGrt1, MPI_Datatype MSG) {
+#ifndef IDS_32BIT
+    Terminate("SIDM-SC-MOD-OVERLAP: IDS_32BIT is not defined");
+#endif
+
+    int rank = D->ThisTask;
+    MyFloat bulletVel[3];
+    for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
+
+    bool zero_ti = false;
+    int totNgb = vecNgbSIDM.size(), exptNgbN;
+    double adpFSLCur = 0;
+    if (DesNumNgbSIDM < totNgb) {
+        exptNgbN = DesNumNgbSIDM;
+        for (int cou = 0; cou < exptNgbN; cou++) {
+            ngbdata_sidm_grav *tmpTargetDat = &vecNgbSIDM[cou];
+            double posdiff[3];
+            Tp->nearest_image_intpos_to_pos(tmpTargetDat->IntPos, pdat.intpos, posdiff);
+            double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+            double dr = std::sqrt(dr2);
+            if (dr > adpFSLCur) adpFSLCur = dr;
+        }
+    } else {
+        exptNgbN = totNgb;
+        adpFSLCur = pdat.typicalDist;
+    }
+    std::vector<int> randList(exptNgbN);
+    get_rand_list(randList.data(), exptNgbN);
+    int timebin = pdat.timeBinGrav;
+    integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
+    if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
+
+    int reply;
+    MPI_Status st;
+    for (int n = 0; n < exptNgbN; n++) {
+        ngbdata_sidm_grav *target_dat = &vecNgbSIDM[randList[n]];
+
+        MyIDType particleID, partnerID;
+        if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE && target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+            particle_data *bullet_dat = &Tp->P[pdat.bullet];
+            particleID = bullet_dat->ID.get();
+            int shmrank = target_dat->shmrank;
+            int p = target_dat->p;
+            particle_data *partnerP = get_Pp(p, shmrank);
+            partnerID = partnerP->ID.get();
+        } else {
+            Terminate("--- SIDM-ALERT: not expected for this configuration, bullet: %d, partner: %d",
+                      pdat.parType, target_dat->p_type);
+        }
+
+        if (rank == 0) {
+            /* rank0 doesn't use MPI */
+            reply = insertSymOverlap(doneMemo, particleID, partnerID);
+        } else {
+            Msg scMsg = {CMD_TRY_SC_OVERLAP, particleID, partnerID};
+            MPI_Sendrecv(&scMsg, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM,
+                         &reply, 1, MPI_INT, 0, TAG_RESPONSE_PTL_SC_SIDM,
+                         D->Communicator, &st);
+        }
+        if (reply != 1) continue;
+
+        double posdiff[3];
+        /* converts the integer distance to double point */
+        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
+        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+        double eff_dist = adpFSLCur;
+        if (dr2 > eff_dist * eff_dist) continue;
+        double dr = std::sqrt(dr2);
+
+        double veldiff[3];
+        veldiff[0] = bulletVel[0] - target_dat->Vel[0];
+        veldiff[1] = bulletVel[1] - target_dat->Vel[1];
+        veldiff[2] = bulletVel[2] - target_dat->Vel[2];
+        double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+        double vr = std::sqrt(vr2);
+        double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
+
+        double sigma_m_tot; // unit: cm^{2} * g^{-1}
+        if (useTimeDependentCrossSection) {
+            // from eq. A1 in https://arxiv.org/abs/2306.01830; by default, set sigma_m0 = 147.1, w_cs = 120.0
+            sigma_m_tot = sigmaViscosityCroSec(vr);
+        } else {
+            sigma_m_tot = fixed_sigma_m;    // fixed cross section
+        }
+
+        double cdx_x = veldiff[0] / vr;
+        double cdx_y = veldiff[1] / vr;
+        double cdx_z = veldiff[2] / vr;
+        double cdz_x = cdx_x * costh - posdiff[0] / dr;
+        double cdz_y = cdx_y * costh - posdiff[1] / dr;
+        double cdz_z = cdx_z * costh - posdiff[2] / dr;
+        double ncd = std::sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        if (ncd == 0) {
+            printf("--- SIDM: ncd==0, extremely rare...");
+            cdz_x = 0;
+            cdz_y = -cdx_z;
+            cdz_z = cdx_y;
+            ncd = sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        }
+        cdz_x = cdz_x / ncd;
+        cdz_y = cdz_y / ncd;
+        cdz_z = cdz_z / ncd;
+        double cdy_x = cdz_y * cdx_z - cdz_z * cdx_y;
+        double cdy_y = cdz_z * cdx_x - cdz_x * cdx_z;
+        double cdy_z = cdz_x * cdx_y - cdz_y * cdx_x;
+        double costhp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+        double sinthp = std::sqrt(1. - costhp * costhp);
+        double phip = gsl_rng_uniform(random_generator) * 2.0 * 3.14159265358979;
+        double vhatbp_x = sinthp * std::cos(phip) * cdy_x + sinthp * std::sin(phip) * cdz_x + costhp * cdx_x;
+        double vhatbp_y = sinthp * std::cos(phip) * cdy_y + sinthp * std::sin(phip) * cdz_y + costhp * cdx_y;
+        double vhatbp_z = sinthp * std::cos(phip) * cdy_z + sinthp * std::sin(phip) * cdz_z + costhp * cdx_z;
+
+//        double dt_sidm = All.TimeStep;
+        /*
+        double dt_sidm = ti_step * All.Timebase_interval;
+        if (dt_sidm == 0) dt_sidm = All.TimeStep;
+        else dt_sidm = std::min(dt_sidm, All.TimeStep);
+        */
+
+        double dt_sidm = ti_step * All.Timebase_interval;
+
+        double Probij =
+                sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+        Probij = Probij * get_Wij(adpFSLCur, dr);
+        if (Probij > 1) totProbGrt1++;
+//            printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+        // consider half the probability
+//        if (gsl_rng_uniform(random_generator) > Probij / 2) continue;
+
+        double randgsl = gsl_rng_uniform(random_generator);
+
+        if (randgsl > Probij / 2) continue;
+
+//        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
+//               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
+//               pdat.bulletVel[0], pdat.bulletVel[1], pdat.bulletVel[2], target_dat->Vel[0], target_dat->Vel[1],
+//               target_dat->Vel[2], pdat.typicalDist);
+
+        double m1 = pdat.mass;
+        double m2 = pdat.mass;
+        double Delta = 0;
+        double clight = 299792.458;
+        double vbx = pdat.bulletVel[0];
+        double vby = pdat.bulletVel[1];
+        double vbz = pdat.bulletVel[2];
+        double vtx = target_dat->Vel[0];
+        double vty = target_dat->Vel[1];
+        double vtz = target_dat->Vel[2];
+        double vcmx = 0.5 * (vbx + vtx);
+        double vcmy = 0.5 * (vby + vty);
+        double vcmz = 0.5 * (vbz + vtz);
+        double vrp = std::sqrt((4.0 * Delta * clight * clight + m1 * vr * vr) / m2);
+
+        pdat.bulletVel[0] = m1 / m2 * vcmx + 0.5 * vrp * vhatbp_x;
+        pdat.bulletVel[1] = m1 / m2 * vcmy + 0.5 * vrp * vhatbp_y;
+        pdat.bulletVel[2] = m1 / m2 * vcmz + 0.5 * vrp * vhatbp_z;
+        target_dat->Vel[0] = m1 / m2 * vcmx - 0.5 * vrp * vhatbp_x;
+        target_dat->Vel[1] = m1 / m2 * vcmy - 0.5 * vrp * vhatbp_y;
+        target_dat->Vel[2] = m1 / m2 * vcmz - 0.5 * vrp * vhatbp_z;
+
+        totscat++;
+
+        if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
+            Terminate("--- SIDM‑ALERT: fetched particle not expected (partner) in this configuration(sidm_mod_overlap_alg)");
+        } else if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+            int shmrank = target_dat->shmrank;
+            int p = target_dat->p;
+            particle_data *P = get_Pp(p, shmrank);
+            P->Vel[0] = target_dat->Vel[0];
+            P->Vel[1] = target_dat->Vel[1];
+            P->Vel[2] = target_dat->Vel[2];
+        } else if (target_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
+            Terminate("--- SIDM‑ALERT: treepoint particle not expected (partner) in this configuration(sidm_mod_overlap_alg)");
+        } else {
+            Terminate("--- SIDM-ALERT: illegal parType: %d for sidm_mod_overlap_alg", target_dat->p_type);
+        }
+    }
+
+    if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+        particle_data *bullet_dat = &Tp->P[pdat.bullet];
+        for (int i = 0; i < 3; i++) bullet_dat->Vel[i] = pdat.bulletVel[i];
+    } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+        Terminate("--- SIDM‑ALERT: treepoint particle not expected (bullet) in this configuration(sidm_mod_overlap_alg)");
+    } else {
+        Terminate("--- SIDM-ALERT: illegal parType: %d for sidm_mod_overlap_alg", pdat.parType);
+    }
 }
 
 void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
@@ -3742,8 +3941,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   Tp->TimeBinsGravity.GlobalNActiveParticles, Tp->NumPart, Tp->TimeBinsGravity.NActiveParticles);
     double ta_sidm = Logs.second();
 
-    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useAdpSmLSIDM = true, useActivePtl = true,
-    useActivePtlNgbFind = true, useActFSLFind = false;
+    bool useVogelsAlg = true, useModifiedVogelsAlg = true, useModOverlapAlg = false;
+    bool useAdpSmLSIDM = true, useActivePtl = true, useActivePtlNgbFind = true, useActFSLFind = false;
     bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
     bool useEstimateFSL = true;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
     int updateFSLIntervalSIDM = 400;     /* update FSL every interval timesteps */
@@ -3757,7 +3956,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
-    bool useProbConstraint = false;
+    bool useProbConstraint = false;          /* only implementation for Vogelsberger algorithm, overlap alg. not yet */
     double MaxProbConstraint = 1;
     double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
     bool useTimeDependentCrossSection = false;          /* use time-dependent cross section */
@@ -3855,6 +4054,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     prepare_shared_memory_access();
 
+    MPI_Datatype MSG = MPI_DATATYPE_NULL;
+    if (!useVogelsAlg && useModOverlapAlg) {
+        MSG = makeMsgType();
+        if (D->ThisTask == 0) {
+            ownerLoop(D->NTask, MSG);
+        }
+    }
+
     D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
     while(NumOnWorkStack > 0)  // repeat until we are out of work
     {
@@ -3919,8 +4126,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
                         sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
                     }
                 } else {
-                    sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM, totProbGrt1,
-                                             DesNumNgbSIDM, fixed_sigma_m, useTimeDependentCrossSection);
+                    if (useModOverlapAlg) {
+                        sidm_mod_overlap_alg(pdat, vecNgbSIDM, scatterMemo, DesNumNgbSIDM, fixed_sigma_m,
+                                             useTimeDependentCrossSection, totscat, totProbGrt1, MSG);
+                    } else {
+                        sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM,
+                                                 totProbGrt1, DesNumNgbSIDM, fixed_sigma_m,
+                                                 useTimeDependentCrossSection);
+                    }
                 }
             }
             else {
@@ -3953,6 +4166,19 @@ void gwalk::grav_tree_sidm(int &totscat) {
     if (useVogelsAlg && useModifiedVogelsAlg) {
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
                             totProbGrt1, allowMultiScatter, tolerateMultiScFac);
+    }
+
+    if (!useVogelsAlg && useModOverlapAlg) {
+        if (D->ThisTask != 0) {
+            Msg done{CMD_DONE_P2, 0, 0};
+            MPI_Send(&done, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
+        }
+        MPI_Barrier(D->Communicator);
+        MPI_Type_free(&MSG);
+
+        if (D->ThisTask == 0) {
+            doneMemo.clear();
+        }
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
