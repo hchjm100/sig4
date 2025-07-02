@@ -407,7 +407,8 @@ class gwalk : public gravtree<simparticles>
     enum Command : int {
         CMD_TRY_SCAT = 0,
         CMD_INSERT_MULTI_SC_PTL = 1,
-        CMD_DONE_P2 = 2
+        CMD_DONE_P2 = 2,
+        CMD_TRY_SC_OVERLAP = 3,
     };
 
     /*  { int , unsigned int , unsigned int }  */
@@ -465,6 +466,22 @@ class gwalk : public gravtree<simparticles>
             setB.insert(a);
             return 2;
         }
+    }
+
+    static int insertSymOverlap(
+            std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &table, MyIDType a, MyIDType b) {
+
+        if (a > b) std::swap(a, b);
+
+        auto& setA  = table[a];
+        if (setA.find(b) != setA.end()) {
+            // this event is repeated scattering
+            return 0;
+        }
+
+        setA.insert(b);
+        table[b].insert(a);
+        return 1;
     }
 
     static void insertMultiScSym(
@@ -537,6 +554,11 @@ class gwalk : public gravtree<simparticles>
                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
                                   double DesNumNgbSIDM, double fixed_sigma_m, bool useTimeDependentCrossSection);
+
+    void sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                              std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, double DesNumNgbSIDM,
+                              double fixed_sigma_m, bool useTimeDependentCrossSection, int &totscat,
+                              long long &totProbGrt1, MPI_Datatype MSG);
 
     void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
