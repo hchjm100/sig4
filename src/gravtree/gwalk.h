@@ -21,6 +21,7 @@
 #include <tuple>      // std::forward_as_tuple
 #include <utility>    // std::piecewise_construct
 #include <algorithm>   // std::copy_n, min ...
+#include <cstdint>     // std::uint32_t / uint64_t
 
 #include "../mpi_utils/shared_mem_handler.h"
 
@@ -321,6 +322,14 @@ class gwalk : public gravtree<simparticles>
       partnerScatterData partnerScaData;
   };
 
+  /* use for modified overlap algo. */
+  struct scPltOverlapData {
+      bool isBullet;
+      int bullet;
+      int shmrank;    /* corresponding local shared memory rank */
+      int p;          /* this particle's position */
+  };
+
     struct ngbdata_sidm_grav {
         MyIntPosType IntPos[3];
         MyFloat Vel[3];
@@ -439,6 +448,7 @@ class gwalk : public gravtree<simparticles>
         MPI_Get_address(&dummy.a, &disp[1]);
         MPI_Get_address(&dummy.b, &disp[2]);
         for (int i = 0; i < 3; ++i) disp[i] -= base;
+        // should convert if MyIDType is not IDS_32BIT
         MPI_Datatype types[3] = {MPI_INT, MPI_UNSIGNED, MPI_UNSIGNED};
         MPI_Type_create_struct(3, blen, disp, types, &t);
         MPI_Type_commit(&t);
@@ -492,6 +502,11 @@ class gwalk : public gravtree<simparticles>
 
     static inline void pushForSc(std::vector<BulletInfoInldMsg> &v, int cmd, MyIDType a, MyIDType b) {
         v.emplace_back(cmd, a, b);
+    }
+
+    static inline std::uint64_t packIdsOverlapSc(MyIDType a, MyIDType b) {
+        if (a > b) std::swap(a, b);
+        return (static_cast<std::uint64_t>(a) << 32) | b;
     }
 
     static inline void kernel_hinv(double h, double *hinv, double *hinv3, double *hinv4)
@@ -555,10 +570,23 @@ class gwalk : public gravtree<simparticles>
                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM, long long &totProbGrt1,
                                   double DesNumNgbSIDM, double fixed_sigma_m, bool useTimeDependentCrossSection);
 
-    void sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
-                              std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, double DesNumNgbSIDM,
+    void sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM, double DesNumNgbSIDM,
                               double fixed_sigma_m, bool useTimeDependentCrossSection, int &totscat,
                               long long &totProbGrt1, MPI_Datatype MSG);
+
+    void sidm_mod_overlap_alg_stats(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM, double DesNumNgbSIDM,
+                                    double fixed_sigma_m, bool useTimeDependentCrossSection,
+                                    std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
+                                    std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap,
+                                    std::unordered_set<std::uint64_t> &idPtlPairOverlapMap);
+
+    void sidmModOverlapAlgCalSc(std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
+                                std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
+                                long long &totProbGrt1, double fixed_sigma_m, bool useTimeDependentCrossSection);
+
+    void doScModOverlapSIDM(std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
+                            std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
+                            std::vector<Msg> &reqBatch, std::vector<int> &repBatch);
 
     void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,

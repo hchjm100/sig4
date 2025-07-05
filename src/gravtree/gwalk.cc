@@ -1840,8 +1840,306 @@ double gwalk::sigmaViscosityCroSec(double vr, double sigma_m0, double w_cs) {
     return pref * bracket;   // unit: cm^{2} * g^{-1}
 }
 
-void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
-                                 std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, double DesNumNgbSIDM,
+void gwalk::doScModOverlapSIDM(std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
+                               std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
+                               std::vector<Msg> &reqBatch, std::vector<int> &repBatch) {
+#ifndef IDS_32BIT
+    Terminate("SIDM-SC-OVERLAP: IDS_32BIT is not defined");
+#endif
+
+    int nLocal = static_cast<int>(reqBatch.size()), idx = 0;
+    for (auto &pair : scPrOverlapMemo) {
+        MyIDType &bulletIdByMemo = pair.first;
+        scPltOverlapData bulletData = idPtlScOverlapMap[bulletIdByMemo];
+        particle_data *bullet_dat;
+        if (bulletData.isBullet) bullet_dat = &Tp->P[bulletData.bullet];
+        else bullet_dat = get_Pp(bulletData.p, bulletData.shmrank);
+        MyFloat bulletVel[3], curBulletVel[3];
+        MyIntPosType curBulletIntPos[3];
+        for (int i = 0; i < 3; i++) {
+            bulletVel[i] = bullet_dat->Vel[i];
+            curBulletVel[i] = bullet_dat->Vel[i];
+            curBulletIntPos[i] = bullet_dat->IntPos[i];
+        }
+        MyDouble mass = bullet_dat->getMass();
+
+        std::unordered_set<MyIDType> &ngbIds = pair.second;
+        int numNgb = ngbIds.size();
+        while (numNgb > 0) {
+            MyIDType bulletId = reqBatch[idx].a;
+            if (bulletId != bulletIdByMemo) Terminate("SIDM-SC-OVERLAP: bulletId(%u) != bulletIdByMemo(%u)",
+                                                      bulletId, bulletIdByMemo);
+            if (repBatch[idx]) {
+                MyIDType ngbId = reqBatch[idx].b;
+                scPltOverlapData ngbData = idPtlScOverlapMap[ngbId];
+                particle_data *target_dat;
+                if (ngbData.isBullet) target_dat = &Tp->P[ngbData.bullet];
+                else target_dat = get_Pp(ngbData.p, ngbData.shmrank);
+
+                double posdiff[3];
+                Tp->nearest_image_intpos_to_pos(target_dat->IntPos, curBulletIntPos, posdiff);
+                double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+                double dr = std::sqrt(dr2);
+
+                double veldiff[3];
+                veldiff[0] = bulletVel[0] - target_dat->Vel[0];
+                veldiff[1] = bulletVel[1] - target_dat->Vel[1];
+                veldiff[2] = bulletVel[2] - target_dat->Vel[2];
+                double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+                double vr = std::sqrt(vr2);
+                double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
+
+                double cdx_x = veldiff[0] / vr;
+                double cdx_y = veldiff[1] / vr;
+                double cdx_z = veldiff[2] / vr;
+                double cdz_x = cdx_x * costh - posdiff[0] / dr;
+                double cdz_y = cdx_y * costh - posdiff[1] / dr;
+                double cdz_z = cdx_z * costh - posdiff[2] / dr;
+                double ncd = std::sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+                if (ncd == 0) {
+                    printf("--- SIDM-OVERLAP: ncd==0, extremely rare...");
+                    cdz_x = 0;
+                    cdz_y = -cdx_z;
+                    cdz_z = cdx_y;
+                    ncd = sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+                }
+                cdz_x = cdz_x / ncd;
+                cdz_y = cdz_y / ncd;
+                cdz_z = cdz_z / ncd;
+                double cdy_x = cdz_y * cdx_z - cdz_z * cdx_y;
+                double cdy_y = cdz_z * cdx_x - cdz_x * cdx_z;
+                double cdy_z = cdz_x * cdx_y - cdz_y * cdx_x;
+                double costhp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+                double sinthp = std::sqrt(1. - costhp * costhp);
+                double phip = gsl_rng_uniform(random_generator) * 2.0 * 3.14159265358979;
+                double vhatbp_x = sinthp * std::cos(phip) * cdy_x + sinthp * std::sin(phip) * cdz_x + costhp * cdx_x;
+                double vhatbp_y = sinthp * std::cos(phip) * cdy_y + sinthp * std::sin(phip) * cdz_y + costhp * cdx_y;
+                double vhatbp_z = sinthp * std::cos(phip) * cdy_z + sinthp * std::sin(phip) * cdz_z + costhp * cdx_z;
+
+                double m1 = mass;
+                double m2 = mass;
+                double Delta = 0;
+                double clight = 299792.458;
+                double vbx = curBulletVel[0];
+                double vby = curBulletVel[1];
+                double vbz = curBulletVel[2];
+                double vtx = target_dat->Vel[0];
+                double vty = target_dat->Vel[1];
+                double vtz = target_dat->Vel[2];
+                double vcmx = 0.5 * (vbx + vtx);
+                double vcmy = 0.5 * (vby + vty);
+                double vcmz = 0.5 * (vbz + vtz);
+                double vrp = std::sqrt((4.0 * Delta * clight * clight + m1 * vr * vr) / m2);
+
+                curBulletVel[0] = m1 / m2 * vcmx + 0.5 * vrp * vhatbp_x;
+                curBulletVel[1] = m1 / m2 * vcmy + 0.5 * vrp * vhatbp_y;
+                curBulletVel[2] = m1 / m2 * vcmz + 0.5 * vrp * vhatbp_z;
+                target_dat->Vel[0] = m1 / m2 * vcmx - 0.5 * vrp * vhatbp_x;
+                target_dat->Vel[1] = m1 / m2 * vcmy - 0.5 * vrp * vhatbp_y;
+                target_dat->Vel[2] = m1 / m2 * vcmz - 0.5 * vrp * vhatbp_z;
+                totscat++;
+            }
+            numNgb--;
+            idx++;
+        }
+        for (int i = 0; i < 3; i++) bullet_dat->Vel[i] = curBulletVel[i];
+    }
+}
+
+void gwalk::sidmModOverlapAlgCalSc(std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
+                                   std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
+                                   long long &totProbGrt1, double fixed_sigma_m, bool useTimeDependentCrossSection) {
+
+    int size = D->NTask, rank = D->ThisTask;
+    MPI_Datatype MSG = makeMsgType();
+    std::vector<Msg> reqBatch;
+    for (auto &pair : scPrOverlapMemo) {
+        MyIDType &bulletId = pair.first;
+        std::unordered_set<MyIDType> &ngbIds = pair.second;
+        for (MyIDType &ngbId : ngbIds) {
+            reqBatch.push_back({CMD_TRY_SC_OVERLAP, bulletId, ngbId});
+        }
+    }
+
+    int nLocal = static_cast<int>(reqBatch.size());
+    std::vector<int> counts(size), displs(size);
+    MPI_Gather(&nLocal, 1, MPI_INT, counts.data(), 1, MPI_INT, 0, D->Communicator);
+    int *cntPtr  = (rank == 0) ? counts.data()  : nullptr;
+    int *dispPtr = (rank == 0) ? displs.data() : nullptr;
+
+    std::vector<Msg> allReq;
+    if (rank == 0) {
+        displs.resize(size);
+        int sumCounts = 0;
+        displs[0] = 0;
+        for (int i = 0; i < size; ++i) {
+            if (i) displs[i] = displs[i-1] + counts[i-1];
+            sumCounts += counts[i];
+        }
+        allReq.resize(sumCounts);
+    }
+
+    MPI_Gatherv(reqBatch.data(), nLocal, MSG, allReq.data(), cntPtr, dispPtr, MSG, 0, D->Communicator);
+
+    std::vector<int> allRep;
+    if (rank == 0) {
+        allRep.resize(allReq.size());
+        for (std::size_t i = 0; i < allReq.size(); ++i)
+            allRep[i] = insertSymOverlap(doneMemo, allReq[i].a, allReq[i].b);
+    }
+
+    std::vector<int> repBatch(nLocal);
+    MPI_Scatterv(allRep.data(), cntPtr, dispPtr, MPI_INT, repBatch.data(), nLocal, MPI_INT, 0, D->Communicator);
+
+    doScModOverlapSIDM(scPrOverlapMemo, idPtlScOverlapMap, totscat, reqBatch, repBatch);
+
+    MPI_Barrier(D->Communicator);
+    MPI_Type_free(&MSG);
+    if (rank == 0) doneMemo.clear();
+}
+
+void gwalk::sidm_mod_overlap_alg_stats(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM, double DesNumNgbSIDM,
+                                       double fixed_sigma_m, bool useTimeDependentCrossSection,
+                                       std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
+                                       std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap,
+                                       std::unordered_set<std::uint64_t> &idPtlPairOverlapMap) {
+#ifndef IDS_32BIT
+    Terminate("SIDM-SC-MOD-OVERLAP: IDS_32BIT is not defined");
+#endif
+
+    int rank = D->ThisTask;
+    MyFloat bulletVel[3];
+    for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
+
+    bool zero_ti = false;
+    int totNgb = vecNgbSIDM.size(), exptNgbN;
+    double adpFSLCur = 0;
+    if (DesNumNgbSIDM < totNgb) {
+        exptNgbN = DesNumNgbSIDM;
+        for (int cou = 0; cou < exptNgbN; cou++) {
+            ngbdata_sidm_grav *tmpTargetDat = &vecNgbSIDM[cou];
+            double posdiff[3];
+            Tp->nearest_image_intpos_to_pos(tmpTargetDat->IntPos, pdat.intpos, posdiff);
+            double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+            double dr = std::sqrt(dr2);
+            if (dr > adpFSLCur) adpFSLCur = dr;
+        }
+    } else {
+        exptNgbN = totNgb;
+        adpFSLCur = pdat.typicalDist;
+    }
+    std::vector<int> randList(exptNgbN);
+    get_rand_list(randList.data(), exptNgbN);
+    int timebin = pdat.timeBinGrav;
+    integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
+    if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
+
+    for (int n = 0; n < exptNgbN; n++) {
+        ngbdata_sidm_grav *target_dat = &vecNgbSIDM[randList[n]];
+
+        MyIDType particleID, partnerID;
+        if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE && target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+            particle_data *bullet_dat = &Tp->P[pdat.bullet];
+            particleID = bullet_dat->ID.get();
+            if (idPtlScOverlapMap.find(particleID) == idPtlScOverlapMap.end()) {
+                scPltOverlapData bulletData;
+                bulletData.isBullet = true;
+                bulletData.bullet = pdat.bullet;
+                idPtlScOverlapMap[particleID] = bulletData;
+            }
+            int shmrank = target_dat->shmrank;
+            int p = target_dat->p;
+            particle_data *partnerP = get_Pp(p, shmrank);
+            partnerID = partnerP->ID.get();
+            if (idPtlScOverlapMap.find(partnerID) == idPtlScOverlapMap.end()) {
+                scPltOverlapData ngbData;
+                ngbData.isBullet = false;
+                ngbData.shmrank = shmrank;
+                ngbData.p = p;
+                idPtlScOverlapMap[partnerID] = ngbData;
+            }
+        } else {
+            Terminate("--- SIDM-ALERT: not expected for this configuration, bullet: %d, partner: %d",
+                      pdat.parType, target_dat->p_type);
+        }
+
+        double posdiff[3];
+        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
+        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+        double eff_dist = adpFSLCur;
+        if (dr2 > eff_dist * eff_dist) continue;
+        double dr = std::sqrt(dr2);
+
+        double veldiff[3];
+        veldiff[0] = bulletVel[0] - target_dat->Vel[0];
+        veldiff[1] = bulletVel[1] - target_dat->Vel[1];
+        veldiff[2] = bulletVel[2] - target_dat->Vel[2];
+        double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+        double vr = std::sqrt(vr2);
+        double costh = (posdiff[0] * veldiff[0] + posdiff[1] * veldiff[1] + posdiff[2] * veldiff[2]) / (dr * vr);
+
+        double sigma_m_tot; // unit: cm^{2} * g^{-1}
+        if (useTimeDependentCrossSection) {
+            // from eq. A1 in https://arxiv.org/abs/2306.01830; by default, set sigma_m0 = 147.1, w_cs = 120.0
+            sigma_m_tot = sigmaViscosityCroSec(vr);
+        } else {
+            sigma_m_tot = fixed_sigma_m;    // fixed cross section
+        }
+
+        double cdx_x = veldiff[0] / vr;
+        double cdx_y = veldiff[1] / vr;
+        double cdx_z = veldiff[2] / vr;
+        double cdz_x = cdx_x * costh - posdiff[0] / dr;
+        double cdz_y = cdx_y * costh - posdiff[1] / dr;
+        double cdz_z = cdx_z * costh - posdiff[2] / dr;
+        double ncd = std::sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        if (ncd == 0) {
+            printf("--- SIDM: ncd==0, extremely rare...");
+            cdz_x = 0;
+            cdz_y = -cdx_z;
+            cdz_z = cdx_y;
+            ncd = sqrt(cdz_x * cdz_x + cdz_y * cdz_y + cdz_z * cdz_z);
+        }
+        cdz_x = cdz_x / ncd;
+        cdz_y = cdz_y / ncd;
+        cdz_z = cdz_z / ncd;
+        double cdy_x = cdz_y * cdx_z - cdz_z * cdx_y;
+        double cdy_y = cdz_z * cdx_x - cdz_x * cdx_z;
+        double cdy_z = cdz_x * cdx_y - cdz_y * cdx_x;
+        double costhp = 2.0 * gsl_rng_uniform(random_generator) - 1.0;
+        double sinthp = std::sqrt(1. - costhp * costhp);
+        double phip = gsl_rng_uniform(random_generator) * 2.0 * 3.14159265358979;
+        double vhatbp_x = sinthp * std::cos(phip) * cdy_x + sinthp * std::sin(phip) * cdz_x + costhp * cdx_x;
+        double vhatbp_y = sinthp * std::cos(phip) * cdy_y + sinthp * std::sin(phip) * cdz_y + costhp * cdx_y;
+        double vhatbp_z = sinthp * std::cos(phip) * cdy_z + sinthp * std::sin(phip) * cdz_z + costhp * cdx_z;
+
+//        double dt_sidm = All.TimeStep;
+        /*
+        double dt_sidm = ti_step * All.Timebase_interval;
+        if (dt_sidm == 0) dt_sidm = All.TimeStep;
+        else dt_sidm = std::min(dt_sidm, All.TimeStep);
+        */
+
+        double dt_sidm = ti_step * All.Timebase_interval;
+
+        double Probij =
+                sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+        Probij = Probij * get_Wij(adpFSLCur, dr);
+//            printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+        // consider half the probability
+//        if (gsl_rng_uniform(random_generator) > Probij / 2) continue;
+
+        double randgsl = gsl_rng_uniform(random_generator);
+
+        if (randgsl > Probij / 2) continue;
+
+        auto keyPrPtls = packIdsOverlapSc(particleID, partnerID);
+        if (!idPtlPairOverlapMap.insert(keyPrPtls).second) continue;
+        scPrOverlapMemo[particleID].insert(partnerID);
+    }
+}
+
+void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM, double DesNumNgbSIDM,
                                  double fixed_sigma_m, bool useTimeDependentCrossSection, int &totscat,
                                  long long &totProbGrt1, MPI_Datatype MSG) {
 #ifndef IDS_32BIT
@@ -1967,7 +2265,6 @@ void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &ve
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
         Probij = Probij * get_Wij(adpFSLCur, dr);
-        if (Probij > 1) totProbGrt1++;
 //            printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         // consider half the probability
 //        if (gsl_rng_uniform(random_generator) > Probij / 2) continue;
@@ -1975,6 +2272,7 @@ void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &ve
         double randgsl = gsl_rng_uniform(random_generator);
 
         if (randgsl > Probij / 2) continue;
+        if (Probij > 1) totProbGrt1++;
 
 //        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
 //               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
@@ -2511,7 +2809,6 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
         Probij = Probij * get_Wij(adpFSLCur, dr);
-        if (Probij > 1) totProbGrt1++;
 //            printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         // consider half the probability
 //        if (gsl_rng_uniform(random_generator) > Probij / 2) continue;
@@ -2519,6 +2816,7 @@ void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
         double randgsl = gsl_rng_uniform(random_generator);
 
         if (randgsl > Probij / 2) continue;
+        if (Probij > 1) totProbGrt1++;
 
 //        printf("SIDM-CHECK: Probij: %g, randgsl: %g, pdat.mass: %g, UnitMass_in_g: %g, UnitLength_in_cm: %g, vr: %g, dt_sidm: %g, totNgb: %d, rank: %d, pdat.bulletVel[0]: %f, pdat.bulletVel[1]: %f, pdat.bulletVel[2]: %f, target_dat->Vel[0]: %f, target_dat->Vel[1]: %f, target_dat->Vel[2]: %f, TypicalDist: %g\n",
 //               Probij, randgsl, pdat.mass, All.UnitMass_in_g, All.UnitLength_in_cm, vr, dt_sidm, totNgb, D->ThisTask,
@@ -3956,7 +4254,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double DesNumNgbSIDM = 120;
     // make sure avg. number of ngb > 38
     double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
-    bool useProbConstraint = false;          /* only implementation for Vogelsberger algorithm, overlap alg. not yet */
+    bool useProbConstraint = false;
     double MaxProbConstraint = 1;
     double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
     bool useTimeDependentCrossSection = false;          /* use time-dependent cross section */
@@ -4054,13 +4352,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     prepare_shared_memory_access();
 
-    MPI_Datatype MSG = MPI_DATATYPE_NULL;
-    if (!useVogelsAlg && useModOverlapAlg) {
-        MSG = makeMsgType();
-        if (D->ThisTask == 0) {
-            ownerLoop(D->NTask, MSG);
-        }
-    }
+    std::unordered_map<MyIDType, std::unordered_set<MyIDType>> scPrOverlapMemo;
+    std::unordered_map<MyIDType, scPltOverlapData> idPtlScOverlapMap;
+    std::unordered_set<std::uint64_t> idPtlPairOverlapMap;
 
     D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
     while(NumOnWorkStack > 0)  // repeat until we are out of work
@@ -4127,8 +4421,11 @@ void gwalk::grav_tree_sidm(int &totscat) {
                     }
                 } else {
                     if (useModOverlapAlg) {
-                        sidm_mod_overlap_alg(pdat, vecNgbSIDM, scatterMemo, DesNumNgbSIDM, fixed_sigma_m,
-                                             useTimeDependentCrossSection, totscat, totProbGrt1, MSG);
+//                        sidm_mod_overlap_alg(pdat, vecNgbSIDM, DesNumNgbSIDM, fixed_sigma_m,
+//                                             useTimeDependentCrossSection, totscat, totProbGrt1, MSG);
+                        sidm_mod_overlap_alg_stats(pdat, vecNgbSIDM, DesNumNgbSIDM, fixed_sigma_m,
+                                                   useTimeDependentCrossSection, scPrOverlapMemo, idPtlScOverlapMap,
+                                                   idPtlPairOverlapMap);
                     } else {
                         sidm_grav_scatter_kernel(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM,
                                                  totProbGrt1, DesNumNgbSIDM, fixed_sigma_m,
@@ -4169,16 +4466,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (!useVogelsAlg && useModOverlapAlg) {
-        if (D->ThisTask != 0) {
-            Msg done{CMD_DONE_P2, 0, 0};
-            MPI_Send(&done, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
-        }
-        MPI_Barrier(D->Communicator);
-        MPI_Type_free(&MSG);
-
-        if (D->ThisTask == 0) {
-            doneMemo.clear();
-        }
+        sidmModOverlapAlgCalSc(scPrOverlapMemo, idPtlScOverlapMap, totscat, totProbGrt1, fixed_sigma_m,
+                               useTimeDependentCrossSection);
     }
 
     MPI_Allreduce(MPI_IN_PLACE, &max_ncycles, 1, MPI_INT, MPI_MAX, D->Communicator);
