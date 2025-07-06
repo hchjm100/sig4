@@ -578,7 +578,8 @@ class gwalk : public gravtree<simparticles>
                                     double fixed_sigma_m, bool useTimeDependentCrossSection,
                                     std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
                                     std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap,
-                                    std::unordered_set<std::uint64_t> &idPtlPairOverlapMap);
+                                    std::unordered_set<std::uint64_t> &idPtlPairOverlapMap,
+                                    bool getTopExpeNByDisOverlap);
 
     void sidmModOverlapAlgCalSc(std::unordered_map<MyIDType, std::unordered_set<MyIDType>> &scPrOverlapMemo,
                                 std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
