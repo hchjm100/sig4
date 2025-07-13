@@ -137,6 +137,7 @@ class shmem
   void deal_with_gravity_node_request(char *message, int length, int source, int handle);
   void deal_with_sph_node_request(char *message, int length, int source, int handle, simparticles *Sp);
   void deal_with_sidm_node_request(char *message, int length, int source, int handle);
+  void update_fetch_ptl_sidm_request(char *message, int length);
 
   void prepare_offset_table(void *p, ptrdiff_t *&offset_tab);
   void inform_offset_table(void *p);

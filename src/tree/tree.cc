@@ -1031,6 +1031,7 @@ void tree<node, partset, point_data, foreign_point_data>::tree_fetch_foreign_nod
 
                   node_req_send[i].foreigntask = nop->OriginTask;
                   node_req_send[i].foreignnode = nop->OriginNode;
+                  node_req_send[i].ghost_rank = ghost_rank;
                 }
 
               /* now make the node request */

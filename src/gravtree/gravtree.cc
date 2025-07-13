@@ -131,66 +131,60 @@ void gravtree<partset>::set_mesh_factors(void)
 
 #endif
 
-template <typename partset>
-void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
+template<typename partset>
+void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_grav> &buf) {
+    if (buf.empty()) return;
 
-    int NTask = D->NTask;
+    struct ByGhostRank {
+        bool operator()(export_vel_sidm_grav const &a,
+                        export_vel_sidm_grav const &b) const { return a.ghost_rank < b.ghost_rank; }
+    };
 
-    std::vector<int> send_count(NTask, 0);
-    std::vector<int> send_offset(NTask, 0);
-    std::vector<int> recv_count(NTask, 0);
-    std::vector<int> recv_offset(NTask, 0);
+    std::sort(buf.begin(), buf.end(), ByGhostRank());
 
-    // Count number of particles to exchange per task
-    for (const auto &result : vecResExpFetchGrav) {
-        recv_count[result.foreigntask]++;
-    }
+    std::vector<MPI_Request> requests;
+    std::vector<node_update_fetch_sidm_req *> tmp_blocks;  // to free later
 
-    // Sort particles by task
-    std::sort(vecResExpFetchGrav.begin(), vecResExpFetchGrav.end(),
-              [](const export_vel_sidm_grav &a, const export_vel_sidm_grav &b) {
-                  return a.foreigntask < b.foreigntask;
-              });
+    std::size_t first = 0;
+    while (first < buf.size()) {
+        const int dst = buf[first].ghost_rank;
 
-    // Communicate counts
-    myMPI_Alltoall(recv_count.data(), 1, MPI_INT, send_count.data(), 1, MPI_INT, D->Communicator);
+        std::size_t last = first;
+        while (last < buf.size() && buf[last].ghost_rank == dst) ++last;
 
-    // Calculate offsets
-    int Nexport = 0;
-    for (int j = 0; j < NTask; j++) {
-        send_offset[j] = (j == 0) ? 0 : send_offset[j - 1] + send_count[j - 1];
-        recv_offset[j] = (j == 0) ? 0 : recv_offset[j - 1] + recv_count[j - 1];
-        Nexport += send_count[j];
-    }
+        const std::size_t nitems = last - first;
+        const std::size_t nbytes = nitems * sizeof(node_update_fetch_sidm_req);
 
-    // Temporary buffer for MPI exchange
-    std::vector<export_vel_sidm_grav> tmp_results(Nexport);
+        node_update_fetch_sidm_req *sendbuf = NULL;
+        sendbuf = static_cast<node_update_fetch_sidm_req *>(Mem.mymalloc_movable(&sendbuf, "SIDM_VEL_EXCH", nbytes));
 
-    // MPI exchange data
-    for (int ngrp = 1; ngrp < (1 << D->PTask); ngrp++) {
-        int recvTask = D->ThisTask ^ ngrp;
+        for (std::size_t i = 0; i < nitems; ++i) {
+            const export_vel_sidm_grav &s = buf[first + i];
+            node_update_fetch_sidm_req &t = sendbuf[i];
 
-        if (recvTask < NTask && (send_count[recvTask] > 0 || recv_count[recvTask] > 0)) {
-            myMPI_Sendrecv(&vecResExpFetchGrav[recv_offset[recvTask]],
-                           recv_count[recvTask] * sizeof(export_vel_sidm_grav), MPI_BYTE, recvTask, TAG_EX_VEL_SIDM,
-                           &tmp_results[send_offset[recvTask]],
-                           send_count[recvTask] * sizeof(export_vel_sidm_grav), MPI_BYTE, recvTask, TAG_EX_VEL_SIDM,
-                           D->Communicator, MPI_STATUS_IGNORE);
+            t.Vel[0] = s.Vel[0];
+            t.Vel[1] = s.Vel[1];
+            t.Vel[2] = s.Vel[2];
+            t.foreigntask = s.foreigntask;
+            t.shmrank = s.shmrank;
+            t.handle = s.handle;
+            t.p = s.p;
         }
+
+        MPI_Request req;
+        MPI_Isend(sendbuf, static_cast<int>(nbytes), MPI_BYTE, dst, TAG_FETCH_UPDATE_SIDM, MPI_COMM_WORLD, &req);
+
+        requests.push_back(req);
+        tmp_blocks.push_back(sendbuf);
+
+        first = last;
     }
 
-    // Update particle velocities
-    for (const auto &result : tmp_results) {
-        int shmrank = result.shmrank;
-        int handle = result.handle;
-        int p = result.p;
+    if (!requests.empty())
+        MPI_Waitall(static_cast<int>(requests.size()), &requests[0], MPI_STATUSES_IGNORE);
 
-        // todo: need to be fixed
-//        particle_data *ptr = (particle_data *) Shmem.get_Pp(shmrank, handle) + p;
-//        ptr->Vel[0] = result.Vel[0];
-//        ptr->Vel[1] = result.Vel[1];
-//        ptr->Vel[2] = result.Vel[2];
-    }
+    for (std::size_t i = 0; i < tmp_blocks.size(); ++i)
+        Mem.myfree(tmp_blocks[i]);
 }
 
 template<typename partset>

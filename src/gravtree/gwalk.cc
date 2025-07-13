@@ -122,7 +122,7 @@ inline void gwalk::sidm_grav_eval_pp_interaction(
             (pdat.intpos[2] == P->IntPos[2])) return;
 
         vecNgbSIDM.emplace_back(P->IntPos, P->Vel, P->getMass(), P->getType(), P->getTimeBinGrav(),
-                                NODE_TYPE_LOCAL_PARTICLE, 0, shmrank, 0, no);
+                                NODE_TYPE_LOCAL_PARTICLE, 0, shmrank, 0, no, 0, -1);
     }
     else if(jtype == NODE_TYPE_TREEPOINT_PARTICLE)
     {
@@ -144,7 +144,7 @@ inline void gwalk::sidm_grav_eval_pp_interaction(
             (pdat.intpos[2] == Pointp->IntPos[2])) return;
 
         vecNgbSIDM.emplace_back(Pointp->IntPos, Pointp->Vel, Pointp->Mass, Pointp->Type, Pointp->TimeBinGrav,
-                                NODE_TYPE_TREEPOINT_PARTICLE, Pointp->foreignTask, shmrank, 0, n);
+                                NODE_TYPE_TREEPOINT_PARTICLE, Pointp->foreignTask, shmrank, 0, n, 0, -1);
     }
     else /* a point that was fetched */
     {
@@ -167,7 +167,8 @@ inline void gwalk::sidm_grav_eval_pp_interaction(
 
         vecNgbSIDM.emplace_back(foreignpoint->IntPos, foreignpoint->Vel, foreignpoint->Mass, foreignpoint->Type,
                                 foreignpoint->TimeBinGrav, NODE_TYPE_FETCHED_PARTICLE, foreignpoint->foreigntask,
-                                foreignpoint->shmrank, foreignpoint->handle, foreignpoint->p);
+                                foreignpoint->shmrank, foreignpoint->handle, foreignpoint->p,
+                                foreignpoint->partnerID, foreignpoint->ghost_rank);
     }
 }
 
@@ -1429,7 +1430,8 @@ void gwalk::sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
 }
 
 void gwalk::doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, double &totSml, double &totProbConstraint,
-                                  double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1) {
+                                  double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1,
+                                  std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
     constexpr double PI = 3.14159265358979323846;
     constexpr double C_LIGHT = 299792.458;             // km s^-1
 
@@ -1532,7 +1534,16 @@ void gwalk::doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, doubl
             break;
         }
         case NODE_TYPE_FETCHED_PARTICLE:
-            Terminate("--- SIDM‑ALERT: fetched particle not expected (partner) in calScatterVogelsAlg");
+            export_vel_sidm_grav nwfet;
+            nwfet.Vel[0] = pVel[0];
+            nwfet.Vel[1] = pVel[1];
+            nwfet.Vel[2] = pVel[2];
+            nwfet.foreigntask = bullet.partnerScaData.foreigntask;
+            nwfet.shmrank = bullet.partnerScaData.shmrank;
+            nwfet.handle = bullet.partnerScaData.handle;
+            nwfet.p = bullet.partnerScaData.p;
+            nwfet.ghost_rank = bullet.partnerScaData.ghost_rank;
+            vecResExpFetchGrav.push_back(nwfet);
             break;
         case NODE_TYPE_TREEPOINT_PARTICLE:
             Terminate("--- SIDM‑ALERT: tree‑point particle not expected (partner) in calScatterVogelsAlg");
@@ -1589,7 +1600,8 @@ void gwalk::ownerLoop(int nRanks, MPI_Datatype MSG) {
 void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                 std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml,
                                 double &totProbConstraint, double &totDiffEgy, double &totDiffMtm,
-                                long long &totProbGrt1, bool allowMultiScatter, double tolerateMultiScFac) {
+                                long long &totProbGrt1, bool allowMultiScatter, double tolerateMultiScFac,
+                                std::vector<export_vel_sidm_grav> &vecResExpFetchGrav) {
 #ifndef IDS_32BIT
     Terminate("SIDM-SC: IDS_32BIT is not defined");
 #endif
@@ -1630,8 +1642,8 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
                 if (reply == 2) {
                     // first scattering
                     scatter_part_data curBulletInfo = itFindBullet->second;
-                    doMultiScatterByVogel(
-                            curBulletInfo, totscat, totSml, totProbConstraint, totDiffEgy, totDiffMtm, totProbGrt1);
+                    doMultiScatterByVogel(curBulletInfo, totscat, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
+                                          totProbGrt1, vecResExpFetchGrav);
                 } else if (reply == 1) {
                     // multi-scattering, generate a random number in [0,1)
                     double randgsl = gsl_rng_uniform(random_generator);
@@ -1644,8 +1656,8 @@ void gwalk::calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatt
                             MPI_Send(&multiMsg, 1, MSG, 0, TAG_SEND_PTL_SC_SIDM, D->Communicator);
                         }
                         scatter_part_data curBulletInfo = itFindBullet->second;
-                        doMultiScatterByVogel(
-                                curBulletInfo, totscat, totSml, totProbConstraint, totDiffEgy, totDiffMtm, totProbGrt1);
+                        doMultiScatterByVogel(curBulletInfo, totscat, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
+                                              totProbGrt1, vecResExpFetchGrav);
                     }
                 } else {
                     Terminate("--- SIDM‑ALERT: unlegal reply: %d", reply);
@@ -2502,14 +2514,57 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 if (probConstraint >= MaxProbConstraint) break;
             }
             if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
-                Terminate("--- SIDM-ALART: has fetched particle for ngb particle, not expected\n");
+                MyIDType particleID;
+                if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                    particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                    particleID = bullet_dat->ID.get();
+                } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                    Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is fetched ptl\n");
+                } else {
+                    Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
+                }
+
+                MyIDType partnerID = target_dat->partnerID;
+                auto it = scatterMemo.find(particleID);
+                if (it == scatterMemo.end()) {
+                    Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
+                              static_cast<unsigned long long>(particleID));
+                }
+                scatter_part_data &rec = it->second;
+                /* partner‑relationship flags */
+                rec.hasPartner = true;
+                rec.partnerID = partnerID;
+                /* ----  bullet side  ---- */
+                rec.setBulletData = true;
+                bulletScatterData &bullet = rec.bulletScaData;
+                bullet.bullet = pdat.bullet;
+                std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
+                std::copy_n(pdat.intpos, 3, bullet.bulletPos);
+                bullet.bulletMass = pdat.mass;
+                bullet.idx_pre = pdat.idx_pre;
+                bullet.parType = pdat.parType;
+                bullet.foreignTask = pdat.foreignTask;
+                bullet.probConstraint = probConstraint;
+                if (totProb > 1) bullet.probGrt1 = true;
+                else bullet.probGrt1 = false;
+                /* ----  partner side  ---- */
+                rec.setPartnerData = true;
+                partnerScatterData &partner = rec.partnerScaData;
+                std::copy_n(target_dat->IntPos, 3, partner.partnerPos);
+                std::copy_n(target_dat->Vel, 3, partner.partnerVel);
+                partner.p_type = target_dat->p_type;
+                partner.foreigntask = target_dat->foreigntask;
+                partner.shmrank = target_dat->shmrank;
+                partner.handle = target_dat->handle;
+                partner.p = target_dat->p;
+                partner.ghost_rank = target_dat->ghost_rank;
             } else if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
                 MyIDType particleID;
                 if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
                     particle_data *bullet_dat = &Tp->P[pdat.bullet];
                     particleID = bullet_dat->ID.get();
                 } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
-                    Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected\n");
+                    Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is local ptl\n");
                 } else {
                     Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
                 }
@@ -4478,7 +4533,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
         TIMER_START(CPU_SIDM_FETCH);
 
-        tree_fetch_foreign_nodes(FETCH_GRAVTREE);
+        tree_fetch_foreign_nodes(FETCH_SDIM);
 
         TIMER_STOP(CPU_SIDM_FETCH);
 
@@ -4495,7 +4550,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
-                            totProbGrt1, allowMultiScatter, tolerateMultiScFac);
+                            totProbGrt1, allowMultiScatter, tolerateMultiScFac, vecResExpFetchGrav);
     }
 
     if (!useVogelsAlg && useModOverlapAlg) {

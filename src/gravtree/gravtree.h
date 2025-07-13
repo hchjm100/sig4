@@ -151,6 +151,8 @@ struct foreign_gravpoint_data
   int shmrank;    /* corresponding local shared memory rank */
   int handle;
   int p;          /* this particle's position */
+  int ghost_rank;       /* ghost rank for fetched particle */
+  MyIDType partnerID;
 
 #if NSOFTCLASSES > 1
   unsigned char SofteningClass;
@@ -331,6 +333,7 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
         int shmrank;    /* corresponding local shared memory rank */
         int handle;
         int p;          /* this particle's position */
+        int ghost_rank;         /* ghost rank for fetched particle */
     };
 
     export_vel_sidm_grav *resultsExpVelSIDMGrav;
