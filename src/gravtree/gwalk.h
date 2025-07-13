@@ -88,7 +88,7 @@ class gwalk : public gravtree<simparticles>
     MyDouble mass;          /* particle mass */
     signed char timeBinGrav;
     double typicalDist;     /* force softening length or adaptive smoothing length */
-    int parType;            /* particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE ... */
+    int parType;            /* particle type, e.g. NODE_TYPE_LOCAL_PARTICLE, NODE_TYPE_TREEPOINT_PARTICLE */
     int foreignTask;
 
     int numngbSml;
@@ -302,11 +302,12 @@ class gwalk : public gravtree<simparticles>
   struct partnerScatterData {
       MyIntPosType partnerPos[3];
       MyFloat partnerVel[3];
-      int p_type;      // particle type
+      int p_type;      // particle type: NODE_TYPE_FETCHED_PARTICLE or NODE_TYPE_LOCAL_PARTICLE
       int foreigntask;
       int shmrank;    // corresponding local shared memory rank
       int handle;
       int p;          // this particle's position
+      int ghost_rank;         /* ghost rank for fetched particle */
   };
 
   /* use for Vogelsberger's algorithom */
@@ -337,18 +338,20 @@ class gwalk : public gravtree<simparticles>
         unsigned char Type;
         signed char TimeBinGrav;
 
-        int p_type;      /* particle type */
+        int p_type;      /* particle type: NODE_TYPE_FETCHED_PARTICLE or NODE_TYPE_LOCAL_PARTICLE */
         int foreigntask;
         int shmrank;    /* corresponding local shared memory rank */
         int handle;
         int p;          /* this particle's position */
+        MyIDType partnerID;
+        int ghost_rank;         /* ghost rank for fetched particle */
 
         // Constructor for LOCAL_PARTICLE, TREEPOINT_PARTICLE and FETCHED_PARTICLE
         ngbdata_sidm_grav(const MyIntPosType ip[3], const MyFloat v[3], MyDouble m,
                           unsigned char t, signed char tb, int p_t, int f_task,
-                          int s_rank, int hdl, int pp)
-                : Mass(m), Type(t), TimeBinGrav(tb), p_type(p_t),
-                  foreigntask(f_task), shmrank(s_rank), handle(hdl), p(pp)
+                          int s_rank, int hdl, int pp, MyIDType ngbID, int gt_rank)
+                : Mass(m), Type(t), TimeBinGrav(tb), p_type(p_t), foreigntask(f_task), shmrank(s_rank), handle(hdl),
+                p(pp), partnerID(ngbID), ghost_rank(gt_rank)
         {
             for (int i = 0; i < 3; ++i) {
                 IntPos[i] = ip[i];
@@ -602,7 +605,7 @@ class gwalk : public gravtree<simparticles>
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
                              double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1, bool allowMultiScatter,
-                             double tolerateMultiScFac);
+                             double tolerateMultiScFac, std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
     void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, bool useActivePtl);
 
@@ -653,7 +656,8 @@ class gwalk : public gravtree<simparticles>
     void ownerLoop(int nRanks, MPI_Datatype MSG);
 
     void doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, double &totSml, double &totProbConstraint,
-                               double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1);
+                               double &totDiffEgy, double &totDiffMtm, long long &totProbGrt1,
+                               std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
     template <typename T>
     inline double sq_norm3(const T (&v)[3])

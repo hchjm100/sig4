@@ -260,7 +260,17 @@ class tree
   {
     int foreigntask;
     int foreignnode;
+    int ghost_rank;
   };
+
+    struct node_update_fetch_sidm_req
+    {
+        MyFloat Vel[3];
+        int foreigntask;
+        int shmrank;        /* corresponding local shared memory rank */
+        int handle;
+        int p;              /* this particle's position */
+    };
 
   void prepare_shared_memory_access(void);
   void cleanup_shared_memory_access(void);

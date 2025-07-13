@@ -135,12 +135,16 @@ void shmem::shared_memory_handler(void)
         }
       else if(tag >= TAG_FETCH_SIDM && tag < TAG_FETCH_SIDM + MAX_TREE_INFOS) {        // fetch from sidm tree
           int handle = tag - TAG_FETCH_SIDM;
-          deal_with_sidm_node_request(message, length, source, handle);
+          deal_with_gravity_node_request(message, length, source, handle);
           Mem.myfree(message);
       }
-      else if(tag >= TAG_FETCH_SIDM_DENSITY && tag < TAG_FETCH_SIDM_DENSITY + MAX_TREE_INFOS) {
+      else if(tag >= TAG_FETCH_SIDM_DENSITY && tag < TAG_FETCH_SIDM_DENSITY + MAX_TREE_INFOS) {    // fetch from sidim density tree
           int handle = tag - TAG_FETCH_SIDM_DENSITY;
-          deal_with_sidm_node_request(message, length, source, handle);
+          deal_with_gravity_node_request(message, length, source, handle);
+          Mem.myfree(message);
+      }
+      else if(tag >= TAG_FETCH_UPDATE_SIDM && tag < TAG_FETCH_UPDATE_SIDM + MAX_TREE_INFOS) {      // update fetch ptl for SIDM
+          update_fetch_ptl_sidm_request(message, length);
           Mem.myfree(message);
       }
       else if(tag == TAG_KEY)  // request to terminate gracefully
@@ -520,10 +524,12 @@ void shmem::deal_with_gravity_node_request(char *message, int length, int source
               expoints->Type      = ptr->getType();
               expoints->OldAcc    = ptr->OldAcc;
 
-              expoints->foreigntask = Sim_ThisTask;
+              expoints->foreigntask = task;
               expoints->shmrank = shmrank;
               expoints->handle = handle;
               expoints->p = p;
+              expoints->ghost_rank = node_req_recv[i].ghost_rank;
+              expoints->partnerID = ptr->ID.get();
 
 #if NSOFTCLASSES > 1
               expoints->SofteningClass = ptr->getSofteningClass();
@@ -572,7 +578,7 @@ void shmem::deal_with_gravity_node_request(char *message, int length, int source
               expoints->Mass      = pointsp->Mass;
               expoints->Type      = pointsp->Type;
               expoints->OldAcc    = pointsp->OldAcc;
-              expoints->foreigntask = -1;  // todo: need to fix afterwards
+              expoints->foreigntask = -1;  // for current configuration, no need set for treepoint particle
 #if NSOFTCLASSES > 1
               expoints->SofteningClass = pointsp->SofteningClass;
 #endif
@@ -600,6 +606,17 @@ void shmem::deal_with_gravity_node_request(char *message, int length, int source
   Mem.myfree(exportbuf_nodes);
   Mem.myfree(exportbuf_points);
   Mem.myfree(node_info_recv);
+}
+
+void shmem::update_fetch_ptl_sidm_request(char *message, int length) {
+    // got the list of requested nodes
+    gtree::node_update_fetch_sidm_req *node_req_recv = (gtree::node_update_fetch_sidm_req *) message;
+    int nrecv = length / sizeof(gtree::node_update_fetch_sidm_req);
+    for (int i = 0; i < nrecv; i++) {
+        particle_data *ptr =
+                (particle_data *)get_Pp(node_req_recv[i].shmrank, node_req_recv[i].handle) + node_req_recv[i].p;
+        for (int j = 0; j < 3; j++) ptr->Vel[j] = node_req_recv[i].Vel[j];
+    }
 }
 
 void shmem::deal_with_sidm_node_request(char *message, int length, int source, int handle) {
