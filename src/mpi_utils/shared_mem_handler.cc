@@ -613,6 +613,9 @@ void shmem::update_fetch_ptl_sidm_request(char *message, int length) {
     gtree::node_update_fetch_sidm_req *node_req_recv = (gtree::node_update_fetch_sidm_req *) message;
     int nrecv = length / sizeof(gtree::node_update_fetch_sidm_req);
     for (int i = 0; i < nrecv; i++) {
+        if (!((particle_data *)get_Pp(node_req_recv[i].shmrank, node_req_recv[i].handle)))
+            Terminate("get_Pp nullptr: shmrank=%d handle=%d p=%d",
+                      node_req_recv[i].shmrank, node_req_recv[i].handle, node_req_recv[i].p);
         particle_data *ptr =
                 (particle_data *)get_Pp(node_req_recv[i].shmrank, node_req_recv[i].handle) + node_req_recv[i].p;
         for (int j = 0; j < 3; j++) ptr->Vel[j] = node_req_recv[i].Vel[j];

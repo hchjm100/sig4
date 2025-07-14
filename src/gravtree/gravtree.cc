@@ -133,63 +133,59 @@ void gravtree<partset>::set_mesh_factors(void)
 
 template<typename partset>
 void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_grav> &buf) {
-    if (buf.empty()) return;
-
-    struct ByGhostRank {
-        bool operator()(export_vel_sidm_grav const &a,
-                        export_vel_sidm_grav const &b) const { return a.ghost_rank < b.ghost_rank; }
-    };
-
-    std::sort(buf.begin(), buf.end(), ByGhostRank());
 
     std::vector<MPI_Request> requests;
     std::vector<node_update_fetch_sidm_req *> tmp_blocks;  // to free later
-    requests.reserve(buf.size());
-    tmp_blocks.reserve(buf.size());
 
-    std::size_t first = 0;
-    while (first < buf.size()) {
-        const int dst = buf[first].ghost_rank;
+    if (!buf.empty()) {
+        struct ByGhostRank {
+            bool operator()(export_vel_sidm_grav const &a,
+                            export_vel_sidm_grav const &b) const { return a.ghost_rank < b.ghost_rank; }
+        };
 
-        std::size_t last = first;
-        while (last < buf.size() && buf[last].ghost_rank == dst) ++last;
+        std::sort(buf.begin(), buf.end(), ByGhostRank());
 
-        const std::size_t nitems = last - first;
-        const std::size_t nbytes = nitems * sizeof(node_update_fetch_sidm_req);
+        requests.reserve(buf.size());
+        tmp_blocks.reserve(buf.size());
 
-        node_update_fetch_sidm_req *sendbuf = NULL;
-        sendbuf = static_cast<node_update_fetch_sidm_req *>(Mem.mymalloc("SIDM_VEL_EXCH", nbytes));
+        std::size_t first = 0;
+        while (first < buf.size()) {
+            const int dst = buf[first].ghost_rank;
 
-        for (std::size_t i = 0; i < nitems; ++i) {
-            const export_vel_sidm_grav &s = buf[first + i];
-            node_update_fetch_sidm_req &t = sendbuf[i];
+            std::size_t last = first;
+            while (last < buf.size() && buf[last].ghost_rank == dst) ++last;
 
-            t.Vel[0] = s.Vel[0];
-            t.Vel[1] = s.Vel[1];
-            t.Vel[2] = s.Vel[2];
-            t.foreigntask = s.foreigntask;
-            t.shmrank = s.shmrank;
-            t.handle = s.handle;
-            t.p = s.p;
-        }
+            const std::size_t nitems = last - first;
+            const std::size_t nbytes = nitems * sizeof(node_update_fetch_sidm_req);
 
-        MPI_Request req = MPI_REQUEST_NULL;
-        if (dst != D->ThisTask) {
-            MPI_Isend(sendbuf, static_cast<int>(nbytes), MPI_BYTE, dst, TAG_FETCH_UPDATE_SIDM, MPI_COMM_WORLD, &req);
+            node_update_fetch_sidm_req *sendbuf = NULL;
+            sendbuf = static_cast<node_update_fetch_sidm_req *>(Mem.mymalloc("SIDM_VEL_EXCH", nbytes));
+
+            for (std::size_t i = 0; i < nitems; ++i) {
+                const export_vel_sidm_grav &s = buf[first + i];
+                node_update_fetch_sidm_req &t = sendbuf[i];
+
+                t.Vel[0] = s.Vel[0];
+                t.Vel[1] = s.Vel[1];
+                t.Vel[2] = s.Vel[2];
+                t.foreigntask = s.foreigntask;
+                t.shmrank = s.shmrank;
+                t.handle = s.handle;
+                t.p = s.p;
+            }
+
+            MPI_Request req = MPI_REQUEST_NULL;
+            MPI_Isend(sendbuf, static_cast<int>(nbytes), MPI_BYTE, dst, TAG_FETCH_UPDATE_SIDM, MPI_COMM_WORLD,
+                      &req);
             requests.push_back(req);
             tmp_blocks.push_back(sendbuf);
-        }
-        else {
-            printf("SIDM-UPDATE-FETCHED-VEL: no expected situation, ghost rank(%d) == this task(%d)?\n", dst,
-                   D->ThisTask);
-            Mem.myfree(sendbuf);
+
+            first = last;
         }
 
-        first = last;
+        if (!requests.empty())
+            MPI_Waitall(static_cast<int>(requests.size()), &requests[0], MPI_STATUSES_IGNORE);
     }
-
-    if (!requests.empty())
-        MPI_Waitall(static_cast<int>(requests.size()), &requests[0], MPI_STATUSES_IGNORE);
 
     for (std::size_t i = 0; i < tmp_blocks.size(); ++i)
         Mem.myfree(tmp_blocks[i]);
