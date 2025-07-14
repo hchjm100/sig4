@@ -338,6 +338,15 @@ class gravtree : public tree<gravnode, partset, gravpoint_data, foreign_gravpoin
 
     export_vel_sidm_grav *resultsExpVelSIDMGrav;
 
+    struct node_update_fetch_sidm_req
+    {
+        MyFloat Vel[3];
+        int foreigntask;
+        int shmrank;        /* corresponding local shared memory rank */
+        int handle;
+        int p;              /* this particle's position */
+    };
+
   ewald_data PotTaylor;
   int num_layers = 0;
 

@@ -549,7 +549,8 @@ class gwalk : public gravtree<simparticles>
             const pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed, int &expcount);
 
     inline void sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode, int committed,
-                                     std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+                                     std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                     std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap);
 
     inline void sidm_gwalk_open_node2(
             gravnode *nop, int mintopleafnode, int committed, std::vector<int> &cands, int &npnz, int &totngbn,
@@ -560,7 +561,8 @@ class gwalk : public gravtree<simparticles>
     void grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                                 int committed, int &expcount);
   void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
-                      int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+                      int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                      std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap);
 
     void sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int mintopleafnode, int committed,
                          std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
@@ -625,7 +627,13 @@ class gwalk : public gravtree<simparticles>
     inline void eval_pre_pp_interaction(const pinfo &pdat, const int no, const char jtype, int no_task, int &expcount);
 
     inline void sidm_grav_eval_pp_interaction(pinfo &pdat, const int no, const char jtype, int no_task,
-                                              std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
+                                              std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                              std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>>
+                                              &bulletWithFetchedNgbsMap);
+
+    inline void addBulletIDWithFetchedOrSpaceLmt(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                                 std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>>
+                                                 &bulletWithFetchedNgbsMap);
 
     inline void sidm_grav_eval_pp_interaction2(
             const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,

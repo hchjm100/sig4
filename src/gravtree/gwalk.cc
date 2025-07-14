@@ -74,11 +74,11 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
             continue;
         if (locpd.parType == NODE_TYPE_LOCAL_PARTICLE) {
             vecNgbSIDM.emplace_back(locpd.intpos, locpd.bulletVel, locpd.mass, locpd.Type, locpd.timeBinGrav,
-                                    NODE_TYPE_LOCAL_PARTICLE, 0, Shmem.Island_ThisTask, 0, locpd.bullet);
+                                    NODE_TYPE_LOCAL_PARTICLE, 0, Shmem.Island_ThisTask, 0, locpd.bullet, 0, -1);
         } else if (locpd.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
             int n = no - ImportedNodeOffset;
             vecNgbSIDM.emplace_back(locpd.intpos, locpd.bulletVel, locpd.mass, locpd.Type, locpd.timeBinGrav,
-                                    NODE_TYPE_TREEPOINT_PARTICLE, locpd.foreignTask, Shmem.Island_ThisTask, 0, n);
+                                    NODE_TYPE_TREEPOINT_PARTICLE, locpd.foreignTask, Shmem.Island_ThisTask, 0, n, 0, -1);
         } else {
             Terminate("SIDM-CHECK: Shouldn't have NODE_TYPE_FETCHED_PARTICLE: %d", locpd.parType);
         }
@@ -96,7 +96,8 @@ inline void gwalk::sidm_grav_eval_pp_interaction2(
 }
 
 inline void gwalk::sidm_grav_eval_pp_interaction(
-        pinfo &pdat, const int no, const char jtype, int shmrank, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
+        pinfo &pdat, const int no, const char jtype, int shmrank, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+        std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap) {
 
     if (vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV) {
 //        Terminate("SIDM-Grav: vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV");
@@ -123,9 +124,18 @@ inline void gwalk::sidm_grav_eval_pp_interaction(
 
         vecNgbSIDM.emplace_back(P->IntPos, P->Vel, P->getMass(), P->getType(), P->getTimeBinGrav(),
                                 NODE_TYPE_LOCAL_PARTICLE, 0, shmrank, 0, no, 0, -1);
+
+        particle_data *bullet_dat = &Tp->P[pdat.bullet];
+        MyIDType bulletID = bullet_dat->ID.get();
+        auto it = bulletWithFetchedNgbsMap.find(bulletID);
+        if (it != bulletWithFetchedNgbsMap.end()) {
+            it->second.emplace_back(P->IntPos, P->Vel, P->getMass(), P->getType(), P->getTimeBinGrav(),
+                                 NODE_TYPE_LOCAL_PARTICLE, 0, shmrank, 0, no, 0, -1);
+        }
     }
     else if(jtype == NODE_TYPE_TREEPOINT_PARTICLE)
     {
+        // in current configuration, no treepoint particle -> omit this case
         int n = no - ImportedNodeOffset;
         gravpoint_data *Pointp = get_pointsp(n, shmrank);
 
@@ -169,6 +179,16 @@ inline void gwalk::sidm_grav_eval_pp_interaction(
                                 foreignpoint->TimeBinGrav, NODE_TYPE_FETCHED_PARTICLE, foreignpoint->foreigntask,
                                 foreignpoint->shmrank, foreignpoint->handle, foreignpoint->p,
                                 foreignpoint->partnerID, foreignpoint->ghost_rank);
+
+        particle_data *bullet_dat = &Tp->P[pdat.bullet];
+        MyIDType bulletID = bullet_dat->ID.get();
+        auto it = bulletWithFetchedNgbsMap.find(bulletID);
+        if (it != bulletWithFetchedNgbsMap.end()) {
+            it->second.emplace_back(foreignpoint->IntPos, foreignpoint->Vel, foreignpoint->Mass, foreignpoint->Type,
+                                    foreignpoint->TimeBinGrav, NODE_TYPE_FETCHED_PARTICLE, foreignpoint->foreigntask,
+                                    foreignpoint->shmrank, foreignpoint->handle, foreignpoint->p,
+                                    foreignpoint->partnerID, foreignpoint->ghost_rank);
+        }
     }
 }
 
@@ -820,7 +840,9 @@ inline void gwalk::sidm_gwalk_open_node2(
 }
 
 inline void gwalk::sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode *nop, int mintopleafnode,
-                                        int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
+                                        int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                        std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>>
+                                        &bulletWithFetchedNgbsMap) {
     /* open node */
     int p                 = nop->nextnode;
     unsigned char shmrank = nop->nextnode_shmrank;
@@ -882,7 +904,8 @@ inline void gwalk::sidm_gwalk_open_node(pinfo &pdat, int i, char ptype, gravnode
                     EndOfTreePoints, EndOfForeignNodes, shmrank);
         }
 
-        sidm_walk_grav(pdat, i, p, ptype, type, shmrank, mintopleafnode, committed, vecNgbSIDM);
+        sidm_walk_grav(pdat, i, p, ptype, type, shmrank, mintopleafnode, committed, vecNgbSIDM,
+                       bulletWithFetchedNgbsMap);
 
         p       = next;
         shmrank = next_shmrank;
@@ -1112,11 +1135,25 @@ void gwalk::sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int min
     }
 }
 
+inline void gwalk::addBulletIDWithFetchedOrSpaceLmt(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                                                    std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>>
+                                                    &bulletWithFetchedNgbsMap) {
+    particle_data *bullet_dat = &Tp->P[pdat.bullet];
+    MyIDType bulletID = bullet_dat->ID.get();
+    auto it = bulletWithFetchedNgbsMap.find(bulletID);
+    if (it == bulletWithFetchedNgbsMap.end()) {
+        std::vector<ngbdata_sidm_grav> nwNgbVec;
+        nwNgbVec.assign(vecNgbSIDM.begin(), vecNgbSIDM.end());
+        bulletWithFetchedNgbsMap[bulletID] = nwNgbVec;
+    }
+}
+
 void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank,
-                           int mintopleafnode, int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM) {
+                           int mintopleafnode, int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+                           std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap) {
     if(no_type <= NODE_TYPE_FETCHED_PARTICLE)  // we are interacting with a particle
     {
-        sidm_grav_eval_pp_interaction(pdat, no, no_type, shmrank, vecNgbSIDM);
+        sidm_grav_eval_pp_interaction(pdat, no, no_type, shmrank, vecNgbSIDM, bulletWithFetchedNgbsMap);
     }
     else  // we are interacting with a node
     {
@@ -1147,6 +1184,8 @@ void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type,
                     tree_add_to_fetch_stack(nop, no, shmrank);  // will only add unique copies
 
                     tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
+
+                    addBulletIDWithFetchedOrSpaceLmt(pdat, vecNgbSIDM, bulletWithFetchedNgbsMap);
                 }
             }
             else
@@ -1155,12 +1194,14 @@ void gwalk::sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type,
                         std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack), MaxOnFetchStack - NumOnFetchStack);
 
                 if(min_buffer_space >= committed + 8 * TREE_NUM_BEFORE_NODESPLIT)
-                    sidm_gwalk_open_node(
-                            pdat, i, ptype, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT, vecNgbSIDM);
+                    sidm_gwalk_open_node(pdat, i, ptype, nop, mintopleafnode, committed + 8 * TREE_NUM_BEFORE_NODESPLIT,
+                                         vecNgbSIDM, bulletWithFetchedNgbsMap);
                 else {
 //                    D->mpi_printf("SIDM-Grav: min_buffer_space(%d) < committed(%d) + 8 * TREE_NUM_BEFORE_NODESPLIT(%d)\n",
 //                              min_buffer_space, committed, TREE_NUM_BEFORE_NODESPLIT);
                     tree_add_to_work_stack(i, no, shmrank, mintopleafnode);
+
+                    addBulletIDWithFetchedOrSpaceLmt(pdat, vecNgbSIDM, bulletWithFetchedNgbsMap);
                 }
             }
         }
@@ -4444,6 +4485,11 @@ void gwalk::grav_tree_sidm(int &totscat) {
     std::unordered_map<MyIDType, scPltOverlapData> idPtlScOverlapMap;
     std::unordered_set<std::uint64_t> idPtlPairOverlapMap;
 
+    std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> bulletWithFetchedNgbsMap;
+    bulletWithFetchedNgbsMap.reserve(NumOnWorkStack);
+    std::unordered_map<MyIDType, int> bulletIDToIdxMap;
+    bulletIDToIdxMap.reserve(NumOnWorkStack);
+
     D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
     while(NumOnWorkStack > 0)  // repeat until we are out of work
     {
@@ -4477,8 +4523,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
                 if(no == MaxPart)
                 {
                     // we have a pristine particle that's processed for the first time
-                    sidm_walk_grav(
-                            pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed, vecNgbSIDM);
+                    sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed,
+                                   vecNgbSIDM, bulletWithFetchedNgbsMap);
                 }
                 else
                 {
@@ -4490,19 +4536,28 @@ void gwalk::grav_tree_sidm(int &totscat) {
                         Terminate("SIDM-SCA: item=%d:  no=%d  now we should be able to open it!", item, no);
                     }
                     else {
-                        sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed, vecNgbSIDM);
+                        sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed, vecNgbSIDM,
+                                             bulletWithFetchedNgbsMap);
                     }
                 }
 
                 int nngbloc = vecNgbSIDM.size();
+                particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                MyIDType bulletID = bullet_dat->ID.get();
+                bulletIDToIdxMap.emplace(bulletID, target);
                 if (nngbloc > 0) {
-                    npnz++;
-                    totngbn += nngbloc;
+                    if (bulletWithFetchedNgbsMap.find(bulletID) == bulletWithFetchedNgbsMap.end()) {
+                        npnz++;
+                        totngbn += nngbloc;
+                    }
                 }
                 if (useVogelsAlg) {
                     if (useModifiedVogelsAlg) {
-                        sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint, MaxProbConstraint,
-                                                  DesNumNgbSIDM, fixed_sigma_m, useTimeDependentCrossSection);
+                        if (bulletWithFetchedNgbsMap.find(bulletID) == bulletWithFetchedNgbsMap.end()) {
+                            sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint,
+                                                      MaxProbConstraint, DesNumNgbSIDM, fixed_sigma_m,
+                                                      useTimeDependentCrossSection);
+                        }
                     } else {
                         // outdated, no use
                         sidm_scat_vogelsberger(pdat, totscat, vecResTreePGra, vecResExpFetchGrav, vecNgbSIDM);
@@ -4549,6 +4604,18 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
+        for (const auto &kv: bulletWithFetchedNgbsMap) {
+            MyIDType bulletID = kv.first;
+            const std::vector<ngbdata_sidm_grav> &ngbs = kv.second;
+            npnz++;
+            totngbn += ngbs.size();
+            pinfo pdat;
+            int ptype = get_pinfo(bulletIDToIdxMap[bulletID], pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav,
+                                  totNumAdpFSLGrav, totNumFSLGrav);
+            sidm_scat_modified_vogels(pdat, ngbs, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM,
+                                      fixed_sigma_m, useTimeDependentCrossSection);
+        }
+
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
                             totProbGrt1, allowMultiScatter, tolerateMultiScFac, vecResExpFetchGrav);
     }
