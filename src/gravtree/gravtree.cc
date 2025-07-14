@@ -144,6 +144,8 @@ void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_gr
 
     std::vector<MPI_Request> requests;
     std::vector<node_update_fetch_sidm_req *> tmp_blocks;  // to free later
+    requests.reserve(buf.size());
+    tmp_blocks.reserve(buf.size());
 
     std::size_t first = 0;
     while (first < buf.size()) {
@@ -156,7 +158,7 @@ void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_gr
         const std::size_t nbytes = nitems * sizeof(node_update_fetch_sidm_req);
 
         node_update_fetch_sidm_req *sendbuf = NULL;
-        sendbuf = static_cast<node_update_fetch_sidm_req *>(Mem.mymalloc_movable(&sendbuf, "SIDM_VEL_EXCH", nbytes));
+        sendbuf = static_cast<node_update_fetch_sidm_req *>(Mem.mymalloc("SIDM_VEL_EXCH", nbytes));
 
         for (std::size_t i = 0; i < nitems; ++i) {
             const export_vel_sidm_grav &s = buf[first + i];
@@ -171,11 +173,17 @@ void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_gr
             t.p = s.p;
         }
 
-        MPI_Request req;
-        MPI_Isend(sendbuf, static_cast<int>(nbytes), MPI_BYTE, dst, TAG_FETCH_UPDATE_SIDM, MPI_COMM_WORLD, &req);
-
-        requests.push_back(req);
-        tmp_blocks.push_back(sendbuf);
+        MPI_Request req = MPI_REQUEST_NULL;
+        if (dst != D->ThisTask) {
+            MPI_Isend(sendbuf, static_cast<int>(nbytes), MPI_BYTE, dst, TAG_FETCH_UPDATE_SIDM, MPI_COMM_WORLD, &req);
+            requests.push_back(req);
+            tmp_blocks.push_back(sendbuf);
+        }
+        else {
+            printf("SIDM-UPDATE-FETCHED-VEL: no expected situation, ghost rank(%d) == this task(%d)?\n", dst,
+                   D->ThisTask);
+            Mem.myfree(sendbuf);
+        }
 
         first = last;
     }
