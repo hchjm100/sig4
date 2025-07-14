@@ -4604,9 +4604,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
     }
 
     if (useVogelsAlg && useModifiedVogelsAlg) {
-        for (const auto &kv: bulletWithFetchedNgbsMap) {
+        for (auto &kv: bulletWithFetchedNgbsMap) {
             MyIDType bulletID = kv.first;
-            const std::vector<ngbdata_sidm_grav> &ngbs = kv.second;
+            std::vector<ngbdata_sidm_grav> &ngbs = kv.second;
             npnz++;
             totngbn += ngbs.size();
             pinfo pdat;
@@ -4665,6 +4665,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     sumup_large_ints(1, &nfetloc, &glob_expcount, D->Communicator);
     D->mpi_printf("SIDM: number of sending exchange vel particle for fetching: %lld\n", glob_expcount);
     scatter_exchange_vel_grav(vecResExpFetchGrav);
+    MPI_Barrier(D->Communicator);
     double t6 = Logs.second();
     D->mpi_printf("SIDM: exporting fetched particles are done which took %g sec\n", Logs.timediff(t5, t6));
 
