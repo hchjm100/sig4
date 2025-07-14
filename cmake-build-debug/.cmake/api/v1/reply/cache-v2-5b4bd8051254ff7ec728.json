@@ -55,7 +55,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug"
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug"
 		},
 		{
 			"name" : "CMAKE_CACHE_MAJOR_VERSION",
@@ -154,7 +154,7 @@
 					"value" : "CXX compiler"
 				}
 			],
-			"type" : "STRING",
+			"type" : "FILEPATH",
 			"value" : "/usr/local/opt/llvm/bin/clang++"
 		},
 		{
@@ -298,7 +298,7 @@
 					"value" : "C compiler"
 				}
 			],
-			"type" : "STRING",
+			"type" : "FILEPATH",
 			"value" : "/usr/local/opt/llvm/bin/clang"
 		},
 		{
@@ -538,22 +538,6 @@
 			"value" : ""
 		},
 		{
-			"name" : "CMAKE_EXPORT_BUILD_DATABASE",
-			"properties" : 
-			[
-				{
-					"name" : "ADVANCED",
-					"value" : "1"
-				},
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enable/Disable output of build database during the build."
-				}
-			],
-			"type" : "BOOL",
-			"value" : ""
-		},
-		{
 			"name" : "CMAKE_EXPORT_COMPILE_COMMANDS",
 			"properties" : 
 			[
@@ -591,7 +575,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/pkgRedirects"
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/pkgRedirects"
 		},
 		{
 			"name" : "CMAKE_GENERATOR",
@@ -603,7 +587,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "Ninja"
+			"value" : "Unix Makefiles"
 		},
 		{
 			"name" : "CMAKE_GENERATOR_INSTANCE",
@@ -651,7 +635,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera"
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4"
 		},
 		{
 			"name" : "CMAKE_INSTALL_NAME_TOOL",
@@ -702,12 +686,16 @@
 			"properties" : 
 			[
 				{
+					"name" : "ADVANCED",
+					"value" : "1"
+				},
+				{
 					"name" : "HELPSTRING",
-					"value" : "No help, variable specified on the command line."
+					"value" : "Path to a program."
 				}
 			],
-			"type" : "UNINITIALIZED",
-			"value" : "/Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja"
+			"type" : "FILEPATH",
+			"value" : "/usr/bin/make"
 		},
 		{
 			"name" : "CMAKE_MODULE_LINKER_FLAGS",
@@ -883,7 +871,7 @@
 				}
 			],
 			"type" : "PATH",
-			"value" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk"
+			"value" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
 		},
 		{
 			"name" : "CMAKE_PLATFORM_INFO_INITIALIZED",
@@ -2063,7 +2051,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug"
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug"
 		},
 		{
 			"name" : "SIDM_g4_hiera_IS_TOP_LEVEL",
@@ -2087,7 +2075,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera"
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4"
 		},
 		{
 			"name" : "__pkg_config_arguments_GSL",
@@ -2159,7 +2147,7 @@
 				}
 			],
 			"type" : "FILEPATH",
-			"value" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/libm.tbd"
+			"value" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/libm.tbd"
 		},
 		{
 			"name" : "prefix_result",

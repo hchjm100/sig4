@@ -4,495 +4,10 @@ events:
   -
     kind: "message-v1"
     backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineSystem.cmake:205 (message)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      The system is: Darwin - 24.3.0 - x86_64
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
-      Compiler: /usr/local/opt/llvm/bin/clang 
-      Build flags: 
-      Id flags:  
-      
-      The output was:
-      0
-      
-      
-      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
-      
-      The C compiler identification is Clang, found in:
-        /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/3.30.5/CompilerIdC/a.out
-      
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
-      Compiler: /usr/local/opt/llvm/bin/clang++ 
-      Build flags: 
-      Id flags:  
-      
-      The output was:
-      0
-      
-      
-      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
-      
-      The CXX compiler identification is Clang, found in:
-        /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/3.30.5/CompilerIdCXX/a.out
-      
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    checks:
-      - "Detecting C compiler ABI info"
-    directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub"
-    cmakeVariables:
-      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
-      CMAKE_OSX_ARCHITECTURES: ""
-      CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk"
-    buildResult:
-      variable: "CMAKE_C_ABI_COMPILED"
-      cached: true
-      stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub'
-        
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_3554c
-        [1/2] /usr/local/opt/llvm/bin/clang   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -fcolor-diagnostics   -v -Wl,-v -MD -MT CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCCompilerABI.c
-        Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.3.0
-        Thread model: posix
-        InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
-        Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
-        System configuration file directory: /usr/local/etc/clang
-        User configuration file directory: /Users/sanghaoyu/.config/clang
-        clang: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
-         (in-process)
-         "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.2 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -x c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCCompilerABI.c
-        clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.3.0
-        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include"
-        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/Library/Frameworks"
-        #include "..." search starts here:
-        #include <...> search starts here:
-         /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include
-         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include
-         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks (framework directory)
-        End of search list.
-        [2/2] : && /usr/local/opt/llvm/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -o cmTC_3554c   && :
-        Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.3.0
-        Thread model: posix
-        InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
-        Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
-        System configuration file directory: /usr/local/etc/clang
-        User configuration file directory: /Users/sanghaoyu/.config/clang
-         "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.2 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_3554c -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a
-        @(#)PROGRAM:ld PROJECT:ld-1115.7.3
-        BUILD 23:50:35 Dec  5 2024
-        configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
-        will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
-        LTO support using: LLVM version 19.1.7 (static support for 29, runtime is 29)
-        TAPI support using: Apple TAPI version 16.0.0 (tapi-1600.0.11.9)
-        Library search paths:
-        	/usr/local/opt/libomp/lib
-        	/usr/local/opt/gsl/lib
-        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib
-        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift
-        Framework search paths:
-        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks
-        
-      exitCode: 0
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:113 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Effective list of requested architectures (possibly empty)  : ""
-      Effective list of architectures found in the ABI info binary: "x86_64"
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:182 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Parsed C implicit include dir info: rv=done
-        found start of include info
-        found start of implicit include info
-          add: [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-          add: [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-        end of search list found
-        collapse include dir [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include] ==> [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        collapse include dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-        implicit include dirs: [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-      
-      
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Parsed C implicit link information:
-        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
-        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
-        ignore line: [Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub']
-        ignore line: []
-        ignore line: [Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_3554c]
-        ignore line: [[1/2] /usr/local/opt/llvm/bin/clang   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -fcolor-diagnostics   -v -Wl -v -MD -MT CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCCompilerABI.c]
-        ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.3.0]
-        ignore line: [Thread model: posix]
-        ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
-        ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
-        ignore line: [System configuration file directory: /usr/local/etc/clang]
-        ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        ignore line: [clang: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
-        ignore line: [ (in-process)]
-        ignore line: [ "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.2 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-SZ8hub -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -x c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCCompilerABI.c]
-        ignore line: [clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.3.0]
-        ignore line: [ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include"]
-        ignore line: [ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/Library/Frameworks"]
-        ignore line: [#include "..." search starts here:]
-        ignore line: [#include <...> search starts here:]
-        ignore line: [ /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        ignore line: [ /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-        ignore line: [ /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks (framework directory)]
-        ignore line: [End of search list.]
-        ignore line: [[2/2] : && /usr/local/opt/llvm/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -Wl -search_paths_first -Wl -headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl -v CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -o cmTC_3554c   && :]
-        ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.3.0]
-        ignore line: [Thread model: posix]
-        ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
-        ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
-        ignore line: [System configuration file directory: /usr/local/etc/clang]
-        ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        link line: [ "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.2 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_3554c -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-          arg [/usr/bin/ld] ==> ignore
-          arg [-demangle] ==> ignore
-          arg [-lto_library] ==> ignore, skip following value
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib] ==> skip value of -lto_library
-          arg [-dynamic] ==> ignore
-          arg [-arch] ==> ignore
-          arg [x86_64] ==> ignore
-          arg [-platform_version] ==> ignore
-          arg [macos] ==> ignore
-          arg [15.0.0] ==> ignore
-          arg [15.2] ==> ignore
-          arg [-syslibroot] ==> ignore
-          arg [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk] ==> ignore
-          arg [-mllvm] ==> ignore
-          arg [-enable-linkonceodr-outlining] ==> ignore
-          arg [-o] ==> ignore
-          arg [cmTC_3554c] ==> ignore
-          arg [-L/usr/local/opt/libomp/lib] ==> dir [/usr/local/opt/libomp/lib]
-          arg [-L/usr/local/opt/gsl/lib] ==> dir [/usr/local/opt/gsl/lib]
-          arg [-search_paths_first] ==> ignore
-          arg [-headerpad_max_install_names] ==> ignore
-          arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_3554c.dir/CMakeCCompilerABI.c.o] ==> ignore
-          arg [-lSystem] ==> lib [System]
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a] ==> lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-        linker tool for 'C': /usr/bin/ld
-        Library search paths: [;/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift]
-        Framework search paths: [;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks]
-        remove lib [System]
-        remove lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-        collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
-        collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
-        collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib]
-        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift]
-        collapse framework dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks]
-        implicit libs: []
-        implicit objs: []
-        implicit dirs: [/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift]
-        implicit fwks: [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks]
-      
-      
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Running the C compiler's linker: "/usr/bin/ld" "-v"
-      @(#)PROGRAM:ld PROJECT:ld-1115.7.3
-      BUILD 23:50:35 Dec  5 2024
-      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
-      will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
-      LTO support using: LLVM version 16.0.0 (static support for 29, runtime is 29)
-      TAPI support using: Apple TAPI version 16.0.0 (tapi-1600.0.11.9)
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    checks:
-      - "Detecting CXX compiler ABI info"
-    directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz"
-    cmakeVariables:
-      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
-      CMAKE_CXX_FLAGS: ""
-      CMAKE_CXX_FLAGS_DEBUG: "-g"
-      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
-      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
-      CMAKE_OSX_ARCHITECTURES: ""
-      CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk"
-    buildResult:
-      variable: "CMAKE_CXX_ABI_COMPILED"
-      cached: true
-      stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz'
-        
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_054e7
-        [1/2] /usr/local/opt/llvm/bin/clang++   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -fcolor-diagnostics   -v -Wl,-v -MD -MT CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCXXCompilerABI.cpp
-        Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.3.0
-        Thread model: posix
-        InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
-        Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
-        System configuration file directory: /usr/local/etc/clang
-        User configuration file directory: /Users/sanghaoyu/.config/clang
-        clang++: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
-         (in-process)
-         "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.2 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1 -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -x c++ /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCXXCompilerABI.cpp
-        clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.3.0
-        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include"
-        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/Library/Frameworks"
-        #include "..." search starts here:
-        #include <...> search starts here:
-         /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1
-         /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include
-         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include
-         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks (framework directory)
-        End of search list.
-        [2/2] : && /usr/local/opt/llvm/bin/clang++ -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_054e7   && :
-        Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.3.0
-        Thread model: posix
-        InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
-        Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
-        System configuration file directory: /usr/local/etc/clang
-        User configuration file directory: /Users/sanghaoyu/.config/clang
-         "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.2 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_054e7 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a
-        @(#)PROGRAM:ld PROJECT:ld-1115.7.3
-        BUILD 23:50:35 Dec  5 2024
-        configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
-        will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
-        LTO support using: LLVM version 19.1.7 (static support for 29, runtime is 29)
-        TAPI support using: Apple TAPI version 16.0.0 (tapi-1600.0.11.9)
-        Library search paths:
-        	/usr/local/opt/libomp/lib
-        	/usr/local/opt/gsl/lib
-        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib
-        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift
-        Framework search paths:
-        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks
-        
-      exitCode: 0
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:113 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Effective list of requested architectures (possibly empty)  : ""
-      Effective list of architectures found in the ABI info binary: "x86_64"
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:182 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Parsed CXX implicit include dir info: rv=done
-        found start of include info
-        found start of implicit include info
-          add: [/usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1]
-          add: [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-          add: [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-        end of search list found
-        collapse include dir [/usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1] ==> [/usr/local/Cellar/llvm/19.1.7_1/include/c++/v1]
-        collapse include dir [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include] ==> [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        collapse include dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-        implicit include dirs: [/usr/local/Cellar/llvm/19.1.7_1/include/c++/v1;/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-      
-      
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Parsed CXX implicit link information:
-        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
-        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
-        ignore line: [Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz']
-        ignore line: []
-        ignore line: [Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_054e7]
-        ignore line: [[1/2] /usr/local/opt/llvm/bin/clang++   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -fcolor-diagnostics   -v -Wl -v -MD -MT CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCXXCompilerABI.cpp]
-        ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.3.0]
-        ignore line: [Thread model: posix]
-        ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
-        ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
-        ignore line: [System configuration file directory: /usr/local/etc/clang]
-        ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        ignore line: [clang++: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
-        ignore line: [ (in-process)]
-        ignore line: [ "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.2 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gSrTOz -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1 -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -x c++ /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeCXXCompilerABI.cpp]
-        ignore line: [clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.3.0]
-        ignore line: [ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/local/include"]
-        ignore line: [ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/Library/Frameworks"]
-        ignore line: [#include "..." search starts here:]
-        ignore line: [#include <...> search starts here:]
-        ignore line: [ /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1]
-        ignore line: [ /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        ignore line: [ /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/include]
-        ignore line: [ /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks (framework directory)]
-        ignore line: [End of search list.]
-        ignore line: [[2/2] : && /usr/local/opt/llvm/bin/clang++ -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -Wl -search_paths_first -Wl -headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl -v CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_054e7   && :]
-        ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.3.0]
-        ignore line: [Thread model: posix]
-        ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
-        ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
-        ignore line: [System configuration file directory: /usr/local/etc/clang]
-        ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        link line: [ "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.2 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_054e7 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-          arg [/usr/bin/ld] ==> ignore
-          arg [-demangle] ==> ignore
-          arg [-lto_library] ==> ignore, skip following value
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib] ==> skip value of -lto_library
-          arg [-dynamic] ==> ignore
-          arg [-arch] ==> ignore
-          arg [x86_64] ==> ignore
-          arg [-platform_version] ==> ignore
-          arg [macos] ==> ignore
-          arg [15.0.0] ==> ignore
-          arg [15.2] ==> ignore
-          arg [-syslibroot] ==> ignore
-          arg [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk] ==> ignore
-          arg [-mllvm] ==> ignore
-          arg [-enable-linkonceodr-outlining] ==> ignore
-          arg [-o] ==> ignore
-          arg [cmTC_054e7] ==> ignore
-          arg [-L/usr/local/opt/libomp/lib] ==> dir [/usr/local/opt/libomp/lib]
-          arg [-L/usr/local/opt/gsl/lib] ==> dir [/usr/local/opt/gsl/lib]
-          arg [-search_paths_first] ==> ignore
-          arg [-headerpad_max_install_names] ==> ignore
-          arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_054e7.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
-          arg [-lc++] ==> lib [c++]
-          arg [-lSystem] ==> lib [System]
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a] ==> lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-        linker tool for 'CXX': /usr/bin/ld
-        Library search paths: [;/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift]
-        Framework search paths: [;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks]
-        remove lib [System]
-        remove lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-        collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
-        collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
-        collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib]
-        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift]
-        collapse framework dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks]
-        implicit libs: [c++]
-        implicit objs: []
-        implicit dirs: [/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/usr/lib/swift]
-        implicit fwks: [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk/System/Library/Frameworks]
-      
-      
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Running the CXX compiler's linker: "/usr/bin/ld" "-v"
-      @(#)PROGRAM:ld PROJECT:ld-1115.7.3
-      BUILD 23:50:35 Dec  5 2024
-      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
-      will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
-      LTO support using: LLVM version 16.0.0 (static support for 29, runtime is 29)
-      TAPI support using: Apple TAPI version 16.0.0 (tapi-1600.0.11.9)
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/FindMPI.cmake:1282 (try_compile)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/FindMPI.cmake:1326 (_MPI_try_staged_settings)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.30/Modules/FindMPI.cmake:1649 (_MPI_check_lang_works)"
-      - "CMakeLists.txt:8 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-sWP60S"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-sWP60S"
-    cmakeVariables:
-      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
-      CMAKE_OSX_ARCHITECTURES: ""
-      CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk"
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-sWP60S'
-        
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_bf3af
-        [1/2] /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_bf3af.dir/test_mpi.c.o -MF CMakeFiles/cmTC_bf3af.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_bf3af.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-sWP60S/test_mpi.c
-        [2/2] : && /usr/local/opt/llvm/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.2.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib CMakeFiles/cmTC_bf3af.dir/test_mpi.c.o -o cmTC_bf3af  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib && :
-        
-      exitCode: 0
-...
-
----
-events:
-  -
-    kind: "message-v1"
-    backtrace:
       - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:205 (message)"
       - "CMakeLists.txt:2 (project)"
     message: |
-      The system is: Darwin - 24.4.0 - x86_64
+      The system is: Darwin - 24.5.0 - x86_64
   -
     kind: "message-v1"
     backtrace:
@@ -513,7 +28,7 @@ events:
       Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
       
       The C compiler identification is Clang, found in:
-        /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/3.31.6/CompilerIdC/a.out
+        /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/3.31.6/CompilerIdC/a.out
       
   -
     kind: "message-v1"
@@ -535,7 +50,7 @@ events:
       Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
       
       The CXX compiler identification is Clang, found in:
-        /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/3.31.6/CompilerIdCXX/a.out
+        /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/3.31.6/CompilerIdCXX/a.out
       
   -
     kind: "try_compile-v1"
@@ -546,8 +61,8 @@ events:
     checks:
       - "Detecting C compiler ABI info"
     directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7"
+      source: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY"
+      binary: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY"
     cmakeVariables:
       CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
       CMAKE_C_FLAGS: ""
@@ -555,56 +70,60 @@ events:
       CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
       CMAKE_OSX_ARCHITECTURES: ""
       CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: ""
+      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
     buildResult:
       variable: "CMAKE_C_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7'
+        Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY'
         
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_f2749
-        [1/2] /usr/local/opt/llvm/bin/clang   -fcolor-diagnostics   -v -Wl,-v -MD -MT CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c
+        Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_a1ca4/fast
+        /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_a1ca4.dir/build.make CMakeFiles/cmTC_a1ca4.dir/build
+        Building C object CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o
+        /usr/local/opt/llvm/bin/clang   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics   -v -Wl,-v -MD -MT CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c
         Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.4.0
+        Target: x86_64-apple-darwin24.5.0
         Thread model: posix
         InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
         Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
         System configuration file directory: /usr/local/etc/clang
         User configuration file directory: /Users/sanghaoyu/.config/clang
-        clang: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
+        clang: \x1b[0;1;35mwarning: \x1b[0m\x1b[1m-Wl,-v: 'linker' input unused [-Wunused-command-line-argument]\x1b[0m
          (in-process)
-         "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7 -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7 -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -x c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c
-        clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.4.0
-        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include"
-        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/Library/Frameworks"
+         "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.5 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -x c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c
+        clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.5.0
+        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include"
+        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/Library/Frameworks"
         #include "..." search starts here:
         #include <...> search starts here:
          /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include
-         /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include
-         /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks (framework directory)
+         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include
+         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks (framework directory)
         End of search list.
-        [2/2] : && /usr/local/opt/llvm/bin/clang  -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -o cmTC_f2749   && :
+        Linking C executable cmTC_a1ca4
+        /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a1ca4.dir/link.txt --verbose=1
         Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.4.0
+        Target: x86_64-apple-darwin24.5.0
         Thread model: posix
         InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
         Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
         System configuration file directory: /usr/local/etc/clang
         User configuration file directory: /Users/sanghaoyu/.config/clang
-         "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_f2749 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a
-        @(#)PROGRAM:ld PROJECT:ld-1167.4.1
-        BUILD 19:59:02 Mar 12 2025
+         "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.5 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_a1ca4 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a
+        @(#)PROGRAM:ld PROJECT:ld-1167.5
+        BUILD 01:44:07 Apr 30 2025
         configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
         will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
         LTO support using: LLVM version 19.1.7 (static support for 29, runtime is 29)
-        TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.4)
+        TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.5)
         Library search paths:
         	/usr/local/opt/libomp/lib
         	/usr/local/opt/gsl/lib
-        	/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib
-        	/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift
+        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib
+        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift
         Framework search paths:
-        	/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks
+        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks
+        /usr/local/opt/llvm/bin/clang  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -o cmTC_a1ca4
         
       exitCode: 0
   -
@@ -623,15 +142,9 @@ events:
       - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
       - "CMakeLists.txt:2 (project)"
     message: |
-      Parsed C implicit include dir info: rv=done
+      Parsed C implicit include dir info: rv=loading
         found start of include info
-        found start of implicit include info
-          add: [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-          add: [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
-        end of search list found
-        collapse include dir [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include] ==> [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        collapse include dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
-        implicit include dirs: [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
+        warn: unable to parse implicit include dirs!
       
       
   -
@@ -644,96 +157,33 @@ events:
       Parsed C implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
-        ignore line: [Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7']
+        ignore line: [Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY']
         ignore line: []
-        ignore line: [Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_f2749]
-        ignore line: [[1/2] /usr/local/opt/llvm/bin/clang   -fcolor-diagnostics   -v -Wl -v -MD -MT CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c]
+        ignore line: [Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_a1ca4/fast]
+        ignore line: [/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_a1ca4.dir/build.make CMakeFiles/cmTC_a1ca4.dir/build]
+        ignore line: [Building C object CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o]
+        ignore line: [/usr/local/opt/llvm/bin/clang   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics   -v -Wl -v -MD -MT CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -MF CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o.d -o CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c]
         ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.4.0]
+        ignore line: [Target: x86_64-apple-darwin24.5.0]
         ignore line: [Thread model: posix]
         ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
         ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
         ignore line: [System configuration file directory: /usr/local/etc/clang]
         ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        ignore line: [clang: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
-        ignore line: [ (in-process)]
-        ignore line: [ "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7 -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-IqZZc7 -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -x c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c]
-        ignore line: [clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.4.0]
-        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include"]
-        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/Library/Frameworks"]
-        ignore line: [#include "..." search starts here:]
-        ignore line: [#include <...> search starts here:]
-        ignore line: [ /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
-        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks (framework directory)]
-        ignore line: [End of search list.]
-        ignore line: [[2/2] : && /usr/local/opt/llvm/bin/clang  -Wl -search_paths_first -Wl -headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl -v CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -o cmTC_f2749   && :]
-        ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.4.0]
-        ignore line: [Thread model: posix]
-        ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
-        ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
-        ignore line: [System configuration file directory: /usr/local/etc/clang]
-        ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        link line: [ "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_f2749 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-          arg [/usr/bin/ld] ==> ignore
-          arg [-demangle] ==> ignore
-          arg [-lto_library] ==> ignore, skip following value
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib] ==> skip value of -lto_library
-          arg [-dynamic] ==> ignore
-          arg [-arch] ==> ignore
-          arg [x86_64] ==> ignore
-          arg [-platform_version] ==> ignore
-          arg [macos] ==> ignore
-          arg [15.0.0] ==> ignore
-          arg [15.4] ==> ignore
-          arg [-syslibroot] ==> ignore
-          arg [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk] ==> ignore
-          arg [-mllvm] ==> ignore
-          arg [-enable-linkonceodr-outlining] ==> ignore
-          arg [-o] ==> ignore
-          arg [cmTC_f2749] ==> ignore
-          arg [-L/usr/local/opt/libomp/lib] ==> dir [/usr/local/opt/libomp/lib]
-          arg [-L/usr/local/opt/gsl/lib] ==> dir [/usr/local/opt/gsl/lib]
-          arg [-search_paths_first] ==> ignore
-          arg [-headerpad_max_install_names] ==> ignore
-          arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_f2749.dir/CMakeCCompilerABI.c.o] ==> ignore
-          arg [-lSystem] ==> lib [System]
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a] ==> lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-        linker tool for 'C': /usr/bin/ld
-        Library search paths: [;/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift]
-        Framework search paths: [;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks]
-        remove lib [System]
-        remove lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
+        ignore line: [clang: \x1b[0;1;35mwarning: \x1b[0m\x1b[1m-Wl,-v: 'linker' input unused [-Wunused-command-line-argument]\x1b[0m; (in-process); "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCCompilerABI.c -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.5 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-QrlzaY -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o.d -MT CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -x c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCCompilerABI.c;clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.5.0;ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include";ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/Library/Frameworks";#include "..." search starts here:;#include <...> search starts here:; /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include; /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include; /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks (framework directory);End of search list.;Linking C executable cmTC_a1ca4;/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_a1ca4.dir/link.txt --verbose=1;Homebrew clang version 19.1.7;Target: x86_64-apple-darwin24.5.0;Thread model: posix;InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin;Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg;System configuration file directory: /usr/local/etc/clang;User configuration file directory: /Users/sanghaoyu/.config/clang; "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.5 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_a1ca4 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a;@(#)PROGRAM:ld PROJECT:ld-1167.5;BUILD 01:44:07 Apr 30 2025;configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em;will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em;LTO support using: LLVM version 19.1.7 (static support for 29, runtime is 29);TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.5);Library search paths:;	/usr/local/opt/libomp/lib;	/usr/local/opt/gsl/lib;	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib;	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift;Framework search paths:;	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks;/usr/local/opt/llvm/bin/clang  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_a1ca4.dir/CMakeCCompilerABI.c.o -o cmTC_a1ca4;;]
+        Library search paths: [;/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift]
+        Framework search paths: [;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks]
         collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
         collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
-        collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib]
-        collapse library dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift]
-        collapse framework dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks]
+        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib]
+        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift]
+        collapse framework dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks]
         implicit libs: []
         implicit objs: []
-        implicit dirs: [/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift]
-        implicit fwks: [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks]
+        implicit dirs: [/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift]
+        implicit fwks: [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks]
       
       
-  -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Running the C compiler's linker: "/usr/bin/ld" "-v"
-      @(#)PROGRAM:ld PROJECT:ld-1167.4.1
-      BUILD 19:59:02 Mar 12 2025
-      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
-      will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
-      LTO support using: LLVM version 17.0.0 (static support for 29, runtime is 29)
-      TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.4)
   -
     kind: "try_compile-v1"
     backtrace:
@@ -743,8 +193,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx"
+      source: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7"
+      binary: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7"
     cmakeVariables:
       CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
       CMAKE_CXX_FLAGS: ""
@@ -753,57 +203,61 @@ events:
       CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
       CMAKE_OSX_ARCHITECTURES: ""
       CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: ""
+      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
     buildResult:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx'
+        Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7'
         
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_26778
-        [1/2] /usr/local/opt/llvm/bin/clang++   -fcolor-diagnostics   -v -Wl,-v -MD -MT CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_c7d85/fast
+        /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_c7d85.dir/build.make CMakeFiles/cmTC_c7d85.dir/build
+        Building CXX object CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o
+        /usr/local/opt/llvm/bin/clang++   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics   -v -Wl,-v -MD -MT CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp
         Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.4.0
+        Target: x86_64-apple-darwin24.5.0
         Thread model: posix
         InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
         Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
         System configuration file directory: /usr/local/etc/clang
         User configuration file directory: /Users/sanghaoyu/.config/clang
-        clang++: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
+        clang++: \x1b[0;1;35mwarning: \x1b[0m\x1b[1m-Wl,-v: 'linker' input unused [-Wunused-command-line-argument]\x1b[0m
          (in-process)
-         "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -x c++ /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp
-        clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.4.0
-        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include"
-        ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/Library/Frameworks"
+         "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.5 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7 -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7 -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1 -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -x c++ /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp
+        clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.5.0
+        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include"
+        ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/Library/Frameworks"
         #include "..." search starts here:
         #include <...> search starts here:
          /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1
          /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include
-         /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include
-         /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks (framework directory)
+         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include
+         /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks (framework directory)
         End of search list.
-        [2/2] : && /usr/local/opt/llvm/bin/clang++  -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_26778   && :
+        Linking CXX executable cmTC_c7d85
+        /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c7d85.dir/link.txt --verbose=1
         Homebrew clang version 19.1.7
-        Target: x86_64-apple-darwin24.4.0
+        Target: x86_64-apple-darwin24.5.0
         Thread model: posix
         InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin
         Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg
         System configuration file directory: /usr/local/etc/clang
         User configuration file directory: /Users/sanghaoyu/.config/clang
-         "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_26778 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a
-        @(#)PROGRAM:ld PROJECT:ld-1167.4.1
-        BUILD 19:59:02 Mar 12 2025
+         "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.5 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_c7d85 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a
+        @(#)PROGRAM:ld PROJECT:ld-1167.5
+        BUILD 01:44:07 Apr 30 2025
         configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
         will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
         LTO support using: LLVM version 19.1.7 (static support for 29, runtime is 29)
-        TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.4)
+        TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.5)
         Library search paths:
         	/usr/local/opt/libomp/lib
         	/usr/local/opt/gsl/lib
-        	/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib
-        	/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift
+        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib
+        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift
         Framework search paths:
-        	/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks
+        	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks
+        /usr/local/opt/llvm/bin/clang++  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_c7d85
         
       exitCode: 0
   -
@@ -822,17 +276,9 @@ events:
       - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
       - "CMakeLists.txt:2 (project)"
     message: |
-      Parsed CXX implicit include dir info: rv=done
+      Parsed CXX implicit include dir info: rv=loading
         found start of include info
-        found start of implicit include info
-          add: [/usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1]
-          add: [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-          add: [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
-        end of search list found
-        collapse include dir [/usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1] ==> [/usr/local/Cellar/llvm/19.1.7_1/include/c++/v1]
-        collapse include dir [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include] ==> [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        collapse include dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
-        implicit include dirs: [/usr/local/Cellar/llvm/19.1.7_1/include/c++/v1;/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
+        warn: unable to parse implicit include dirs!
       
       
   -
@@ -845,99 +291,34 @@ events:
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
-        ignore line: [Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx']
+        ignore line: [Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7']
         ignore line: []
-        ignore line: [Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_26778]
-        ignore line: [[1/2] /usr/local/opt/llvm/bin/clang++   -fcolor-diagnostics   -v -Wl -v -MD -MT CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_c7d85/fast]
+        ignore line: [/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_c7d85.dir/build.make CMakeFiles/cmTC_c7d85.dir/build]
+        ignore line: [Building CXX object CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/usr/local/opt/llvm/bin/clang++   -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics   -v -Wl -v -MD -MT CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -c /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.4.0]
+        ignore line: [Target: x86_64-apple-darwin24.5.0]
         ignore line: [Thread model: posix]
         ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
         ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
         ignore line: [System configuration file directory: /usr/local/etc/clang]
         ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        ignore line: [clang++: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
-        ignore line: [ (in-process)]
-        ignore line: [ "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.4 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-6e6pxx -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -x c++ /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp]
-        ignore line: [clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.4.0]
-        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/local/include"]
-        ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/Library/Frameworks"]
-        ignore line: [#include "..." search starts here:]
-        ignore line: [#include <...> search starts here:]
-        ignore line: [ /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1]
-        ignore line: [ /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include]
-        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include]
-        ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks (framework directory)]
-        ignore line: [End of search list.]
-        ignore line: [[2/2] : && /usr/local/opt/llvm/bin/clang++  -Wl -search_paths_first -Wl -headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl -v CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_26778   && :]
-        ignore line: [Homebrew clang version 19.1.7]
-        ignore line: [Target: x86_64-apple-darwin24.4.0]
-        ignore line: [Thread model: posix]
-        ignore line: [InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin]
-        ignore line: [Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg]
-        ignore line: [System configuration file directory: /usr/local/etc/clang]
-        ignore line: [User configuration file directory: /Users/sanghaoyu/.config/clang]
-        link line: [ "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.4 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_26778 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-          arg [/usr/bin/ld] ==> ignore
-          arg [-demangle] ==> ignore
-          arg [-lto_library] ==> ignore, skip following value
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib] ==> skip value of -lto_library
-          arg [-dynamic] ==> ignore
-          arg [-arch] ==> ignore
-          arg [x86_64] ==> ignore
-          arg [-platform_version] ==> ignore
-          arg [macos] ==> ignore
-          arg [15.0.0] ==> ignore
-          arg [15.4] ==> ignore
-          arg [-syslibroot] ==> ignore
-          arg [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk] ==> ignore
-          arg [-mllvm] ==> ignore
-          arg [-enable-linkonceodr-outlining] ==> ignore
-          arg [-o] ==> ignore
-          arg [cmTC_26778] ==> ignore
-          arg [-L/usr/local/opt/libomp/lib] ==> dir [/usr/local/opt/libomp/lib]
-          arg [-L/usr/local/opt/gsl/lib] ==> dir [/usr/local/opt/gsl/lib]
-          arg [-search_paths_first] ==> ignore
-          arg [-headerpad_max_install_names] ==> ignore
-          arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_26778.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
-          arg [-lc++] ==> lib [c++]
-          arg [-lSystem] ==> lib [System]
-          arg [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a] ==> lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
-        linker tool for 'CXX': /usr/bin/ld
-        Library search paths: [;/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift]
-        Framework search paths: [;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks]
-        remove lib [System]
-        remove lib [/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a]
+        ignore line: [clang++: \x1b[0;1;35mwarning: \x1b[0m\x1b[1m-Wl,-v: 'linker' input unused [-Wunused-command-line-argument]\x1b[0m; (in-process); "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-19" -cc1 -triple x86_64-apple-macosx15.0.0 -Wundef-prefix=TARGET_OS_ -Werror=undef-prefix -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=all -ffp-contract=on -fno-rounding-math -funwind-tables=2 -target-sdk-version=15.5 -fcompatibility-qualified-id-block-type-checking -fvisibility-inlines-hidden-static-local-var -fdefine-target-os-macros -target-cpu penryn -tune-cpu generic -debugger-tuning=lldb -fdebug-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7 -target-linker-version 1115.7.3 -v -fcoverage-compilation-dir=/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-1lLuK7 -resource-dir /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19 -dependency-file CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o.d -MT CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1 -internal-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include -internal-isystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include -internal-externc-isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcolor-diagnostics -D__GCC_HAVE_DWARF2_CFI_ASM=1 -o CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -x c++ /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp;clang -cc1 version 19.1.7 based upon LLVM 19.1.7 default target x86_64-apple-darwin24.5.0;ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/local/include";ignoring nonexistent directory "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/Library/Frameworks";#include "..." search starts here:;#include <...> search starts here:; /usr/local/Cellar/llvm/19.1.7_1/bin/../include/c++/v1; /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include; /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include; /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks (framework directory);End of search list.;Linking CXX executable cmTC_c7d85;/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c7d85.dir/link.txt --verbose=1;Homebrew clang version 19.1.7;Target: x86_64-apple-darwin24.5.0;Thread model: posix;InstalledDir: /usr/local/Cellar/llvm/19.1.7_1/bin;Configuration file: /usr/local/etc/clang/x86_64-apple-darwin24.cfg;System configuration file directory: /usr/local/etc/clang;User configuration file directory: /Users/sanghaoyu/.config/clang; "/usr/bin/ld" -demangle -lto_library /usr/local/Cellar/llvm/19.1.7_1/lib/libLTO.dylib -dynamic -arch x86_64 -platform_version macos 15.0.0 15.5 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_c7d85 -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -search_paths_first -headerpad_max_install_names -v CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/lib/darwin/libclang_rt.osx.a;@(#)PROGRAM:ld PROJECT:ld-1167.5;BUILD 01:44:07 Apr 30 2025;configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em;will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em;LTO support using: LLVM version 19.1.7 (static support for 29, runtime is 29);TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.5);Library search paths:;	/usr/local/opt/libomp/lib;	/usr/local/opt/gsl/lib;	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib;	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift;Framework search paths:;	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks;/usr/local/opt/llvm/bin/clang++  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib -v -Wl,-v CMakeFiles/cmTC_c7d85.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_c7d85;;]
+        Library search paths: [;/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift]
+        Framework search paths: [;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks]
         collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
         collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/usr/local/opt/libomp/lib] ==> [/usr/local/opt/libomp/lib]
-        collapse library dir [/usr/local/opt/gsl/lib] ==> [/usr/local/opt/gsl/lib]
-        collapse library dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib]
-        collapse library dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift]
-        collapse framework dir [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks] ==> [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks]
-        implicit libs: [c++]
+        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib]
+        collapse library dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift]
+        collapse framework dir [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks] ==> [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks]
+        implicit libs: []
         implicit objs: []
-        implicit dirs: [/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib;/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift]
-        implicit fwks: [/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks]
+        implicit dirs: [/usr/local/opt/libomp/lib;/usr/local/opt/gsl/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift]
+        implicit fwks: [/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks]
       
       
   -
-    kind: "message-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
-      - "CMakeLists.txt:2 (project)"
-    message: |
-      Running the CXX compiler's linker: "/usr/bin/ld" "-v"
-      @(#)PROGRAM:ld PROJECT:ld-1167.4.1
-      BUILD 19:59:02 Mar 12 2025
-      configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em
-      will use ld-classic for: armv6 armv7 armv7s i386 armv6m armv7k armv7m armv7em
-      LTO support using: LLVM version 17.0.0 (static support for 29, runtime is 29)
-      TAPI support using: Apple TAPI version 17.0.0 (tapi-1700.0.3.4)
-  -
     kind: "try_compile-v1"
     backtrace:
       - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1283 (try_compile)"
@@ -946,8 +327,8 @@ events:
       - "CMakeLists.txt:7 (find_package)"
     description: "The MPI test test_mpi for C in mode normal"
     directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g1CZBr"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g1CZBr"
+      source: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-3ubEkU"
+      binary: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-3ubEkU"
     cmakeVariables:
       CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
       CMAKE_C_FLAGS: ""
@@ -955,84 +336,20 @@ events:
       CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
       CMAKE_OSX_ARCHITECTURES: ""
       CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: ""
+      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
     buildResult:
       variable: "MPI_RESULT_C_test_mpi_normal"
       cached: true
       stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g1CZBr'
+        Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-3ubEkU'
         
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_26682
-        [1/2] /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_26682.dir/test_mpi.c.o -MF CMakeFiles/cmTC_26682.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_26682.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g1CZBr/test_mpi.c
-        [2/2] : && /usr/local/opt/llvm/bin/clang  -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib CMakeFiles/cmTC_26682.dir/test_mpi.c.o -o cmTC_26682  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib && :
-        
-      exitCode: 0
-...
-
----
-events:
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1283 (try_compile)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1327 (_MPI_try_staged_settings)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1650 (_MPI_check_lang_works)"
-      - "CMakeLists.txt:7 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-8KO0Db"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-8KO0Db"
-    cmakeVariables:
-      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
-      CMAKE_OSX_ARCHITECTURES: ""
-      CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: ""
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-8KO0Db'
-        
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_30e91
-        [1/2] /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_30e91.dir/test_mpi.c.o -MF CMakeFiles/cmTC_30e91.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_30e91.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-8KO0Db/test_mpi.c
-        [2/2] : && /usr/local/opt/llvm/bin/clang  -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib CMakeFiles/cmTC_30e91.dir/test_mpi.c.o -o cmTC_30e91  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib && :
-        
-      exitCode: 0
-...
-
----
-events:
-  -
-    kind: "try_compile-v1"
-    backtrace:
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1283 (try_compile)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1327 (_MPI_try_staged_settings)"
-      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1650 (_MPI_check_lang_works)"
-      - "CMakeLists.txt:7 (find_package)"
-    description: "The MPI test test_mpi for C in mode normal"
-    directories:
-      source: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g5LZnG"
-      binary: "/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g5LZnG"
-    cmakeVariables:
-      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
-      CMAKE_C_FLAGS: ""
-      CMAKE_C_FLAGS_DEBUG: "-g"
-      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
-      CMAKE_OSX_ARCHITECTURES: ""
-      CMAKE_OSX_DEPLOYMENT_TARGET: ""
-      CMAKE_OSX_SYSROOT: ""
-    buildResult:
-      variable: "MPI_RESULT_C_test_mpi_normal"
-      cached: true
-      stdout: |
-        Change Dir: '/Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g5LZnG'
-        
-        Run Build Command(s): /Applications/CLion.app/Contents/bin/ninja/mac/x64/ninja -v cmTC_66861
-        [1/2] /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_66861.dir/test_mpi.c.o -MF CMakeFiles/cmTC_66861.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_66861.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/SIDM_g4_hiera/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-g5LZnG/test_mpi.c
-        [2/2] : && /usr/local/opt/llvm/bin/clang  -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib CMakeFiles/cmTC_66861.dir/test_mpi.c.o -o cmTC_66861  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib && :
+        Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_e7c41/fast
+        /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_e7c41.dir/build.make CMakeFiles/cmTC_e7c41.dir/build
+        Building C object CMakeFiles/cmTC_e7c41.dir/test_mpi.c.o
+        /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_e7c41.dir/test_mpi.c.o -MF CMakeFiles/cmTC_e7c41.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_e7c41.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-3ubEkU/test_mpi.c
+        Linking C executable cmTC_e7c41
+        /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e7c41.dir/link.txt --verbose=1
+        /usr/local/opt/llvm/bin/clang  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib  CMakeFiles/cmTC_e7c41.dir/test_mpi.c.o -o cmTC_e7c41  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib
         
       exitCode: 0
 ...

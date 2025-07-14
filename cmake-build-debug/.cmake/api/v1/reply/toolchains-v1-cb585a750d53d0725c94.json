@@ -10,19 +10,19 @@
 				{
 					"includeDirectories" : 
 					[
-						"/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include",
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include"
+						"/usr/include",
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include"
 					],
 					"linkDirectories" : 
 					[
 						"/usr/local/opt/libomp/lib",
 						"/usr/local/opt/gsl/lib",
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib",
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift"
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib",
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift"
 					],
 					"linkFrameworkDirectories" : 
 					[
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks"
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks"
 					],
 					"linkLibraries" : []
 				},
@@ -44,25 +44,21 @@
 				{
 					"includeDirectories" : 
 					[
-						"/usr/local/Cellar/llvm/19.1.7_1/include/c++/v1",
-						"/usr/local/Cellar/llvm/19.1.7_1/lib/clang/19/include",
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/include"
+						"/usr/include",
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include"
 					],
 					"linkDirectories" : 
 					[
 						"/usr/local/opt/libomp/lib",
 						"/usr/local/opt/gsl/lib",
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib",
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/swift"
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib",
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/lib/swift"
 					],
 					"linkFrameworkDirectories" : 
 					[
-						"/Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/System/Library/Frameworks"
+						"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks"
 					],
-					"linkLibraries" : 
-					[
-						"c++"
-					]
+					"linkLibraries" : []
 				},
 				"path" : "/usr/local/opt/llvm/bin/clang++",
 				"version" : "19.1.7"
