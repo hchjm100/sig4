@@ -919,7 +919,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "SIDM_g4_hiera"
+			"value" : "sig4"
 		},
 		{
 			"name" : "CMAKE_RANLIB",
@@ -2160,6 +2160,42 @@
 			],
 			"type" : "INTERNAL",
 			"value" : "/usr/local/Cellar/gsl/2.8/lib"
+		},
+		{
+			"name" : "sig4_BINARY_DIR",
+			"properties" : 
+			[
+				{
+					"name" : "HELPSTRING",
+					"value" : "Value Computed by CMake"
+				}
+			],
+			"type" : "STATIC",
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug"
+		},
+		{
+			"name" : "sig4_IS_TOP_LEVEL",
+			"properties" : 
+			[
+				{
+					"name" : "HELPSTRING",
+					"value" : "Value Computed by CMake"
+				}
+			],
+			"type" : "STATIC",
+			"value" : "ON"
+		},
+		{
+			"name" : "sig4_SOURCE_DIR",
+			"properties" : 
+			[
+				{
+					"name" : "HELPSTRING",
+					"value" : "Value Computed by CMake"
+				}
+			],
+			"type" : "STATIC",
+			"value" : "/Users/sanghaoyu/CLionProjects/sig4"
 		}
 	],
 	"kind" : "cache",

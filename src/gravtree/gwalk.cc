@@ -3922,7 +3922,7 @@ void gwalk::calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThreshold
 void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
                        double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                        double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
-                       double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin) {
+                       double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin, int nbins4rs) {
 
     if (All.NumCurrentTiStep % updateFSLIntervalSIDM != 0 || All.NumCurrentTiStep < skipNumTiStepBegin) return;
 
@@ -4068,7 +4068,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
         const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
         double R200, rs, c;
         double minFSLByEq = 1e-20;
-        int nbins = 80;
+        int nbins = nbins4rs;
         D->mpi_printf("SIDM-SML: mass: %e\n", mass);
         bool successCal = compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
         if (successCal && c > 0 && rs > 0 && R200 > 0) {
@@ -4320,7 +4320,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
             const double rho_crit = 1.27e-8;          // (10^10 Msun) * kpc^-3
             double R200, rs, c;
             double minFSLByEq = 1e-20;
-            int nbins = 80;
+            int nbins = nbins4rs;
             D->mpi_printf("SIDM-SML: mass: %e\n", mass);
             bool successCal = compute_halo_params(global, rho_crit, R200, rs, c, mass, nbins);
             if (successCal && c > 0 && rs > 0 && R200 > 0) {
@@ -4358,6 +4358,150 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
     MPI_Type_free(&partType);
 }
 
+void gwalk::initParams4ActPtlSIDM(bool &useActivePtl) {
+#ifdef ACTIVE_PTL_SIDM
+    useActivePtl = true;
+#else
+    useActivePtl = false;
+#endif
+}
+
+void gwalk::initParams4AdpSMLSIDM(bool &useAdpSmLSIDM, bool &useActivePtlNgbFind, double &DesNumNgbSIDM,
+                                  double &NgbNumGtr38, double &MaxNumNgbDeviationSIDM) {
+#ifdef ADP_SML_SIDM
+    useAdpSmLSIDM = true;
+
+    #ifndef THREEDIMS
+    #error "SIDM-SML: THREEDIMS is not defined";
+    #endif
+
+    #ifndef EXPECT_NUM_NGB_SIDM
+    #error "SIDM-SML: EXPECT_NUM_NGB_SIDM is not defined";
+    #else
+    DesNumNgbSIDM = EXPECT_NUM_NGB_SIDM;
+    #endif
+
+    #ifndef NGB_NUM_SC
+    #error "SIDM-SML: NGB_NUM_SC is not defined";
+    #else
+    NgbNumGtr38 = NGB_NUM_SC;
+    #endif
+
+    #ifndef MAX_NUM_NGB_DEVIATION_SIDM
+    #error "SIDM-SML: MAX_NUM_NGB_DEVIATION_SIDM is not defined";
+    #else
+    MaxNumNgbDeviationSIDM = MAX_NUM_NGB_DEVIATION_SIDM;
+    #endif
+
+    #ifdef ACTIVE_PTL_NGB_FIND_SIDM
+    useActivePtlNgbFind = true;
+    #else
+    useActivePtlNgbFind = false;
+    #endif
+#else
+    useAdpSmLSIDM = false;
+
+    #ifndef EXPECT_NUM_NGB_SIDM
+    #error "SIDM-SML: EXPECT_NUM_NGB_SIDM is not defined";
+    #else
+    DesNumNgbSIDM = EXPECT_NUM_NGB_SIDM;
+    #endif
+#endif
+}
+
+void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useEstimateFSL, int &nbins4rs,
+                              int &updateFSLIntervalSIDM, double &lowerThresholdUpdateExpoFactor,
+                              double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
+                              double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
+                              int &skipNumTiStepBegin) {
+#ifdef FSL_UPDATE_NUM
+    calFSLByUpdateNum = true;
+
+    #ifdef ACT_FSL_Find
+    useActFSLFind = true;
+    #else
+    useActFSLFind = false;
+    #endif
+
+    #ifdef ESTIMATE_FSL
+    useEstimateFSL = true;
+    #else
+    useEstimateFSL = false;
+    #endif
+
+    #ifndef NBINS_RS
+    #error "SIDM-SML: NBINS_RS is not defined";
+    #else
+    nbins4rs = NBINS_RS;
+    #endif
+
+    #ifndef UPDATE_FSL_INTERVAL_SIDM
+    #error "SIDM-SML: UPDATE_FSL_INTERVAL_SIDM is not defined";
+    #else
+    updateFSLIntervalSIDM = UPDATE_FSL_INTERVAL_SIDM;
+    #endif
+
+    #ifndef LOWER_THRESHOLD_UPDATE_EXPO_FACTOR
+    #error "SIDM-SML: LOWER_THRESHOLD_UPDATE_EXPO_FACTOR is not defined";
+    #else
+    lowerThresholdUpdateExpoFactor = LOWER_THRESHOLD_UPDATE_EXPO_FACTOR;
+    #endif
+
+    #ifndef UPPER_THRESHOLD_UPDATE_EXPO_FACTOR
+    #error "SIDM-SML: UPPER_THRESHOLD_UPDATE_EXPO_FACTOR is not defined";
+    #else
+    upperThresholdUpdateExpoFactor = UPPER_THRESHOLD_UPDATE_EXPO_FACTOR;
+    #endif
+
+    #ifndef INTERVAL_UPDATE_EXPO_FACTOR
+    #error "SIDM-SML: INTERVAL_UPDATE_EXPO_FACTOR is not defined";
+    #else
+    intervalUpdateExpoFactor = INTERVAL_UPDATE_EXPO_FACTOR;
+    #endif
+
+    #ifndef LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR
+    #error "SIDM-SML: LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR is not defined";
+    #else
+    less1timesInterval4EneDiffFactor = LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR;
+    #endif
+
+    #ifndef GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR
+    #error "SIDM-SML: GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR is not defined";
+    #else
+    greater1timesInterval4EneDiffFactor = GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR;
+    #endif
+
+    #ifndef SKIP_NUM_TIMESTEP_BEGIN
+    Terminate("SIDM-SML: SKIP_NUM_TIMESTEP_BEGIN is not defined");
+    #else
+    skipNumTiStepBegin = SKIP_NUM_TIMESTEP_BEGIN;
+    #endif
+#else
+    calFSLByUpdateNum = false;
+#endif
+}
+
+void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter,
+                                              double &tolerateMultiScFac) {
+#ifndef FIXED_SIGMA_M_SIDM
+    #error "SIDM-SML: FIXED_SIGMA_M_SIDM is not defined";
+#else
+    fixed_sigma_m = FIXED_SIGMA_M_SIDM;
+#endif
+
+#ifdef ALLOW_MULTI_SCATTER
+    allowMultiScatter = true;
+
+    #ifndef TOLERATE_MULTI_SC_FAC
+        Terminate("SIDM-SML: TOLERATE_MULTI_SC_FAC is not defined");
+    #else
+        tolerateMultiScFac = TOLERATE_MULTI_SC_FAC;
+    #endif
+#else
+    allowMultiScatter = false;
+#endif
+}
+
 void gwalk::grav_tree_sidm(int &totscat) {
 
     TIMER_STORE;
@@ -4369,36 +4513,88 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     bool useVogelsAlg = true, useModifiedVogelsAlg = true;
     bool useModOverlapAlg = false, getTopExpeNByDisOverlap = true;   /* getTopExpeNByDisOverlap: use exact desired ngbs in overlap algo.*/
-    bool useAdpSmLSIDM = true, useActivePtl = true, useActivePtlNgbFind = true, useActFSLFind = false;
-    bool calFSLByUpdateNum = true;      /* update FSL by counting number of particles in specified radius */
-    bool useEstimateFSL = true;        /* use estimated updating FSL, otherwise use eq. to cal FSL precisely */
-    int updateFSLIntervalSIDM = 400;     /* update FSL every interval timesteps */
-    double lowerThresholdUpdateExpoFactor = 0.999;   /* lower threshold for updating exponential factor expoFacFSL in FSL */
-    double upperThresholdUpdateExpoFactor = 1.01;   /* upper threshold for updating exponential factor expoFacFSL in FSL */
-    double intervalUpdateExpoFactor = 0.1;     /* increment for updating exponential factor expoFacFSL in FSL */
-    bool useEnergyChangeSolely = false;        /* only use energy change for updating FSL */
-    double less1timesInterval4EneDiffFactor = 0.6;    /* times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1 */
-    double greater1timesInterval4EneDiffFactor = 6;     /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
-    int skipNumTiStepBegin = 1000;             /* skip number of timesteps from beginning of run in updating FSL */
-    double DesNumNgbSIDM = 120;
+
+    bool useActivePtl;                       /* use active particle for determining bullet particles */
+
+    bool useAdpSmLSIDM;                      /* use adaptive smoothing length when considering the kernel of scattering */
+    bool useActivePtlNgbFind;                /* use active particle for calculating the adaptive smoothing length for scattering */
+    double DesNumNgbSIDM;                      /* the maximum expectation number of neighbors for scattering calculation */
     // make sure avg. number of ngb > 38
-    double NgbNumGtr38 = 80, MaxNumNgbDeviationSIDM = 1;
+    double NgbNumGtr38;                         /* number of neighbors for each bullet */
+    double MaxNumNgbDeviationSIDM;               /* the deviation number of neighbors for calculating adaptive smoothing length */
+
+    bool calFSLByUpdateNum;                  /* use adaptive force softening length(FSL) for gravity */
+    bool useActFSLFind;                     /* use active particle for calculating adaptive FSL */
+    bool useEstimateFSL;                     /* use estimated updating FSL, otherwise use equation to calculate FSL */
+    int nbins4rs;                              /* number of bins for calculating scale radius when using equation to update FSL */
+    int updateFSLIntervalSIDM;                /* update FSL every interval timesteps */
+    double lowerThresholdUpdateExpoFactor;  /* lower threshold for updating exponential factor expoFacFSL in updating FSL */
+    double upperThresholdUpdateExpoFactor;   /* upper threshold for updating exponential factor expoFacFSL in updating FSL */
+    double intervalUpdateExpoFactor;          /* increment for updating exponential factor expoFacFSL in updating FSL */
+
+    bool useEnergyChangeSolely = false;        /* only use energy change for updating FSL */
+
+    double less1timesInterval4EneDiffFactor;   /* times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1 */
+    double greater1timesInterval4EneDiffFactor;  /* times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1 */
+    int skipNumTiStepBegin;                   /* skip number of timesteps from beginning of run in updating FSL */
+
     bool useProbConstraint = false;
     double MaxProbConstraint = 1;
-    double fixed_sigma_m = 50;               /* fixed cross section, unit: cm^2 * g^-1 */
-    bool useTimeDependentCrossSection = false;          /* use time-dependent cross section */
-    bool allowMultiScatter = true;           /* allow multi-scattering happens */
-    double tolerateMultiScFac = 0.1;           /* tolerant fraction of allowing multi-scattering happening */
+
+    bool useTimeDependentCrossSection = false;       /* use time-dependent cross section */
+
+    double fixed_sigma_m;                       /* fixed cross section, unit: cm^2 * g^-1 */
+    bool allowMultiScatter;                   /* allow multi-scattering happens */
+    double tolerateMultiScFac;                 /* tolerant fraction of allowing multi-scattering happening */
+
+    initParams4ActPtlSIDM(useActivePtl);
+    initParams4AdpSMLSIDM(useAdpSmLSIDM, useActivePtlNgbFind, DesNumNgbSIDM, NgbNumGtr38, MaxNumNgbDeviationSIDM);
+    initParams4AdpFSL(calFSLByUpdateNum, useActFSLFind, useEstimateFSL, nbins4rs, updateFSLIntervalSIDM,
+                      lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
+                      less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
+    initParams4CrossSectionAndMultiSc(fixed_sigma_m, allowMultiScatter, tolerateMultiScFac);
+    if (allowMultiScatter) {
+        if (!All.printSIDMParam1) {
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g\n", useActivePtl,
+                          fixed_sigma_m, allowMultiScatter, tolerateMultiScFac);
+            All.printSIDMParam1 = true;
+        }
+    } else {
+        if (!All.printSIDMParam1) {
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d\n", useActivePtl,
+                          fixed_sigma_m, allowMultiScatter);
+            All.printSIDMParam1 = true;
+        }
+    }
 
     if (useAdpSmLSIDM) {
         // calculate adaptive smoothing length for SIDM
+        if (!All.printSIDMParam2) {
+            D->mpi_printf(
+                    "SIDM parameters-2: useAdpSmLSIDM=%d useActivePtlNgbFind=%d  DesNumNgbSIDM=%g  NgbNumGtr38=%g  MaxNumNgbDeviationSIDM=%g\n",
+                    useAdpSmLSIDM, useActivePtlNgbFind, DesNumNgbSIDM, NgbNumGtr38, MaxNumNgbDeviationSIDM);
+            All.printSIDMParam2 = true;
+        }
         calSmlSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, NgbNumGtr38,
                    MaxNumNgbDeviationSIDM, useActivePtlNgbFind);
+    } else {
+        if (!All.printSIDMParam2) {
+            D->mpi_printf("SIDM parameters-2: useAdpSmLSIDM=%d DesNumNgbSIDM=%g\n", useAdpSmLSIDM, DesNumNgbSIDM);
+            All.printSIDMParam2 = true;
+        }
     }
 
     D->mpi_printf("SIDM-CHECK-FSL-PRE: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
                   All.RadiusCount, All.CurrCouNSIDM, All.CurrFSLByCouN);
     if(calFSLByUpdateNum) {
+        if (!All.printSIDMParam3) {
+            D->mpi_printf(
+                    "SIDM parameters-3: calFSLByUpdateNum=%d useActFSLFind=%d useEstimateFSL=%d nbins4rs=%d updateFSLIntervalSIDM=%d lowerThresholdUpdateExpoFactor=%g upperThresholdUpdateExpoFactor=%g intervalUpdateExpoFactor=%g less1timesInterval4EneDiffFactor=%g greater1timesInterval4EneDiffFactor=%g skipNumTiStepBegin=%d\n",
+                    calFSLByUpdateNum, useActFSLFind, useEstimateFSL, nbins4rs, updateFSLIntervalSIDM,
+                    lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
+                    less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
+            All.printSIDMParam3 = true;
+        }
         if (!All.hasInitTotalEnergySIDM) {
             double curPE, curKE;
             calCurPEKEForFSL(curPE, curKE);
@@ -4412,7 +4608,12 @@ void gwalk::grav_tree_sidm(int &totscat) {
             calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
                        updateFSLIntervalSIDM, useEstimateFSL, lowerThresholdUpdateExpoFactor,
                        upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor, less1timesInterval4EneDiffFactor,
-                       greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
+                       greater1timesInterval4EneDiffFactor, skipNumTiStepBegin, nbins4rs);
+        }
+    } else {
+        if (!All.printSIDMParam3) {
+            D->mpi_printf("SIDM parameters-3: calFSLByUpdateNum=%d\n", calFSLByUpdateNum);
+            All.printSIDMParam3 = true;
         }
     }
     D->mpi_printf("SIDM-CHECK-FSL-AFT: tot num ptls in radius(%f kpc): %lld, force softening len: %e\n",
@@ -4699,6 +4900,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
     D->mpi_printf("SIDM: scattering is done.\n");
 }
 
+void gwalk::initParams4AdpFSLGrav(bool &useAdpFSLGrav) {
+#ifdef ADP_FSL_GRAV
+    useAdpFSLGrav = true;
+#else
+    useAdpFSLGrav = false;
+#endif
+}
+
 /*! \brief This function computes the gravitational forces for all active particles.
  *
  * The tree walk is done in two phases: First the local part of the force tree is processed (gravity_primary_loop() ).
@@ -4734,7 +4943,13 @@ void gwalk::gravity_tree(int timebin, int &totscat)
   interactioncountPP = 0;
   interactioncountPN = 0;
 
-  bool useAdpFSLGrav = true;
+  bool useAdpFSLGrav;
+  initParams4AdpFSLGrav(useAdpFSLGrav);
+  if (!All.printSIDMParam4) {
+      D->mpi_printf("GRAV-FSL parameters-4: useAdpFSLGrav=%d\n", useAdpFSLGrav);
+      All.printSIDMParam4 = true;
+  }
+
   double totAdpFSLGrav = 0, totFSLGrav = 0;
   int totNumAdpFSLGrav = 0, totNumFSLGrav = 0;
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(SIDM_g4_hiera)
+project(sig4)
 
 set(CMAKE_CXX_STANDARD 11)
 
@@ -48,7 +48,7 @@ include_directories(src/domain)
 include_directories(src/gitversion)
 include_directories(src/sidm)
 
-add_executable(SIDM_g4_hiera
+add_executable(sig4
         src/pm/pm.h
         src/pm/pm_nonperiodic.h
         src/pm/pm_mpi_fft.h
@@ -244,7 +244,7 @@ add_executable(SIDM_g4_hiera
 
 # Link your target with MPI (C interface) and GSL libraries
 target_link_libraries(
-        SIDM_g4_hiera
+        sig4
         PRIVATE
         MPI::MPI_C         # From find_package(MPI ...)
         GSL::gsl           # From find_package(GSL ...)

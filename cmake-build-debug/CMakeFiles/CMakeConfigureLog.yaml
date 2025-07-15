@@ -353,3 +353,117 @@ events:
         
       exitCode: 0
 ...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1283 (try_compile)"
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1327 (_MPI_try_staged_settings)"
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1650 (_MPI_check_lang_works)"
+      - "CMakeLists.txt:7 (find_package)"
+    description: "The MPI test test_mpi for C in mode normal"
+    directories:
+      source: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-DnNefa"
+      binary: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-DnNefa"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
+    buildResult:
+      variable: "MPI_RESULT_C_test_mpi_normal"
+      cached: true
+      stdout: |
+        Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-DnNefa'
+        
+        Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_43b8d/fast
+        /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_43b8d.dir/build.make CMakeFiles/cmTC_43b8d.dir/build
+        Building C object CMakeFiles/cmTC_43b8d.dir/test_mpi.c.o
+        /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_43b8d.dir/test_mpi.c.o -MF CMakeFiles/cmTC_43b8d.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_43b8d.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-DnNefa/test_mpi.c
+        Linking C executable cmTC_43b8d
+        /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_43b8d.dir/link.txt --verbose=1
+        /usr/local/opt/llvm/bin/clang  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib  CMakeFiles/cmTC_43b8d.dir/test_mpi.c.o -o cmTC_43b8d  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib
+        
+      exitCode: 0
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1283 (try_compile)"
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1327 (_MPI_try_staged_settings)"
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1650 (_MPI_check_lang_works)"
+      - "CMakeLists.txt:7 (find_package)"
+    description: "The MPI test test_mpi for C in mode normal"
+    directories:
+      source: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gZGKob"
+      binary: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gZGKob"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
+    buildResult:
+      variable: "MPI_RESULT_C_test_mpi_normal"
+      cached: true
+      stdout: |
+        Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gZGKob'
+        
+        Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_78fd5/fast
+        /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_78fd5.dir/build.make CMakeFiles/cmTC_78fd5.dir/build
+        Building C object CMakeFiles/cmTC_78fd5.dir/test_mpi.c.o
+        /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_78fd5.dir/test_mpi.c.o -MF CMakeFiles/cmTC_78fd5.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_78fd5.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-gZGKob/test_mpi.c
+        Linking C executable cmTC_78fd5
+        /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_78fd5.dir/link.txt --verbose=1
+        /usr/local/opt/llvm/bin/clang  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib  CMakeFiles/cmTC_78fd5.dir/test_mpi.c.o -o cmTC_78fd5  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib
+        
+      exitCode: 0
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1283 (try_compile)"
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1327 (_MPI_try_staged_settings)"
+      - "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake:1650 (_MPI_check_lang_works)"
+      - "CMakeLists.txt:7 (find_package)"
+    description: "The MPI test test_mpi for C in mode normal"
+    directories:
+      source: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-OWchkn"
+      binary: "/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-OWchkn"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "/usr/local/Cellar/llvm/19.1.7_1/bin/clang-scan-deps"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib"
+      CMAKE_OSX_ARCHITECTURES: ""
+      CMAKE_OSX_DEPLOYMENT_TARGET: ""
+      CMAKE_OSX_SYSROOT: "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk"
+    buildResult:
+      variable: "MPI_RESULT_C_test_mpi_normal"
+      cached: true
+      stdout: |
+        Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-OWchkn'
+        
+        Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_8306d/fast
+        /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_8306d.dir/build.make CMakeFiles/cmTC_8306d.dir/build
+        Building C object CMakeFiles/cmTC_8306d.dir/test_mpi.c.o
+        /usr/local/opt/llvm/bin/clang  -isystem /usr/local/Cellar/open-mpi/5.0.7/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -fcolor-diagnostics -MD -MT CMakeFiles/cmTC_8306d.dir/test_mpi.c.o -MF CMakeFiles/cmTC_8306d.dir/test_mpi.c.o.d -o CMakeFiles/cmTC_8306d.dir/test_mpi.c.o -c /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-OWchkn/test_mpi.c
+        Linking C executable cmTC_8306d
+        /Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -E cmake_link_script CMakeFiles/cmTC_8306d.dir/link.txt --verbose=1
+        /usr/local/opt/llvm/bin/clang  -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names -L/usr/local/opt/libomp/lib -L/usr/local/opt/gsl/lib  CMakeFiles/cmTC_8306d.dir/test_mpi.c.o -o cmTC_8306d  /usr/local/Cellar/open-mpi/5.0.7/lib/libmpi.dylib
+        
+      exitCode: 0
+...

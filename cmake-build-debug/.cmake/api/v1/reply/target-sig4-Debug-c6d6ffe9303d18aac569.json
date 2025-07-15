@@ -2,7 +2,7 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "SIDM_g4_hiera"
+			"path" : "sig4"
 		}
 	],
 	"backtrace" : 1,
@@ -579,7 +579,7 @@
 			]
 		}
 	],
-	"id" : "SIDM_g4_hiera::@6890427a1f51a3e7e1df",
+	"id" : "sig4::@6890427a1f51a3e7e1df",
 	"link" : 
 	{
 		"commandFragments" : 
@@ -610,8 +610,8 @@
 		],
 		"language" : "CXX"
 	},
-	"name" : "SIDM_g4_hiera",
-	"nameOnDisk" : "SIDM_g4_hiera",
+	"name" : "sig4",
+	"nameOnDisk" : "sig4",
 	"paths" : 
 	{
 		"build" : ".",

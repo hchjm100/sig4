@@ -182,6 +182,10 @@ struct global_data_all_processes : public parameters
   bool hasInitTotalEnergySIDM; /* flag for determining whether initial total energy is set */
   double InitTotalEnergySIDM;  /* initial total energy for updating FSL */
   double ExpoFacFSLSIDM;       /* exponential factor in formula for updating FSL */
+  bool printSIDMParam1;        /* print out the parameters 1 related to SIDM */
+  bool printSIDMParam2;        /* print out the parameters 2 related to SIDM */
+  bool printSIDMParam3;        /* print out the parameters 3 related to SIDM */
+  bool printSIDMParam4;        /* print out the parameters 4 related to SIDM */
 
   /* Current time of the simulation, global step, and end of simulation */
 
