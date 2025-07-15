@@ -27,7 +27,7 @@
 					[
 						0
 					],
-					"name" : "SIDM_g4_hiera",
+					"name" : "sig4",
 					"targetIndexes" : 
 					[
 						0
@@ -38,9 +38,9 @@
 			[
 				{
 					"directoryIndex" : 0,
-					"id" : "SIDM_g4_hiera::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-SIDM_g4_hiera-Debug-0d53d1039ca9feb25d05.json",
-					"name" : "SIDM_g4_hiera",
+					"id" : "sig4::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-sig4-Debug-c6d6ffe9303d18aac569.json",
+					"name" : "sig4",
 					"projectIndex" : 0
 				}
 			]

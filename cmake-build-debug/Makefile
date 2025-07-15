@@ -117,24 +117,24 @@ depend:
 .PHONY : depend
 
 #=============================================================================
-# Target rules for targets named SIDM_g4_hiera
+# Target rules for targets named sig4
 
 # Build rule for target.
-SIDM_g4_hiera: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 SIDM_g4_hiera
-.PHONY : SIDM_g4_hiera
+sig4: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 sig4
+.PHONY : sig4
 
 # fast build rule for target.
-SIDM_g4_hiera/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/build
-.PHONY : SIDM_g4_hiera/fast
+sig4/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/build
+.PHONY : sig4/fast
 
 src/cooling_sfr/cooling.o: src/cooling_sfr/cooling.cc.o
 .PHONY : src/cooling_sfr/cooling.o
 
 # target to build an object file
 src/cooling_sfr/cooling.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/cooling.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/cooling.cc.o
 .PHONY : src/cooling_sfr/cooling.cc.o
 
 src/cooling_sfr/cooling.i: src/cooling_sfr/cooling.cc.i
@@ -142,7 +142,7 @@ src/cooling_sfr/cooling.i: src/cooling_sfr/cooling.cc.i
 
 # target to preprocess a source file
 src/cooling_sfr/cooling.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/cooling.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/cooling.cc.i
 .PHONY : src/cooling_sfr/cooling.cc.i
 
 src/cooling_sfr/cooling.s: src/cooling_sfr/cooling.cc.s
@@ -150,7 +150,7 @@ src/cooling_sfr/cooling.s: src/cooling_sfr/cooling.cc.s
 
 # target to generate assembly for a file
 src/cooling_sfr/cooling.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/cooling.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/cooling.cc.s
 .PHONY : src/cooling_sfr/cooling.cc.s
 
 src/cooling_sfr/sfr_eos.o: src/cooling_sfr/sfr_eos.cc.o
@@ -158,7 +158,7 @@ src/cooling_sfr/sfr_eos.o: src/cooling_sfr/sfr_eos.cc.o
 
 # target to build an object file
 src/cooling_sfr/sfr_eos.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/sfr_eos.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/sfr_eos.cc.o
 .PHONY : src/cooling_sfr/sfr_eos.cc.o
 
 src/cooling_sfr/sfr_eos.i: src/cooling_sfr/sfr_eos.cc.i
@@ -166,7 +166,7 @@ src/cooling_sfr/sfr_eos.i: src/cooling_sfr/sfr_eos.cc.i
 
 # target to preprocess a source file
 src/cooling_sfr/sfr_eos.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/sfr_eos.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/sfr_eos.cc.i
 .PHONY : src/cooling_sfr/sfr_eos.cc.i
 
 src/cooling_sfr/sfr_eos.s: src/cooling_sfr/sfr_eos.cc.s
@@ -174,7 +174,7 @@ src/cooling_sfr/sfr_eos.s: src/cooling_sfr/sfr_eos.cc.s
 
 # target to generate assembly for a file
 src/cooling_sfr/sfr_eos.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/sfr_eos.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/sfr_eos.cc.s
 .PHONY : src/cooling_sfr/sfr_eos.cc.s
 
 src/cooling_sfr/starformation.o: src/cooling_sfr/starformation.cc.o
@@ -182,7 +182,7 @@ src/cooling_sfr/starformation.o: src/cooling_sfr/starformation.cc.o
 
 # target to build an object file
 src/cooling_sfr/starformation.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/starformation.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/starformation.cc.o
 .PHONY : src/cooling_sfr/starformation.cc.o
 
 src/cooling_sfr/starformation.i: src/cooling_sfr/starformation.cc.i
@@ -190,7 +190,7 @@ src/cooling_sfr/starformation.i: src/cooling_sfr/starformation.cc.i
 
 # target to preprocess a source file
 src/cooling_sfr/starformation.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/starformation.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/starformation.cc.i
 .PHONY : src/cooling_sfr/starformation.cc.i
 
 src/cooling_sfr/starformation.s: src/cooling_sfr/starformation.cc.s
@@ -198,7 +198,7 @@ src/cooling_sfr/starformation.s: src/cooling_sfr/starformation.cc.s
 
 # target to generate assembly for a file
 src/cooling_sfr/starformation.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/cooling_sfr/starformation.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/cooling_sfr/starformation.cc.s
 .PHONY : src/cooling_sfr/starformation.cc.s
 
 src/data/allvars.o: src/data/allvars.cc.o
@@ -206,7 +206,7 @@ src/data/allvars.o: src/data/allvars.cc.o
 
 # target to build an object file
 src/data/allvars.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/allvars.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/allvars.cc.o
 .PHONY : src/data/allvars.cc.o
 
 src/data/allvars.i: src/data/allvars.cc.i
@@ -214,7 +214,7 @@ src/data/allvars.i: src/data/allvars.cc.i
 
 # target to preprocess a source file
 src/data/allvars.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/allvars.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/allvars.cc.i
 .PHONY : src/data/allvars.cc.i
 
 src/data/allvars.s: src/data/allvars.cc.s
@@ -222,7 +222,7 @@ src/data/allvars.s: src/data/allvars.cc.s
 
 # target to generate assembly for a file
 src/data/allvars.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/allvars.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/allvars.cc.s
 .PHONY : src/data/allvars.cc.s
 
 src/data/mymalloc.o: src/data/mymalloc.cc.o
@@ -230,7 +230,7 @@ src/data/mymalloc.o: src/data/mymalloc.cc.o
 
 # target to build an object file
 src/data/mymalloc.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/mymalloc.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/mymalloc.cc.o
 .PHONY : src/data/mymalloc.cc.o
 
 src/data/mymalloc.i: src/data/mymalloc.cc.i
@@ -238,7 +238,7 @@ src/data/mymalloc.i: src/data/mymalloc.cc.i
 
 # target to preprocess a source file
 src/data/mymalloc.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/mymalloc.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/mymalloc.cc.i
 .PHONY : src/data/mymalloc.cc.i
 
 src/data/mymalloc.s: src/data/mymalloc.cc.s
@@ -246,7 +246,7 @@ src/data/mymalloc.s: src/data/mymalloc.cc.s
 
 # target to generate assembly for a file
 src/data/mymalloc.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/mymalloc.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/mymalloc.cc.s
 .PHONY : src/data/mymalloc.cc.s
 
 src/data/test_symtensors.o: src/data/test_symtensors.cc.o
@@ -254,7 +254,7 @@ src/data/test_symtensors.o: src/data/test_symtensors.cc.o
 
 # target to build an object file
 src/data/test_symtensors.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/test_symtensors.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/test_symtensors.cc.o
 .PHONY : src/data/test_symtensors.cc.o
 
 src/data/test_symtensors.i: src/data/test_symtensors.cc.i
@@ -262,7 +262,7 @@ src/data/test_symtensors.i: src/data/test_symtensors.cc.i
 
 # target to preprocess a source file
 src/data/test_symtensors.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/test_symtensors.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/test_symtensors.cc.i
 .PHONY : src/data/test_symtensors.cc.i
 
 src/data/test_symtensors.s: src/data/test_symtensors.cc.s
@@ -270,7 +270,7 @@ src/data/test_symtensors.s: src/data/test_symtensors.cc.s
 
 # target to generate assembly for a file
 src/data/test_symtensors.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/data/test_symtensors.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/data/test_symtensors.cc.s
 .PHONY : src/data/test_symtensors.cc.s
 
 src/debug_md5/Md5.o: src/debug_md5/Md5.cc.o
@@ -278,7 +278,7 @@ src/debug_md5/Md5.o: src/debug_md5/Md5.cc.o
 
 # target to build an object file
 src/debug_md5/Md5.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/debug_md5/Md5.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/debug_md5/Md5.cc.o
 .PHONY : src/debug_md5/Md5.cc.o
 
 src/debug_md5/Md5.i: src/debug_md5/Md5.cc.i
@@ -286,7 +286,7 @@ src/debug_md5/Md5.i: src/debug_md5/Md5.cc.i
 
 # target to preprocess a source file
 src/debug_md5/Md5.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/debug_md5/Md5.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/debug_md5/Md5.cc.i
 .PHONY : src/debug_md5/Md5.cc.i
 
 src/debug_md5/Md5.s: src/debug_md5/Md5.cc.s
@@ -294,7 +294,7 @@ src/debug_md5/Md5.s: src/debug_md5/Md5.cc.s
 
 # target to generate assembly for a file
 src/debug_md5/Md5.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/debug_md5/Md5.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/debug_md5/Md5.cc.s
 .PHONY : src/debug_md5/Md5.cc.s
 
 src/debug_md5/calc_checksum.o: src/debug_md5/calc_checksum.cc.o
@@ -302,7 +302,7 @@ src/debug_md5/calc_checksum.o: src/debug_md5/calc_checksum.cc.o
 
 # target to build an object file
 src/debug_md5/calc_checksum.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/debug_md5/calc_checksum.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/debug_md5/calc_checksum.cc.o
 .PHONY : src/debug_md5/calc_checksum.cc.o
 
 src/debug_md5/calc_checksum.i: src/debug_md5/calc_checksum.cc.i
@@ -310,7 +310,7 @@ src/debug_md5/calc_checksum.i: src/debug_md5/calc_checksum.cc.i
 
 # target to preprocess a source file
 src/debug_md5/calc_checksum.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/debug_md5/calc_checksum.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/debug_md5/calc_checksum.cc.i
 .PHONY : src/debug_md5/calc_checksum.cc.i
 
 src/debug_md5/calc_checksum.s: src/debug_md5/calc_checksum.cc.s
@@ -318,7 +318,7 @@ src/debug_md5/calc_checksum.s: src/debug_md5/calc_checksum.cc.s
 
 # target to generate assembly for a file
 src/debug_md5/calc_checksum.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/debug_md5/calc_checksum.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/debug_md5/calc_checksum.cc.s
 .PHONY : src/debug_md5/calc_checksum.cc.s
 
 src/domain/domain.o: src/domain/domain.cc.o
@@ -326,7 +326,7 @@ src/domain/domain.o: src/domain/domain.cc.o
 
 # target to build an object file
 src/domain/domain.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain.cc.o
 .PHONY : src/domain/domain.cc.o
 
 src/domain/domain.i: src/domain/domain.cc.i
@@ -334,7 +334,7 @@ src/domain/domain.i: src/domain/domain.cc.i
 
 # target to preprocess a source file
 src/domain/domain.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain.cc.i
 .PHONY : src/domain/domain.cc.i
 
 src/domain/domain.s: src/domain/domain.cc.s
@@ -342,7 +342,7 @@ src/domain/domain.s: src/domain/domain.cc.s
 
 # target to generate assembly for a file
 src/domain/domain.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain.cc.s
 .PHONY : src/domain/domain.cc.s
 
 src/domain/domain_balance.o: src/domain/domain_balance.cc.o
@@ -350,7 +350,7 @@ src/domain/domain_balance.o: src/domain/domain_balance.cc.o
 
 # target to build an object file
 src/domain/domain_balance.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_balance.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_balance.cc.o
 .PHONY : src/domain/domain_balance.cc.o
 
 src/domain/domain_balance.i: src/domain/domain_balance.cc.i
@@ -358,7 +358,7 @@ src/domain/domain_balance.i: src/domain/domain_balance.cc.i
 
 # target to preprocess a source file
 src/domain/domain_balance.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_balance.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_balance.cc.i
 .PHONY : src/domain/domain_balance.cc.i
 
 src/domain/domain_balance.s: src/domain/domain_balance.cc.s
@@ -366,7 +366,7 @@ src/domain/domain_balance.s: src/domain/domain_balance.cc.s
 
 # target to generate assembly for a file
 src/domain/domain_balance.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_balance.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_balance.cc.s
 .PHONY : src/domain/domain_balance.cc.s
 
 src/domain/domain_box.o: src/domain/domain_box.cc.o
@@ -374,7 +374,7 @@ src/domain/domain_box.o: src/domain/domain_box.cc.o
 
 # target to build an object file
 src/domain/domain_box.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_box.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_box.cc.o
 .PHONY : src/domain/domain_box.cc.o
 
 src/domain/domain_box.i: src/domain/domain_box.cc.i
@@ -382,7 +382,7 @@ src/domain/domain_box.i: src/domain/domain_box.cc.i
 
 # target to preprocess a source file
 src/domain/domain_box.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_box.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_box.cc.i
 .PHONY : src/domain/domain_box.cc.i
 
 src/domain/domain_box.s: src/domain/domain_box.cc.s
@@ -390,7 +390,7 @@ src/domain/domain_box.s: src/domain/domain_box.cc.s
 
 # target to generate assembly for a file
 src/domain/domain_box.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_box.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_box.cc.s
 .PHONY : src/domain/domain_box.cc.s
 
 src/domain/domain_exchange.o: src/domain/domain_exchange.cc.o
@@ -398,7 +398,7 @@ src/domain/domain_exchange.o: src/domain/domain_exchange.cc.o
 
 # target to build an object file
 src/domain/domain_exchange.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_exchange.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_exchange.cc.o
 .PHONY : src/domain/domain_exchange.cc.o
 
 src/domain/domain_exchange.i: src/domain/domain_exchange.cc.i
@@ -406,7 +406,7 @@ src/domain/domain_exchange.i: src/domain/domain_exchange.cc.i
 
 # target to preprocess a source file
 src/domain/domain_exchange.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_exchange.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_exchange.cc.i
 .PHONY : src/domain/domain_exchange.cc.i
 
 src/domain/domain_exchange.s: src/domain/domain_exchange.cc.s
@@ -414,7 +414,7 @@ src/domain/domain_exchange.s: src/domain/domain_exchange.cc.s
 
 # target to generate assembly for a file
 src/domain/domain_exchange.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_exchange.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_exchange.cc.s
 .PHONY : src/domain/domain_exchange.cc.s
 
 src/domain/domain_toplevel.o: src/domain/domain_toplevel.cc.o
@@ -422,7 +422,7 @@ src/domain/domain_toplevel.o: src/domain/domain_toplevel.cc.o
 
 # target to build an object file
 src/domain/domain_toplevel.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_toplevel.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_toplevel.cc.o
 .PHONY : src/domain/domain_toplevel.cc.o
 
 src/domain/domain_toplevel.i: src/domain/domain_toplevel.cc.i
@@ -430,7 +430,7 @@ src/domain/domain_toplevel.i: src/domain/domain_toplevel.cc.i
 
 # target to preprocess a source file
 src/domain/domain_toplevel.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_toplevel.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_toplevel.cc.i
 .PHONY : src/domain/domain_toplevel.cc.i
 
 src/domain/domain_toplevel.s: src/domain/domain_toplevel.cc.s
@@ -438,7 +438,7 @@ src/domain/domain_toplevel.s: src/domain/domain_toplevel.cc.s
 
 # target to generate assembly for a file
 src/domain/domain_toplevel.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/domain/domain_toplevel.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/domain/domain_toplevel.cc.s
 .PHONY : src/domain/domain_toplevel.cc.s
 
 src/fmm/fmm.o: src/fmm/fmm.cc.o
@@ -446,7 +446,7 @@ src/fmm/fmm.o: src/fmm/fmm.cc.o
 
 # target to build an object file
 src/fmm/fmm.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fmm/fmm.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fmm/fmm.cc.o
 .PHONY : src/fmm/fmm.cc.o
 
 src/fmm/fmm.i: src/fmm/fmm.cc.i
@@ -454,7 +454,7 @@ src/fmm/fmm.i: src/fmm/fmm.cc.i
 
 # target to preprocess a source file
 src/fmm/fmm.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fmm/fmm.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fmm/fmm.cc.i
 .PHONY : src/fmm/fmm.cc.i
 
 src/fmm/fmm.s: src/fmm/fmm.cc.s
@@ -462,7 +462,7 @@ src/fmm/fmm.s: src/fmm/fmm.cc.s
 
 # target to generate assembly for a file
 src/fmm/fmm.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fmm/fmm.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fmm/fmm.cc.s
 .PHONY : src/fmm/fmm.cc.s
 
 src/fof/fof.o: src/fof/fof.cc.o
@@ -470,7 +470,7 @@ src/fof/fof.o: src/fof/fof.cc.o
 
 # target to build an object file
 src/fof/fof.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof.cc.o
 .PHONY : src/fof/fof.cc.o
 
 src/fof/fof.i: src/fof/fof.cc.i
@@ -478,7 +478,7 @@ src/fof/fof.i: src/fof/fof.cc.i
 
 # target to preprocess a source file
 src/fof/fof.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof.cc.i
 .PHONY : src/fof/fof.cc.i
 
 src/fof/fof.s: src/fof/fof.cc.s
@@ -486,7 +486,7 @@ src/fof/fof.s: src/fof/fof.cc.s
 
 # target to generate assembly for a file
 src/fof/fof.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof.cc.s
 .PHONY : src/fof/fof.cc.s
 
 src/fof/fof_findgroups.o: src/fof/fof_findgroups.cc.o
@@ -494,7 +494,7 @@ src/fof/fof_findgroups.o: src/fof/fof_findgroups.cc.o
 
 # target to build an object file
 src/fof/fof_findgroups.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_findgroups.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_findgroups.cc.o
 .PHONY : src/fof/fof_findgroups.cc.o
 
 src/fof/fof_findgroups.i: src/fof/fof_findgroups.cc.i
@@ -502,7 +502,7 @@ src/fof/fof_findgroups.i: src/fof/fof_findgroups.cc.i
 
 # target to preprocess a source file
 src/fof/fof_findgroups.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_findgroups.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_findgroups.cc.i
 .PHONY : src/fof/fof_findgroups.cc.i
 
 src/fof/fof_findgroups.s: src/fof/fof_findgroups.cc.s
@@ -510,7 +510,7 @@ src/fof/fof_findgroups.s: src/fof/fof_findgroups.cc.s
 
 # target to generate assembly for a file
 src/fof/fof_findgroups.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_findgroups.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_findgroups.cc.s
 .PHONY : src/fof/fof_findgroups.cc.s
 
 src/fof/fof_io.o: src/fof/fof_io.cc.o
@@ -518,7 +518,7 @@ src/fof/fof_io.o: src/fof/fof_io.cc.o
 
 # target to build an object file
 src/fof/fof_io.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_io.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_io.cc.o
 .PHONY : src/fof/fof_io.cc.o
 
 src/fof/fof_io.i: src/fof/fof_io.cc.i
@@ -526,7 +526,7 @@ src/fof/fof_io.i: src/fof/fof_io.cc.i
 
 # target to preprocess a source file
 src/fof/fof_io.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_io.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_io.cc.i
 .PHONY : src/fof/fof_io.cc.i
 
 src/fof/fof_io.s: src/fof/fof_io.cc.s
@@ -534,7 +534,7 @@ src/fof/fof_io.s: src/fof/fof_io.cc.s
 
 # target to generate assembly for a file
 src/fof/fof_io.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_io.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_io.cc.s
 .PHONY : src/fof/fof_io.cc.s
 
 src/fof/fof_nearest.o: src/fof/fof_nearest.cc.o
@@ -542,7 +542,7 @@ src/fof/fof_nearest.o: src/fof/fof_nearest.cc.o
 
 # target to build an object file
 src/fof/fof_nearest.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_nearest.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_nearest.cc.o
 .PHONY : src/fof/fof_nearest.cc.o
 
 src/fof/fof_nearest.i: src/fof/fof_nearest.cc.i
@@ -550,7 +550,7 @@ src/fof/fof_nearest.i: src/fof/fof_nearest.cc.i
 
 # target to preprocess a source file
 src/fof/fof_nearest.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_nearest.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_nearest.cc.i
 .PHONY : src/fof/fof_nearest.cc.i
 
 src/fof/fof_nearest.s: src/fof/fof_nearest.cc.s
@@ -558,7 +558,7 @@ src/fof/fof_nearest.s: src/fof/fof_nearest.cc.s
 
 # target to generate assembly for a file
 src/fof/fof_nearest.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/fof_nearest.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/fof_nearest.cc.s
 .PHONY : src/fof/fof_nearest.cc.s
 
 src/fof/foftree_build.o: src/fof/foftree_build.cc.o
@@ -566,7 +566,7 @@ src/fof/foftree_build.o: src/fof/foftree_build.cc.o
 
 # target to build an object file
 src/fof/foftree_build.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/foftree_build.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/foftree_build.cc.o
 .PHONY : src/fof/foftree_build.cc.o
 
 src/fof/foftree_build.i: src/fof/foftree_build.cc.i
@@ -574,7 +574,7 @@ src/fof/foftree_build.i: src/fof/foftree_build.cc.i
 
 # target to preprocess a source file
 src/fof/foftree_build.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/foftree_build.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/foftree_build.cc.i
 .PHONY : src/fof/foftree_build.cc.i
 
 src/fof/foftree_build.s: src/fof/foftree_build.cc.s
@@ -582,7 +582,7 @@ src/fof/foftree_build.s: src/fof/foftree_build.cc.s
 
 # target to generate assembly for a file
 src/fof/foftree_build.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/fof/foftree_build.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/fof/foftree_build.cc.s
 .PHONY : src/fof/foftree_build.cc.s
 
 src/gravity/ewald.o: src/gravity/ewald.cc.o
@@ -590,7 +590,7 @@ src/gravity/ewald.o: src/gravity/ewald.cc.o
 
 # target to build an object file
 src/gravity/ewald.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/ewald.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/ewald.cc.o
 .PHONY : src/gravity/ewald.cc.o
 
 src/gravity/ewald.i: src/gravity/ewald.cc.i
@@ -598,7 +598,7 @@ src/gravity/ewald.i: src/gravity/ewald.cc.i
 
 # target to preprocess a source file
 src/gravity/ewald.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/ewald.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/ewald.cc.i
 .PHONY : src/gravity/ewald.cc.i
 
 src/gravity/ewald.s: src/gravity/ewald.cc.s
@@ -606,7 +606,7 @@ src/gravity/ewald.s: src/gravity/ewald.cc.s
 
 # target to generate assembly for a file
 src/gravity/ewald.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/ewald.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/ewald.cc.s
 .PHONY : src/gravity/ewald.cc.s
 
 src/gravity/ewald_test.o: src/gravity/ewald_test.cc.o
@@ -614,7 +614,7 @@ src/gravity/ewald_test.o: src/gravity/ewald_test.cc.o
 
 # target to build an object file
 src/gravity/ewald_test.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/ewald_test.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/ewald_test.cc.o
 .PHONY : src/gravity/ewald_test.cc.o
 
 src/gravity/ewald_test.i: src/gravity/ewald_test.cc.i
@@ -622,7 +622,7 @@ src/gravity/ewald_test.i: src/gravity/ewald_test.cc.i
 
 # target to preprocess a source file
 src/gravity/ewald_test.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/ewald_test.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/ewald_test.cc.i
 .PHONY : src/gravity/ewald_test.cc.i
 
 src/gravity/ewald_test.s: src/gravity/ewald_test.cc.s
@@ -630,7 +630,7 @@ src/gravity/ewald_test.s: src/gravity/ewald_test.cc.s
 
 # target to generate assembly for a file
 src/gravity/ewald_test.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/ewald_test.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/ewald_test.cc.s
 .PHONY : src/gravity/ewald_test.cc.s
 
 src/gravity/grav_direct.o: src/gravity/grav_direct.cc.o
@@ -638,7 +638,7 @@ src/gravity/grav_direct.o: src/gravity/grav_direct.cc.o
 
 # target to build an object file
 src/gravity/grav_direct.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_direct.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_direct.cc.o
 .PHONY : src/gravity/grav_direct.cc.o
 
 src/gravity/grav_direct.i: src/gravity/grav_direct.cc.i
@@ -646,7 +646,7 @@ src/gravity/grav_direct.i: src/gravity/grav_direct.cc.i
 
 # target to preprocess a source file
 src/gravity/grav_direct.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_direct.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_direct.cc.i
 .PHONY : src/gravity/grav_direct.cc.i
 
 src/gravity/grav_direct.s: src/gravity/grav_direct.cc.s
@@ -654,7 +654,7 @@ src/gravity/grav_direct.s: src/gravity/grav_direct.cc.s
 
 # target to generate assembly for a file
 src/gravity/grav_direct.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_direct.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_direct.cc.s
 .PHONY : src/gravity/grav_direct.cc.s
 
 src/gravity/grav_external.o: src/gravity/grav_external.cc.o
@@ -662,7 +662,7 @@ src/gravity/grav_external.o: src/gravity/grav_external.cc.o
 
 # target to build an object file
 src/gravity/grav_external.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_external.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_external.cc.o
 .PHONY : src/gravity/grav_external.cc.o
 
 src/gravity/grav_external.i: src/gravity/grav_external.cc.i
@@ -670,7 +670,7 @@ src/gravity/grav_external.i: src/gravity/grav_external.cc.i
 
 # target to preprocess a source file
 src/gravity/grav_external.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_external.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_external.cc.i
 .PHONY : src/gravity/grav_external.cc.i
 
 src/gravity/grav_external.s: src/gravity/grav_external.cc.s
@@ -678,7 +678,7 @@ src/gravity/grav_external.s: src/gravity/grav_external.cc.s
 
 # target to generate assembly for a file
 src/gravity/grav_external.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_external.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_external.cc.s
 .PHONY : src/gravity/grav_external.cc.s
 
 src/gravity/grav_forcetest.o: src/gravity/grav_forcetest.cc.o
@@ -686,7 +686,7 @@ src/gravity/grav_forcetest.o: src/gravity/grav_forcetest.cc.o
 
 # target to build an object file
 src/gravity/grav_forcetest.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_forcetest.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_forcetest.cc.o
 .PHONY : src/gravity/grav_forcetest.cc.o
 
 src/gravity/grav_forcetest.i: src/gravity/grav_forcetest.cc.i
@@ -694,7 +694,7 @@ src/gravity/grav_forcetest.i: src/gravity/grav_forcetest.cc.i
 
 # target to preprocess a source file
 src/gravity/grav_forcetest.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_forcetest.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_forcetest.cc.i
 .PHONY : src/gravity/grav_forcetest.cc.i
 
 src/gravity/grav_forcetest.s: src/gravity/grav_forcetest.cc.s
@@ -702,7 +702,7 @@ src/gravity/grav_forcetest.s: src/gravity/grav_forcetest.cc.s
 
 # target to generate assembly for a file
 src/gravity/grav_forcetest.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/grav_forcetest.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/grav_forcetest.cc.s
 .PHONY : src/gravity/grav_forcetest.cc.s
 
 src/gravity/gravity.o: src/gravity/gravity.cc.o
@@ -710,7 +710,7 @@ src/gravity/gravity.o: src/gravity/gravity.cc.o
 
 # target to build an object file
 src/gravity/gravity.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/gravity.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/gravity.cc.o
 .PHONY : src/gravity/gravity.cc.o
 
 src/gravity/gravity.i: src/gravity/gravity.cc.i
@@ -718,7 +718,7 @@ src/gravity/gravity.i: src/gravity/gravity.cc.i
 
 # target to preprocess a source file
 src/gravity/gravity.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/gravity.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/gravity.cc.i
 .PHONY : src/gravity/gravity.cc.i
 
 src/gravity/gravity.s: src/gravity/gravity.cc.s
@@ -726,7 +726,7 @@ src/gravity/gravity.s: src/gravity/gravity.cc.s
 
 # target to generate assembly for a file
 src/gravity/gravity.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/gravity.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/gravity.cc.s
 .PHONY : src/gravity/gravity.cc.s
 
 src/gravity/second_order_ics.o: src/gravity/second_order_ics.cc.o
@@ -734,7 +734,7 @@ src/gravity/second_order_ics.o: src/gravity/second_order_ics.cc.o
 
 # target to build an object file
 src/gravity/second_order_ics.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/second_order_ics.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/second_order_ics.cc.o
 .PHONY : src/gravity/second_order_ics.cc.o
 
 src/gravity/second_order_ics.i: src/gravity/second_order_ics.cc.i
@@ -742,7 +742,7 @@ src/gravity/second_order_ics.i: src/gravity/second_order_ics.cc.i
 
 # target to preprocess a source file
 src/gravity/second_order_ics.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/second_order_ics.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/second_order_ics.cc.i
 .PHONY : src/gravity/second_order_ics.cc.i
 
 src/gravity/second_order_ics.s: src/gravity/second_order_ics.cc.s
@@ -750,7 +750,7 @@ src/gravity/second_order_ics.s: src/gravity/second_order_ics.cc.s
 
 # target to generate assembly for a file
 src/gravity/second_order_ics.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravity/second_order_ics.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravity/second_order_ics.cc.s
 .PHONY : src/gravity/second_order_ics.cc.s
 
 src/gravtree/gravtree.o: src/gravtree/gravtree.cc.o
@@ -758,7 +758,7 @@ src/gravtree/gravtree.o: src/gravtree/gravtree.cc.o
 
 # target to build an object file
 src/gravtree/gravtree.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gravtree.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gravtree.cc.o
 .PHONY : src/gravtree/gravtree.cc.o
 
 src/gravtree/gravtree.i: src/gravtree/gravtree.cc.i
@@ -766,7 +766,7 @@ src/gravtree/gravtree.i: src/gravtree/gravtree.cc.i
 
 # target to preprocess a source file
 src/gravtree/gravtree.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gravtree.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gravtree.cc.i
 .PHONY : src/gravtree/gravtree.cc.i
 
 src/gravtree/gravtree.s: src/gravtree/gravtree.cc.s
@@ -774,7 +774,7 @@ src/gravtree/gravtree.s: src/gravtree/gravtree.cc.s
 
 # target to generate assembly for a file
 src/gravtree/gravtree.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gravtree.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gravtree.cc.s
 .PHONY : src/gravtree/gravtree.cc.s
 
 src/gravtree/gravtree_build.o: src/gravtree/gravtree_build.cc.o
@@ -782,7 +782,7 @@ src/gravtree/gravtree_build.o: src/gravtree/gravtree_build.cc.o
 
 # target to build an object file
 src/gravtree/gravtree_build.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gravtree_build.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gravtree_build.cc.o
 .PHONY : src/gravtree/gravtree_build.cc.o
 
 src/gravtree/gravtree_build.i: src/gravtree/gravtree_build.cc.i
@@ -790,7 +790,7 @@ src/gravtree/gravtree_build.i: src/gravtree/gravtree_build.cc.i
 
 # target to preprocess a source file
 src/gravtree/gravtree_build.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gravtree_build.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gravtree_build.cc.i
 .PHONY : src/gravtree/gravtree_build.cc.i
 
 src/gravtree/gravtree_build.s: src/gravtree/gravtree_build.cc.s
@@ -798,7 +798,7 @@ src/gravtree/gravtree_build.s: src/gravtree/gravtree_build.cc.s
 
 # target to generate assembly for a file
 src/gravtree/gravtree_build.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gravtree_build.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gravtree_build.cc.s
 .PHONY : src/gravtree/gravtree_build.cc.s
 
 src/gravtree/gwalk.o: src/gravtree/gwalk.cc.o
@@ -806,7 +806,7 @@ src/gravtree/gwalk.o: src/gravtree/gwalk.cc.o
 
 # target to build an object file
 src/gravtree/gwalk.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gwalk.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gwalk.cc.o
 .PHONY : src/gravtree/gwalk.cc.o
 
 src/gravtree/gwalk.i: src/gravtree/gwalk.cc.i
@@ -814,7 +814,7 @@ src/gravtree/gwalk.i: src/gravtree/gwalk.cc.i
 
 # target to preprocess a source file
 src/gravtree/gwalk.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gwalk.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gwalk.cc.i
 .PHONY : src/gravtree/gwalk.cc.i
 
 src/gravtree/gwalk.s: src/gravtree/gwalk.cc.s
@@ -822,7 +822,7 @@ src/gravtree/gwalk.s: src/gravtree/gwalk.cc.s
 
 # target to generate assembly for a file
 src/gravtree/gwalk.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/gravtree/gwalk.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/gravtree/gwalk.cc.s
 .PHONY : src/gravtree/gwalk.cc.s
 
 src/io/hdf5_util.o: src/io/hdf5_util.cc.o
@@ -830,7 +830,7 @@ src/io/hdf5_util.o: src/io/hdf5_util.cc.o
 
 # target to build an object file
 src/io/hdf5_util.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/hdf5_util.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/hdf5_util.cc.o
 .PHONY : src/io/hdf5_util.cc.o
 
 src/io/hdf5_util.i: src/io/hdf5_util.cc.i
@@ -838,7 +838,7 @@ src/io/hdf5_util.i: src/io/hdf5_util.cc.i
 
 # target to preprocess a source file
 src/io/hdf5_util.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/hdf5_util.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/hdf5_util.cc.i
 .PHONY : src/io/hdf5_util.cc.i
 
 src/io/hdf5_util.s: src/io/hdf5_util.cc.s
@@ -846,7 +846,7 @@ src/io/hdf5_util.s: src/io/hdf5_util.cc.s
 
 # target to generate assembly for a file
 src/io/hdf5_util.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/hdf5_util.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/hdf5_util.cc.s
 .PHONY : src/io/hdf5_util.cc.s
 
 src/io/io.o: src/io/io.cc.o
@@ -854,7 +854,7 @@ src/io/io.o: src/io/io.cc.o
 
 # target to build an object file
 src/io/io.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/io.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/io.cc.o
 .PHONY : src/io/io.cc.o
 
 src/io/io.i: src/io/io.cc.i
@@ -862,7 +862,7 @@ src/io/io.i: src/io/io.cc.i
 
 # target to preprocess a source file
 src/io/io.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/io.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/io.cc.i
 .PHONY : src/io/io.cc.i
 
 src/io/io.s: src/io/io.cc.s
@@ -870,7 +870,7 @@ src/io/io.s: src/io/io.cc.s
 
 # target to generate assembly for a file
 src/io/io.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/io.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/io.cc.s
 .PHONY : src/io/io.cc.s
 
 src/io/parameters.o: src/io/parameters.cc.o
@@ -878,7 +878,7 @@ src/io/parameters.o: src/io/parameters.cc.o
 
 # target to build an object file
 src/io/parameters.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/parameters.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/parameters.cc.o
 .PHONY : src/io/parameters.cc.o
 
 src/io/parameters.i: src/io/parameters.cc.i
@@ -886,7 +886,7 @@ src/io/parameters.i: src/io/parameters.cc.i
 
 # target to preprocess a source file
 src/io/parameters.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/parameters.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/parameters.cc.i
 .PHONY : src/io/parameters.cc.i
 
 src/io/parameters.s: src/io/parameters.cc.s
@@ -894,7 +894,7 @@ src/io/parameters.s: src/io/parameters.cc.s
 
 # target to generate assembly for a file
 src/io/parameters.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/parameters.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/parameters.cc.s
 .PHONY : src/io/parameters.cc.s
 
 src/io/restart.o: src/io/restart.cc.o
@@ -902,7 +902,7 @@ src/io/restart.o: src/io/restart.cc.o
 
 # target to build an object file
 src/io/restart.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/restart.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/restart.cc.o
 .PHONY : src/io/restart.cc.o
 
 src/io/restart.i: src/io/restart.cc.i
@@ -910,7 +910,7 @@ src/io/restart.i: src/io/restart.cc.i
 
 # target to preprocess a source file
 src/io/restart.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/restart.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/restart.cc.i
 .PHONY : src/io/restart.cc.i
 
 src/io/restart.s: src/io/restart.cc.s
@@ -918,7 +918,7 @@ src/io/restart.s: src/io/restart.cc.s
 
 # target to generate assembly for a file
 src/io/restart.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/restart.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/restart.cc.s
 .PHONY : src/io/restart.cc.s
 
 src/io/snap_io.o: src/io/snap_io.cc.o
@@ -926,7 +926,7 @@ src/io/snap_io.o: src/io/snap_io.cc.o
 
 # target to build an object file
 src/io/snap_io.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/snap_io.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/snap_io.cc.o
 .PHONY : src/io/snap_io.cc.o
 
 src/io/snap_io.i: src/io/snap_io.cc.i
@@ -934,7 +934,7 @@ src/io/snap_io.i: src/io/snap_io.cc.i
 
 # target to preprocess a source file
 src/io/snap_io.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/snap_io.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/snap_io.cc.i
 .PHONY : src/io/snap_io.cc.i
 
 src/io/snap_io.s: src/io/snap_io.cc.s
@@ -942,7 +942,7 @@ src/io/snap_io.s: src/io/snap_io.cc.s
 
 # target to generate assembly for a file
 src/io/snap_io.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/snap_io.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/snap_io.cc.s
 .PHONY : src/io/snap_io.cc.s
 
 src/io/test_io_bandwidth.o: src/io/test_io_bandwidth.cc.o
@@ -950,7 +950,7 @@ src/io/test_io_bandwidth.o: src/io/test_io_bandwidth.cc.o
 
 # target to build an object file
 src/io/test_io_bandwidth.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/test_io_bandwidth.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/test_io_bandwidth.cc.o
 .PHONY : src/io/test_io_bandwidth.cc.o
 
 src/io/test_io_bandwidth.i: src/io/test_io_bandwidth.cc.i
@@ -958,7 +958,7 @@ src/io/test_io_bandwidth.i: src/io/test_io_bandwidth.cc.i
 
 # target to preprocess a source file
 src/io/test_io_bandwidth.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/test_io_bandwidth.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/test_io_bandwidth.cc.i
 .PHONY : src/io/test_io_bandwidth.cc.i
 
 src/io/test_io_bandwidth.s: src/io/test_io_bandwidth.cc.s
@@ -966,7 +966,7 @@ src/io/test_io_bandwidth.s: src/io/test_io_bandwidth.cc.s
 
 # target to generate assembly for a file
 src/io/test_io_bandwidth.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/io/test_io_bandwidth.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/io/test_io_bandwidth.cc.s
 .PHONY : src/io/test_io_bandwidth.cc.s
 
 src/lightcone/lightcone.o: src/lightcone/lightcone.cc.o
@@ -974,7 +974,7 @@ src/lightcone/lightcone.o: src/lightcone/lightcone.cc.o
 
 # target to build an object file
 src/lightcone/lightcone.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone.cc.o
 .PHONY : src/lightcone/lightcone.cc.o
 
 src/lightcone/lightcone.i: src/lightcone/lightcone.cc.i
@@ -982,7 +982,7 @@ src/lightcone/lightcone.i: src/lightcone/lightcone.cc.i
 
 # target to preprocess a source file
 src/lightcone/lightcone.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone.cc.i
 .PHONY : src/lightcone/lightcone.cc.i
 
 src/lightcone/lightcone.s: src/lightcone/lightcone.cc.s
@@ -990,7 +990,7 @@ src/lightcone/lightcone.s: src/lightcone/lightcone.cc.s
 
 # target to generate assembly for a file
 src/lightcone/lightcone.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone.cc.s
 .PHONY : src/lightcone/lightcone.cc.s
 
 src/lightcone/lightcone_massmap_io.o: src/lightcone/lightcone_massmap_io.cc.o
@@ -998,7 +998,7 @@ src/lightcone/lightcone_massmap_io.o: src/lightcone/lightcone_massmap_io.cc.o
 
 # target to build an object file
 src/lightcone/lightcone_massmap_io.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone_massmap_io.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone_massmap_io.cc.o
 .PHONY : src/lightcone/lightcone_massmap_io.cc.o
 
 src/lightcone/lightcone_massmap_io.i: src/lightcone/lightcone_massmap_io.cc.i
@@ -1006,7 +1006,7 @@ src/lightcone/lightcone_massmap_io.i: src/lightcone/lightcone_massmap_io.cc.i
 
 # target to preprocess a source file
 src/lightcone/lightcone_massmap_io.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone_massmap_io.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone_massmap_io.cc.i
 .PHONY : src/lightcone/lightcone_massmap_io.cc.i
 
 src/lightcone/lightcone_massmap_io.s: src/lightcone/lightcone_massmap_io.cc.s
@@ -1014,7 +1014,7 @@ src/lightcone/lightcone_massmap_io.s: src/lightcone/lightcone_massmap_io.cc.s
 
 # target to generate assembly for a file
 src/lightcone/lightcone_massmap_io.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone_massmap_io.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone_massmap_io.cc.s
 .PHONY : src/lightcone/lightcone_massmap_io.cc.s
 
 src/lightcone/lightcone_particle_io.o: src/lightcone/lightcone_particle_io.cc.o
@@ -1022,7 +1022,7 @@ src/lightcone/lightcone_particle_io.o: src/lightcone/lightcone_particle_io.cc.o
 
 # target to build an object file
 src/lightcone/lightcone_particle_io.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone_particle_io.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone_particle_io.cc.o
 .PHONY : src/lightcone/lightcone_particle_io.cc.o
 
 src/lightcone/lightcone_particle_io.i: src/lightcone/lightcone_particle_io.cc.i
@@ -1030,7 +1030,7 @@ src/lightcone/lightcone_particle_io.i: src/lightcone/lightcone_particle_io.cc.i
 
 # target to preprocess a source file
 src/lightcone/lightcone_particle_io.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone_particle_io.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone_particle_io.cc.i
 .PHONY : src/lightcone/lightcone_particle_io.cc.i
 
 src/lightcone/lightcone_particle_io.s: src/lightcone/lightcone_particle_io.cc.s
@@ -1038,7 +1038,7 @@ src/lightcone/lightcone_particle_io.s: src/lightcone/lightcone_particle_io.cc.s
 
 # target to generate assembly for a file
 src/lightcone/lightcone_particle_io.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/lightcone/lightcone_particle_io.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/lightcone/lightcone_particle_io.cc.s
 .PHONY : src/lightcone/lightcone_particle_io.cc.s
 
 src/logs/logs.o: src/logs/logs.cc.o
@@ -1046,7 +1046,7 @@ src/logs/logs.o: src/logs/logs.cc.o
 
 # target to build an object file
 src/logs/logs.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/logs/logs.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/logs/logs.cc.o
 .PHONY : src/logs/logs.cc.o
 
 src/logs/logs.i: src/logs/logs.cc.i
@@ -1054,7 +1054,7 @@ src/logs/logs.i: src/logs/logs.cc.i
 
 # target to preprocess a source file
 src/logs/logs.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/logs/logs.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/logs/logs.cc.i
 .PHONY : src/logs/logs.cc.i
 
 src/logs/logs.s: src/logs/logs.cc.s
@@ -1062,7 +1062,7 @@ src/logs/logs.s: src/logs/logs.cc.s
 
 # target to generate assembly for a file
 src/logs/logs.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/logs/logs.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/logs/logs.cc.s
 .PHONY : src/logs/logs.cc.s
 
 src/main/begrun.o: src/main/begrun.cc.o
@@ -1070,7 +1070,7 @@ src/main/begrun.o: src/main/begrun.cc.o
 
 # target to build an object file
 src/main/begrun.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/begrun.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/begrun.cc.o
 .PHONY : src/main/begrun.cc.o
 
 src/main/begrun.i: src/main/begrun.cc.i
@@ -1078,7 +1078,7 @@ src/main/begrun.i: src/main/begrun.cc.i
 
 # target to preprocess a source file
 src/main/begrun.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/begrun.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/begrun.cc.i
 .PHONY : src/main/begrun.cc.i
 
 src/main/begrun.s: src/main/begrun.cc.s
@@ -1086,7 +1086,7 @@ src/main/begrun.s: src/main/begrun.cc.s
 
 # target to generate assembly for a file
 src/main/begrun.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/begrun.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/begrun.cc.s
 .PHONY : src/main/begrun.cc.s
 
 src/main/init.o: src/main/init.cc.o
@@ -1094,7 +1094,7 @@ src/main/init.o: src/main/init.cc.o
 
 # target to build an object file
 src/main/init.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/init.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/init.cc.o
 .PHONY : src/main/init.cc.o
 
 src/main/init.i: src/main/init.cc.i
@@ -1102,7 +1102,7 @@ src/main/init.i: src/main/init.cc.i
 
 # target to preprocess a source file
 src/main/init.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/init.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/init.cc.i
 .PHONY : src/main/init.cc.i
 
 src/main/init.s: src/main/init.cc.s
@@ -1110,7 +1110,7 @@ src/main/init.s: src/main/init.cc.s
 
 # target to generate assembly for a file
 src/main/init.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/init.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/init.cc.s
 .PHONY : src/main/init.cc.s
 
 src/main/main.o: src/main/main.cc.o
@@ -1118,7 +1118,7 @@ src/main/main.o: src/main/main.cc.o
 
 # target to build an object file
 src/main/main.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/main.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/main.cc.o
 .PHONY : src/main/main.cc.o
 
 src/main/main.i: src/main/main.cc.i
@@ -1126,7 +1126,7 @@ src/main/main.i: src/main/main.cc.i
 
 # target to preprocess a source file
 src/main/main.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/main.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/main.cc.i
 .PHONY : src/main/main.cc.i
 
 src/main/main.s: src/main/main.cc.s
@@ -1134,7 +1134,7 @@ src/main/main.s: src/main/main.cc.s
 
 # target to generate assembly for a file
 src/main/main.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/main.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/main.cc.s
 .PHONY : src/main/main.cc.s
 
 src/main/run.o: src/main/run.cc.o
@@ -1142,7 +1142,7 @@ src/main/run.o: src/main/run.cc.o
 
 # target to build an object file
 src/main/run.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/run.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/run.cc.o
 .PHONY : src/main/run.cc.o
 
 src/main/run.i: src/main/run.cc.i
@@ -1150,7 +1150,7 @@ src/main/run.i: src/main/run.cc.i
 
 # target to preprocess a source file
 src/main/run.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/run.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/run.cc.i
 .PHONY : src/main/run.cc.i
 
 src/main/run.s: src/main/run.cc.s
@@ -1158,7 +1158,7 @@ src/main/run.s: src/main/run.cc.s
 
 # target to generate assembly for a file
 src/main/run.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/main/run.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/main/run.cc.s
 .PHONY : src/main/run.cc.s
 
 src/mergertree/descendant.o: src/mergertree/descendant.cc.o
@@ -1166,7 +1166,7 @@ src/mergertree/descendant.o: src/mergertree/descendant.cc.o
 
 # target to build an object file
 src/mergertree/descendant.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/descendant.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/descendant.cc.o
 .PHONY : src/mergertree/descendant.cc.o
 
 src/mergertree/descendant.i: src/mergertree/descendant.cc.i
@@ -1174,7 +1174,7 @@ src/mergertree/descendant.i: src/mergertree/descendant.cc.i
 
 # target to preprocess a source file
 src/mergertree/descendant.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/descendant.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/descendant.cc.i
 .PHONY : src/mergertree/descendant.cc.i
 
 src/mergertree/descendant.s: src/mergertree/descendant.cc.s
@@ -1182,7 +1182,7 @@ src/mergertree/descendant.s: src/mergertree/descendant.cc.s
 
 # target to generate assembly for a file
 src/mergertree/descendant.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/descendant.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/descendant.cc.s
 .PHONY : src/mergertree/descendant.cc.s
 
 src/mergertree/halotrees.o: src/mergertree/halotrees.cc.o
@@ -1190,7 +1190,7 @@ src/mergertree/halotrees.o: src/mergertree/halotrees.cc.o
 
 # target to build an object file
 src/mergertree/halotrees.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/halotrees.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/halotrees.cc.o
 .PHONY : src/mergertree/halotrees.cc.o
 
 src/mergertree/halotrees.i: src/mergertree/halotrees.cc.i
@@ -1198,7 +1198,7 @@ src/mergertree/halotrees.i: src/mergertree/halotrees.cc.i
 
 # target to preprocess a source file
 src/mergertree/halotrees.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/halotrees.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/halotrees.cc.i
 .PHONY : src/mergertree/halotrees.cc.i
 
 src/mergertree/halotrees.s: src/mergertree/halotrees.cc.s
@@ -1206,7 +1206,7 @@ src/mergertree/halotrees.s: src/mergertree/halotrees.cc.s
 
 # target to generate assembly for a file
 src/mergertree/halotrees.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/halotrees.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/halotrees.cc.s
 .PHONY : src/mergertree/halotrees.cc.s
 
 src/mergertree/io_descendant.o: src/mergertree/io_descendant.cc.o
@@ -1214,7 +1214,7 @@ src/mergertree/io_descendant.o: src/mergertree/io_descendant.cc.o
 
 # target to build an object file
 src/mergertree/io_descendant.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_descendant.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_descendant.cc.o
 .PHONY : src/mergertree/io_descendant.cc.o
 
 src/mergertree/io_descendant.i: src/mergertree/io_descendant.cc.i
@@ -1222,7 +1222,7 @@ src/mergertree/io_descendant.i: src/mergertree/io_descendant.cc.i
 
 # target to preprocess a source file
 src/mergertree/io_descendant.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_descendant.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_descendant.cc.i
 .PHONY : src/mergertree/io_descendant.cc.i
 
 src/mergertree/io_descendant.s: src/mergertree/io_descendant.cc.s
@@ -1230,7 +1230,7 @@ src/mergertree/io_descendant.s: src/mergertree/io_descendant.cc.s
 
 # target to generate assembly for a file
 src/mergertree/io_descendant.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_descendant.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_descendant.cc.s
 .PHONY : src/mergertree/io_descendant.cc.s
 
 src/mergertree/io_halotrees.o: src/mergertree/io_halotrees.cc.o
@@ -1238,7 +1238,7 @@ src/mergertree/io_halotrees.o: src/mergertree/io_halotrees.cc.o
 
 # target to build an object file
 src/mergertree/io_halotrees.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_halotrees.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_halotrees.cc.o
 .PHONY : src/mergertree/io_halotrees.cc.o
 
 src/mergertree/io_halotrees.i: src/mergertree/io_halotrees.cc.i
@@ -1246,7 +1246,7 @@ src/mergertree/io_halotrees.i: src/mergertree/io_halotrees.cc.i
 
 # target to preprocess a source file
 src/mergertree/io_halotrees.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_halotrees.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_halotrees.cc.i
 .PHONY : src/mergertree/io_halotrees.cc.i
 
 src/mergertree/io_halotrees.s: src/mergertree/io_halotrees.cc.s
@@ -1254,7 +1254,7 @@ src/mergertree/io_halotrees.s: src/mergertree/io_halotrees.cc.s
 
 # target to generate assembly for a file
 src/mergertree/io_halotrees.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_halotrees.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_halotrees.cc.s
 .PHONY : src/mergertree/io_halotrees.cc.s
 
 src/mergertree/io_progenitors.o: src/mergertree/io_progenitors.cc.o
@@ -1262,7 +1262,7 @@ src/mergertree/io_progenitors.o: src/mergertree/io_progenitors.cc.o
 
 # target to build an object file
 src/mergertree/io_progenitors.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_progenitors.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_progenitors.cc.o
 .PHONY : src/mergertree/io_progenitors.cc.o
 
 src/mergertree/io_progenitors.i: src/mergertree/io_progenitors.cc.i
@@ -1270,7 +1270,7 @@ src/mergertree/io_progenitors.i: src/mergertree/io_progenitors.cc.i
 
 # target to preprocess a source file
 src/mergertree/io_progenitors.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_progenitors.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_progenitors.cc.i
 .PHONY : src/mergertree/io_progenitors.cc.i
 
 src/mergertree/io_progenitors.s: src/mergertree/io_progenitors.cc.s
@@ -1278,7 +1278,7 @@ src/mergertree/io_progenitors.s: src/mergertree/io_progenitors.cc.s
 
 # target to generate assembly for a file
 src/mergertree/io_progenitors.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_progenitors.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_progenitors.cc.s
 .PHONY : src/mergertree/io_progenitors.cc.s
 
 src/mergertree/io_readsnap.o: src/mergertree/io_readsnap.cc.o
@@ -1286,7 +1286,7 @@ src/mergertree/io_readsnap.o: src/mergertree/io_readsnap.cc.o
 
 # target to build an object file
 src/mergertree/io_readsnap.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_readsnap.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_readsnap.cc.o
 .PHONY : src/mergertree/io_readsnap.cc.o
 
 src/mergertree/io_readsnap.i: src/mergertree/io_readsnap.cc.i
@@ -1294,7 +1294,7 @@ src/mergertree/io_readsnap.i: src/mergertree/io_readsnap.cc.i
 
 # target to preprocess a source file
 src/mergertree/io_readsnap.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_readsnap.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_readsnap.cc.i
 .PHONY : src/mergertree/io_readsnap.cc.i
 
 src/mergertree/io_readsnap.s: src/mergertree/io_readsnap.cc.s
@@ -1302,7 +1302,7 @@ src/mergertree/io_readsnap.s: src/mergertree/io_readsnap.cc.s
 
 # target to generate assembly for a file
 src/mergertree/io_readsnap.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_readsnap.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_readsnap.cc.s
 .PHONY : src/mergertree/io_readsnap.cc.s
 
 src/mergertree/io_readtrees_mbound.o: src/mergertree/io_readtrees_mbound.cc.o
@@ -1310,7 +1310,7 @@ src/mergertree/io_readtrees_mbound.o: src/mergertree/io_readtrees_mbound.cc.o
 
 # target to build an object file
 src/mergertree/io_readtrees_mbound.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_readtrees_mbound.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_readtrees_mbound.cc.o
 .PHONY : src/mergertree/io_readtrees_mbound.cc.o
 
 src/mergertree/io_readtrees_mbound.i: src/mergertree/io_readtrees_mbound.cc.i
@@ -1318,7 +1318,7 @@ src/mergertree/io_readtrees_mbound.i: src/mergertree/io_readtrees_mbound.cc.i
 
 # target to preprocess a source file
 src/mergertree/io_readtrees_mbound.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_readtrees_mbound.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_readtrees_mbound.cc.i
 .PHONY : src/mergertree/io_readtrees_mbound.cc.i
 
 src/mergertree/io_readtrees_mbound.s: src/mergertree/io_readtrees_mbound.cc.s
@@ -1326,7 +1326,7 @@ src/mergertree/io_readtrees_mbound.s: src/mergertree/io_readtrees_mbound.cc.s
 
 # target to generate assembly for a file
 src/mergertree/io_readtrees_mbound.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_readtrees_mbound.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_readtrees_mbound.cc.s
 .PHONY : src/mergertree/io_readtrees_mbound.cc.s
 
 src/mergertree/io_treelinks.o: src/mergertree/io_treelinks.cc.o
@@ -1334,7 +1334,7 @@ src/mergertree/io_treelinks.o: src/mergertree/io_treelinks.cc.o
 
 # target to build an object file
 src/mergertree/io_treelinks.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_treelinks.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_treelinks.cc.o
 .PHONY : src/mergertree/io_treelinks.cc.o
 
 src/mergertree/io_treelinks.i: src/mergertree/io_treelinks.cc.i
@@ -1342,7 +1342,7 @@ src/mergertree/io_treelinks.i: src/mergertree/io_treelinks.cc.i
 
 # target to preprocess a source file
 src/mergertree/io_treelinks.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_treelinks.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_treelinks.cc.i
 .PHONY : src/mergertree/io_treelinks.cc.i
 
 src/mergertree/io_treelinks.s: src/mergertree/io_treelinks.cc.s
@@ -1350,7 +1350,7 @@ src/mergertree/io_treelinks.s: src/mergertree/io_treelinks.cc.s
 
 # target to generate assembly for a file
 src/mergertree/io_treelinks.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/io_treelinks.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/io_treelinks.cc.s
 .PHONY : src/mergertree/io_treelinks.cc.s
 
 src/mergertree/postproc_descendants.o: src/mergertree/postproc_descendants.cc.o
@@ -1358,7 +1358,7 @@ src/mergertree/postproc_descendants.o: src/mergertree/postproc_descendants.cc.o
 
 # target to build an object file
 src/mergertree/postproc_descendants.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/postproc_descendants.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/postproc_descendants.cc.o
 .PHONY : src/mergertree/postproc_descendants.cc.o
 
 src/mergertree/postproc_descendants.i: src/mergertree/postproc_descendants.cc.i
@@ -1366,7 +1366,7 @@ src/mergertree/postproc_descendants.i: src/mergertree/postproc_descendants.cc.i
 
 # target to preprocess a source file
 src/mergertree/postproc_descendants.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/postproc_descendants.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/postproc_descendants.cc.i
 .PHONY : src/mergertree/postproc_descendants.cc.i
 
 src/mergertree/postproc_descendants.s: src/mergertree/postproc_descendants.cc.s
@@ -1374,7 +1374,7 @@ src/mergertree/postproc_descendants.s: src/mergertree/postproc_descendants.cc.s
 
 # target to generate assembly for a file
 src/mergertree/postproc_descendants.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/postproc_descendants.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/postproc_descendants.cc.s
 .PHONY : src/mergertree/postproc_descendants.cc.s
 
 src/mergertree/rearrange.o: src/mergertree/rearrange.cc.o
@@ -1382,7 +1382,7 @@ src/mergertree/rearrange.o: src/mergertree/rearrange.cc.o
 
 # target to build an object file
 src/mergertree/rearrange.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/rearrange.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/rearrange.cc.o
 .PHONY : src/mergertree/rearrange.cc.o
 
 src/mergertree/rearrange.i: src/mergertree/rearrange.cc.i
@@ -1390,7 +1390,7 @@ src/mergertree/rearrange.i: src/mergertree/rearrange.cc.i
 
 # target to preprocess a source file
 src/mergertree/rearrange.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/rearrange.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/rearrange.cc.i
 .PHONY : src/mergertree/rearrange.cc.i
 
 src/mergertree/rearrange.s: src/mergertree/rearrange.cc.s
@@ -1398,7 +1398,7 @@ src/mergertree/rearrange.s: src/mergertree/rearrange.cc.s
 
 # target to generate assembly for a file
 src/mergertree/rearrange.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mergertree/rearrange.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mergertree/rearrange.cc.s
 .PHONY : src/mergertree/rearrange.cc.s
 
 src/mpi_utils/allreduce_debugcheck.o: src/mpi_utils/allreduce_debugcheck.cc.o
@@ -1406,7 +1406,7 @@ src/mpi_utils/allreduce_debugcheck.o: src/mpi_utils/allreduce_debugcheck.cc.o
 
 # target to build an object file
 src/mpi_utils/allreduce_debugcheck.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/allreduce_debugcheck.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/allreduce_debugcheck.cc.o
 .PHONY : src/mpi_utils/allreduce_debugcheck.cc.o
 
 src/mpi_utils/allreduce_debugcheck.i: src/mpi_utils/allreduce_debugcheck.cc.i
@@ -1414,7 +1414,7 @@ src/mpi_utils/allreduce_debugcheck.i: src/mpi_utils/allreduce_debugcheck.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/allreduce_debugcheck.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/allreduce_debugcheck.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/allreduce_debugcheck.cc.i
 .PHONY : src/mpi_utils/allreduce_debugcheck.cc.i
 
 src/mpi_utils/allreduce_debugcheck.s: src/mpi_utils/allreduce_debugcheck.cc.s
@@ -1422,7 +1422,7 @@ src/mpi_utils/allreduce_debugcheck.s: src/mpi_utils/allreduce_debugcheck.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/allreduce_debugcheck.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/allreduce_debugcheck.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/allreduce_debugcheck.cc.s
 .PHONY : src/mpi_utils/allreduce_debugcheck.cc.s
 
 src/mpi_utils/allreduce_sparse_double_sum.o: src/mpi_utils/allreduce_sparse_double_sum.cc.o
@@ -1430,7 +1430,7 @@ src/mpi_utils/allreduce_sparse_double_sum.o: src/mpi_utils/allreduce_sparse_doub
 
 # target to build an object file
 src/mpi_utils/allreduce_sparse_double_sum.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/allreduce_sparse_double_sum.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/allreduce_sparse_double_sum.cc.o
 .PHONY : src/mpi_utils/allreduce_sparse_double_sum.cc.o
 
 src/mpi_utils/allreduce_sparse_double_sum.i: src/mpi_utils/allreduce_sparse_double_sum.cc.i
@@ -1438,7 +1438,7 @@ src/mpi_utils/allreduce_sparse_double_sum.i: src/mpi_utils/allreduce_sparse_doub
 
 # target to preprocess a source file
 src/mpi_utils/allreduce_sparse_double_sum.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/allreduce_sparse_double_sum.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/allreduce_sparse_double_sum.cc.i
 .PHONY : src/mpi_utils/allreduce_sparse_double_sum.cc.i
 
 src/mpi_utils/allreduce_sparse_double_sum.s: src/mpi_utils/allreduce_sparse_double_sum.cc.s
@@ -1446,7 +1446,7 @@ src/mpi_utils/allreduce_sparse_double_sum.s: src/mpi_utils/allreduce_sparse_doub
 
 # target to generate assembly for a file
 src/mpi_utils/allreduce_sparse_double_sum.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/allreduce_sparse_double_sum.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/allreduce_sparse_double_sum.cc.s
 .PHONY : src/mpi_utils/allreduce_sparse_double_sum.cc.s
 
 src/mpi_utils/healthtest.o: src/mpi_utils/healthtest.cc.o
@@ -1454,7 +1454,7 @@ src/mpi_utils/healthtest.o: src/mpi_utils/healthtest.cc.o
 
 # target to build an object file
 src/mpi_utils/healthtest.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/healthtest.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/healthtest.cc.o
 .PHONY : src/mpi_utils/healthtest.cc.o
 
 src/mpi_utils/healthtest.i: src/mpi_utils/healthtest.cc.i
@@ -1462,7 +1462,7 @@ src/mpi_utils/healthtest.i: src/mpi_utils/healthtest.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/healthtest.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/healthtest.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/healthtest.cc.i
 .PHONY : src/mpi_utils/healthtest.cc.i
 
 src/mpi_utils/healthtest.s: src/mpi_utils/healthtest.cc.s
@@ -1470,7 +1470,7 @@ src/mpi_utils/healthtest.s: src/mpi_utils/healthtest.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/healthtest.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/healthtest.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/healthtest.cc.s
 .PHONY : src/mpi_utils/healthtest.cc.s
 
 src/mpi_utils/hypercube_allgatherv.o: src/mpi_utils/hypercube_allgatherv.cc.o
@@ -1478,7 +1478,7 @@ src/mpi_utils/hypercube_allgatherv.o: src/mpi_utils/hypercube_allgatherv.cc.o
 
 # target to build an object file
 src/mpi_utils/hypercube_allgatherv.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/hypercube_allgatherv.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/hypercube_allgatherv.cc.o
 .PHONY : src/mpi_utils/hypercube_allgatherv.cc.o
 
 src/mpi_utils/hypercube_allgatherv.i: src/mpi_utils/hypercube_allgatherv.cc.i
@@ -1486,7 +1486,7 @@ src/mpi_utils/hypercube_allgatherv.i: src/mpi_utils/hypercube_allgatherv.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/hypercube_allgatherv.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/hypercube_allgatherv.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/hypercube_allgatherv.cc.i
 .PHONY : src/mpi_utils/hypercube_allgatherv.cc.i
 
 src/mpi_utils/hypercube_allgatherv.s: src/mpi_utils/hypercube_allgatherv.cc.s
@@ -1494,7 +1494,7 @@ src/mpi_utils/hypercube_allgatherv.s: src/mpi_utils/hypercube_allgatherv.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/hypercube_allgatherv.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/hypercube_allgatherv.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/hypercube_allgatherv.cc.s
 .PHONY : src/mpi_utils/hypercube_allgatherv.cc.s
 
 src/mpi_utils/mpi_types.o: src/mpi_utils/mpi_types.cc.o
@@ -1502,7 +1502,7 @@ src/mpi_utils/mpi_types.o: src/mpi_utils/mpi_types.cc.o
 
 # target to build an object file
 src/mpi_utils/mpi_types.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/mpi_types.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/mpi_types.cc.o
 .PHONY : src/mpi_utils/mpi_types.cc.o
 
 src/mpi_utils/mpi_types.i: src/mpi_utils/mpi_types.cc.i
@@ -1510,7 +1510,7 @@ src/mpi_utils/mpi_types.i: src/mpi_utils/mpi_types.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/mpi_types.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/mpi_types.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/mpi_types.cc.i
 .PHONY : src/mpi_utils/mpi_types.cc.i
 
 src/mpi_utils/mpi_types.s: src/mpi_utils/mpi_types.cc.s
@@ -1518,7 +1518,7 @@ src/mpi_utils/mpi_types.s: src/mpi_utils/mpi_types.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/mpi_types.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/mpi_types.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/mpi_types.cc.s
 .PHONY : src/mpi_utils/mpi_types.cc.s
 
 src/mpi_utils/mpi_vars.o: src/mpi_utils/mpi_vars.cc.o
@@ -1526,7 +1526,7 @@ src/mpi_utils/mpi_vars.o: src/mpi_utils/mpi_vars.cc.o
 
 # target to build an object file
 src/mpi_utils/mpi_vars.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/mpi_vars.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/mpi_vars.cc.o
 .PHONY : src/mpi_utils/mpi_vars.cc.o
 
 src/mpi_utils/mpi_vars.i: src/mpi_utils/mpi_vars.cc.i
@@ -1534,7 +1534,7 @@ src/mpi_utils/mpi_vars.i: src/mpi_utils/mpi_vars.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/mpi_vars.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/mpi_vars.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/mpi_vars.cc.i
 .PHONY : src/mpi_utils/mpi_vars.cc.i
 
 src/mpi_utils/mpi_vars.s: src/mpi_utils/mpi_vars.cc.s
@@ -1542,7 +1542,7 @@ src/mpi_utils/mpi_vars.s: src/mpi_utils/mpi_vars.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/mpi_vars.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/mpi_vars.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/mpi_vars.cc.s
 .PHONY : src/mpi_utils/mpi_vars.cc.s
 
 src/mpi_utils/myalltoall.o: src/mpi_utils/myalltoall.cc.o
@@ -1550,7 +1550,7 @@ src/mpi_utils/myalltoall.o: src/mpi_utils/myalltoall.cc.o
 
 # target to build an object file
 src/mpi_utils/myalltoall.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/myalltoall.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/myalltoall.cc.o
 .PHONY : src/mpi_utils/myalltoall.cc.o
 
 src/mpi_utils/myalltoall.i: src/mpi_utils/myalltoall.cc.i
@@ -1558,7 +1558,7 @@ src/mpi_utils/myalltoall.i: src/mpi_utils/myalltoall.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/myalltoall.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/myalltoall.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/myalltoall.cc.i
 .PHONY : src/mpi_utils/myalltoall.cc.i
 
 src/mpi_utils/myalltoall.s: src/mpi_utils/myalltoall.cc.s
@@ -1566,7 +1566,7 @@ src/mpi_utils/myalltoall.s: src/mpi_utils/myalltoall.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/myalltoall.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/myalltoall.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/myalltoall.cc.s
 .PHONY : src/mpi_utils/myalltoall.cc.s
 
 src/mpi_utils/shared_mem_handler.o: src/mpi_utils/shared_mem_handler.cc.o
@@ -1574,7 +1574,7 @@ src/mpi_utils/shared_mem_handler.o: src/mpi_utils/shared_mem_handler.cc.o
 
 # target to build an object file
 src/mpi_utils/shared_mem_handler.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/shared_mem_handler.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/shared_mem_handler.cc.o
 .PHONY : src/mpi_utils/shared_mem_handler.cc.o
 
 src/mpi_utils/shared_mem_handler.i: src/mpi_utils/shared_mem_handler.cc.i
@@ -1582,7 +1582,7 @@ src/mpi_utils/shared_mem_handler.i: src/mpi_utils/shared_mem_handler.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/shared_mem_handler.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/shared_mem_handler.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/shared_mem_handler.cc.i
 .PHONY : src/mpi_utils/shared_mem_handler.cc.i
 
 src/mpi_utils/shared_mem_handler.s: src/mpi_utils/shared_mem_handler.cc.s
@@ -1590,7 +1590,7 @@ src/mpi_utils/shared_mem_handler.s: src/mpi_utils/shared_mem_handler.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/shared_mem_handler.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/shared_mem_handler.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/shared_mem_handler.cc.s
 .PHONY : src/mpi_utils/shared_mem_handler.cc.s
 
 src/mpi_utils/sizelimited_sendrecv.o: src/mpi_utils/sizelimited_sendrecv.cc.o
@@ -1598,7 +1598,7 @@ src/mpi_utils/sizelimited_sendrecv.o: src/mpi_utils/sizelimited_sendrecv.cc.o
 
 # target to build an object file
 src/mpi_utils/sizelimited_sendrecv.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/sizelimited_sendrecv.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/sizelimited_sendrecv.cc.o
 .PHONY : src/mpi_utils/sizelimited_sendrecv.cc.o
 
 src/mpi_utils/sizelimited_sendrecv.i: src/mpi_utils/sizelimited_sendrecv.cc.i
@@ -1606,7 +1606,7 @@ src/mpi_utils/sizelimited_sendrecv.i: src/mpi_utils/sizelimited_sendrecv.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/sizelimited_sendrecv.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/sizelimited_sendrecv.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/sizelimited_sendrecv.cc.i
 .PHONY : src/mpi_utils/sizelimited_sendrecv.cc.i
 
 src/mpi_utils/sizelimited_sendrecv.s: src/mpi_utils/sizelimited_sendrecv.cc.s
@@ -1614,7 +1614,7 @@ src/mpi_utils/sizelimited_sendrecv.s: src/mpi_utils/sizelimited_sendrecv.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/sizelimited_sendrecv.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/sizelimited_sendrecv.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/sizelimited_sendrecv.cc.s
 .PHONY : src/mpi_utils/sizelimited_sendrecv.cc.s
 
 src/mpi_utils/sums_and_minmax.o: src/mpi_utils/sums_and_minmax.cc.o
@@ -1622,7 +1622,7 @@ src/mpi_utils/sums_and_minmax.o: src/mpi_utils/sums_and_minmax.cc.o
 
 # target to build an object file
 src/mpi_utils/sums_and_minmax.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/sums_and_minmax.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/sums_and_minmax.cc.o
 .PHONY : src/mpi_utils/sums_and_minmax.cc.o
 
 src/mpi_utils/sums_and_minmax.i: src/mpi_utils/sums_and_minmax.cc.i
@@ -1630,7 +1630,7 @@ src/mpi_utils/sums_and_minmax.i: src/mpi_utils/sums_and_minmax.cc.i
 
 # target to preprocess a source file
 src/mpi_utils/sums_and_minmax.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/sums_and_minmax.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/sums_and_minmax.cc.i
 .PHONY : src/mpi_utils/sums_and_minmax.cc.i
 
 src/mpi_utils/sums_and_minmax.s: src/mpi_utils/sums_and_minmax.cc.s
@@ -1638,7 +1638,7 @@ src/mpi_utils/sums_and_minmax.s: src/mpi_utils/sums_and_minmax.cc.s
 
 # target to generate assembly for a file
 src/mpi_utils/sums_and_minmax.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/mpi_utils/sums_and_minmax.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/mpi_utils/sums_and_minmax.cc.s
 .PHONY : src/mpi_utils/sums_and_minmax.cc.s
 
 src/ngbtree/ngbtree_build.o: src/ngbtree/ngbtree_build.cc.o
@@ -1646,7 +1646,7 @@ src/ngbtree/ngbtree_build.o: src/ngbtree/ngbtree_build.cc.o
 
 # target to build an object file
 src/ngbtree/ngbtree_build.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree/ngbtree_build.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree/ngbtree_build.cc.o
 .PHONY : src/ngbtree/ngbtree_build.cc.o
 
 src/ngbtree/ngbtree_build.i: src/ngbtree/ngbtree_build.cc.i
@@ -1654,7 +1654,7 @@ src/ngbtree/ngbtree_build.i: src/ngbtree/ngbtree_build.cc.i
 
 # target to preprocess a source file
 src/ngbtree/ngbtree_build.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree/ngbtree_build.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree/ngbtree_build.cc.i
 .PHONY : src/ngbtree/ngbtree_build.cc.i
 
 src/ngbtree/ngbtree_build.s: src/ngbtree/ngbtree_build.cc.s
@@ -1662,7 +1662,7 @@ src/ngbtree/ngbtree_build.s: src/ngbtree/ngbtree_build.cc.s
 
 # target to generate assembly for a file
 src/ngbtree/ngbtree_build.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree/ngbtree_build.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree/ngbtree_build.cc.s
 .PHONY : src/ngbtree/ngbtree_build.cc.s
 
 src/ngbtree_sidm/ngbtree_sidm.o: src/ngbtree_sidm/ngbtree_sidm.cpp.o
@@ -1670,7 +1670,7 @@ src/ngbtree_sidm/ngbtree_sidm.o: src/ngbtree_sidm/ngbtree_sidm.cpp.o
 
 # target to build an object file
 src/ngbtree_sidm/ngbtree_sidm.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree_sidm/ngbtree_sidm.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree_sidm/ngbtree_sidm.cpp.o
 .PHONY : src/ngbtree_sidm/ngbtree_sidm.cpp.o
 
 src/ngbtree_sidm/ngbtree_sidm.i: src/ngbtree_sidm/ngbtree_sidm.cpp.i
@@ -1678,7 +1678,7 @@ src/ngbtree_sidm/ngbtree_sidm.i: src/ngbtree_sidm/ngbtree_sidm.cpp.i
 
 # target to preprocess a source file
 src/ngbtree_sidm/ngbtree_sidm.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree_sidm/ngbtree_sidm.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree_sidm/ngbtree_sidm.cpp.i
 .PHONY : src/ngbtree_sidm/ngbtree_sidm.cpp.i
 
 src/ngbtree_sidm/ngbtree_sidm.s: src/ngbtree_sidm/ngbtree_sidm.cpp.s
@@ -1686,7 +1686,7 @@ src/ngbtree_sidm/ngbtree_sidm.s: src/ngbtree_sidm/ngbtree_sidm.cpp.s
 
 # target to generate assembly for a file
 src/ngbtree_sidm/ngbtree_sidm.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree_sidm/ngbtree_sidm.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree_sidm/ngbtree_sidm.cpp.s
 .PHONY : src/ngbtree_sidm/ngbtree_sidm.cpp.s
 
 src/ngbtree_sidm/ngbtree_sidm_build.o: src/ngbtree_sidm/ngbtree_sidm_build.cpp.o
@@ -1694,7 +1694,7 @@ src/ngbtree_sidm/ngbtree_sidm_build.o: src/ngbtree_sidm/ngbtree_sidm_build.cpp.o
 
 # target to build an object file
 src/ngbtree_sidm/ngbtree_sidm_build.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree_sidm/ngbtree_sidm_build.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree_sidm/ngbtree_sidm_build.cpp.o
 .PHONY : src/ngbtree_sidm/ngbtree_sidm_build.cpp.o
 
 src/ngbtree_sidm/ngbtree_sidm_build.i: src/ngbtree_sidm/ngbtree_sidm_build.cpp.i
@@ -1702,7 +1702,7 @@ src/ngbtree_sidm/ngbtree_sidm_build.i: src/ngbtree_sidm/ngbtree_sidm_build.cpp.i
 
 # target to preprocess a source file
 src/ngbtree_sidm/ngbtree_sidm_build.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree_sidm/ngbtree_sidm_build.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree_sidm/ngbtree_sidm_build.cpp.i
 .PHONY : src/ngbtree_sidm/ngbtree_sidm_build.cpp.i
 
 src/ngbtree_sidm/ngbtree_sidm_build.s: src/ngbtree_sidm/ngbtree_sidm_build.cpp.s
@@ -1710,7 +1710,7 @@ src/ngbtree_sidm/ngbtree_sidm_build.s: src/ngbtree_sidm/ngbtree_sidm_build.cpp.s
 
 # target to generate assembly for a file
 src/ngbtree_sidm/ngbtree_sidm_build.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngbtree_sidm/ngbtree_sidm_build.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngbtree_sidm/ngbtree_sidm_build.cpp.s
 .PHONY : src/ngbtree_sidm/ngbtree_sidm_build.cpp.s
 
 src/ngenic/grid.o: src/ngenic/grid.cc.o
@@ -1718,7 +1718,7 @@ src/ngenic/grid.o: src/ngenic/grid.cc.o
 
 # target to build an object file
 src/ngenic/grid.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/grid.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/grid.cc.o
 .PHONY : src/ngenic/grid.cc.o
 
 src/ngenic/grid.i: src/ngenic/grid.cc.i
@@ -1726,7 +1726,7 @@ src/ngenic/grid.i: src/ngenic/grid.cc.i
 
 # target to preprocess a source file
 src/ngenic/grid.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/grid.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/grid.cc.i
 .PHONY : src/ngenic/grid.cc.i
 
 src/ngenic/grid.s: src/ngenic/grid.cc.s
@@ -1734,7 +1734,7 @@ src/ngenic/grid.s: src/ngenic/grid.cc.s
 
 # target to generate assembly for a file
 src/ngenic/grid.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/grid.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/grid.cc.s
 .PHONY : src/ngenic/grid.cc.s
 
 src/ngenic/ngenic.o: src/ngenic/ngenic.cc.o
@@ -1742,7 +1742,7 @@ src/ngenic/ngenic.o: src/ngenic/ngenic.cc.o
 
 # target to build an object file
 src/ngenic/ngenic.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/ngenic.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/ngenic.cc.o
 .PHONY : src/ngenic/ngenic.cc.o
 
 src/ngenic/ngenic.i: src/ngenic/ngenic.cc.i
@@ -1750,7 +1750,7 @@ src/ngenic/ngenic.i: src/ngenic/ngenic.cc.i
 
 # target to preprocess a source file
 src/ngenic/ngenic.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/ngenic.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/ngenic.cc.i
 .PHONY : src/ngenic/ngenic.cc.i
 
 src/ngenic/ngenic.s: src/ngenic/ngenic.cc.s
@@ -1758,7 +1758,7 @@ src/ngenic/ngenic.s: src/ngenic/ngenic.cc.s
 
 # target to generate assembly for a file
 src/ngenic/ngenic.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/ngenic.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/ngenic.cc.s
 .PHONY : src/ngenic/ngenic.cc.s
 
 src/ngenic/power.o: src/ngenic/power.cc.o
@@ -1766,7 +1766,7 @@ src/ngenic/power.o: src/ngenic/power.cc.o
 
 # target to build an object file
 src/ngenic/power.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/power.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/power.cc.o
 .PHONY : src/ngenic/power.cc.o
 
 src/ngenic/power.i: src/ngenic/power.cc.i
@@ -1774,7 +1774,7 @@ src/ngenic/power.i: src/ngenic/power.cc.i
 
 # target to preprocess a source file
 src/ngenic/power.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/power.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/power.cc.i
 .PHONY : src/ngenic/power.cc.i
 
 src/ngenic/power.s: src/ngenic/power.cc.s
@@ -1782,7 +1782,7 @@ src/ngenic/power.s: src/ngenic/power.cc.s
 
 # target to generate assembly for a file
 src/ngenic/power.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/ngenic/power.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/ngenic/power.cc.s
 .PHONY : src/ngenic/power.cc.s
 
 src/pm/pm_mpi_fft.o: src/pm/pm_mpi_fft.cc.o
@@ -1790,7 +1790,7 @@ src/pm/pm_mpi_fft.o: src/pm/pm_mpi_fft.cc.o
 
 # target to build an object file
 src/pm/pm_mpi_fft.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_mpi_fft.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_mpi_fft.cc.o
 .PHONY : src/pm/pm_mpi_fft.cc.o
 
 src/pm/pm_mpi_fft.i: src/pm/pm_mpi_fft.cc.i
@@ -1798,7 +1798,7 @@ src/pm/pm_mpi_fft.i: src/pm/pm_mpi_fft.cc.i
 
 # target to preprocess a source file
 src/pm/pm_mpi_fft.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_mpi_fft.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_mpi_fft.cc.i
 .PHONY : src/pm/pm_mpi_fft.cc.i
 
 src/pm/pm_mpi_fft.s: src/pm/pm_mpi_fft.cc.s
@@ -1806,7 +1806,7 @@ src/pm/pm_mpi_fft.s: src/pm/pm_mpi_fft.cc.s
 
 # target to generate assembly for a file
 src/pm/pm_mpi_fft.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_mpi_fft.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_mpi_fft.cc.s
 .PHONY : src/pm/pm_mpi_fft.cc.s
 
 src/pm/pm_nonperiodic.o: src/pm/pm_nonperiodic.cc.o
@@ -1814,7 +1814,7 @@ src/pm/pm_nonperiodic.o: src/pm/pm_nonperiodic.cc.o
 
 # target to build an object file
 src/pm/pm_nonperiodic.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_nonperiodic.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_nonperiodic.cc.o
 .PHONY : src/pm/pm_nonperiodic.cc.o
 
 src/pm/pm_nonperiodic.i: src/pm/pm_nonperiodic.cc.i
@@ -1822,7 +1822,7 @@ src/pm/pm_nonperiodic.i: src/pm/pm_nonperiodic.cc.i
 
 # target to preprocess a source file
 src/pm/pm_nonperiodic.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_nonperiodic.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_nonperiodic.cc.i
 .PHONY : src/pm/pm_nonperiodic.cc.i
 
 src/pm/pm_nonperiodic.s: src/pm/pm_nonperiodic.cc.s
@@ -1830,7 +1830,7 @@ src/pm/pm_nonperiodic.s: src/pm/pm_nonperiodic.cc.s
 
 # target to generate assembly for a file
 src/pm/pm_nonperiodic.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_nonperiodic.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_nonperiodic.cc.s
 .PHONY : src/pm/pm_nonperiodic.cc.s
 
 src/pm/pm_periodic.o: src/pm/pm_periodic.cc.o
@@ -1838,7 +1838,7 @@ src/pm/pm_periodic.o: src/pm/pm_periodic.cc.o
 
 # target to build an object file
 src/pm/pm_periodic.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_periodic.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_periodic.cc.o
 .PHONY : src/pm/pm_periodic.cc.o
 
 src/pm/pm_periodic.i: src/pm/pm_periodic.cc.i
@@ -1846,7 +1846,7 @@ src/pm/pm_periodic.i: src/pm/pm_periodic.cc.i
 
 # target to preprocess a source file
 src/pm/pm_periodic.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_periodic.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_periodic.cc.i
 .PHONY : src/pm/pm_periodic.cc.i
 
 src/pm/pm_periodic.s: src/pm/pm_periodic.cc.s
@@ -1854,7 +1854,7 @@ src/pm/pm_periodic.s: src/pm/pm_periodic.cc.s
 
 # target to generate assembly for a file
 src/pm/pm_periodic.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/pm/pm_periodic.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/pm/pm_periodic.cc.s
 .PHONY : src/pm/pm_periodic.cc.s
 
 src/sidm/sidm.o: src/sidm/sidm.cpp.o
@@ -1862,7 +1862,7 @@ src/sidm/sidm.o: src/sidm/sidm.cpp.o
 
 # target to build an object file
 src/sidm/sidm.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sidm/sidm.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sidm/sidm.cpp.o
 .PHONY : src/sidm/sidm.cpp.o
 
 src/sidm/sidm.i: src/sidm/sidm.cpp.i
@@ -1870,7 +1870,7 @@ src/sidm/sidm.i: src/sidm/sidm.cpp.i
 
 # target to preprocess a source file
 src/sidm/sidm.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sidm/sidm.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sidm/sidm.cpp.i
 .PHONY : src/sidm/sidm.cpp.i
 
 src/sidm/sidm.s: src/sidm/sidm.cpp.s
@@ -1878,7 +1878,7 @@ src/sidm/sidm.s: src/sidm/sidm.cpp.s
 
 # target to generate assembly for a file
 src/sidm/sidm.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sidm/sidm.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sidm/sidm.cpp.s
 .PHONY : src/sidm/sidm.cpp.s
 
 src/sort/peano.o: src/sort/peano.cc.o
@@ -1886,7 +1886,7 @@ src/sort/peano.o: src/sort/peano.cc.o
 
 # target to build an object file
 src/sort/peano.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sort/peano.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sort/peano.cc.o
 .PHONY : src/sort/peano.cc.o
 
 src/sort/peano.i: src/sort/peano.cc.i
@@ -1894,7 +1894,7 @@ src/sort/peano.i: src/sort/peano.cc.i
 
 # target to preprocess a source file
 src/sort/peano.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sort/peano.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sort/peano.cc.i
 .PHONY : src/sort/peano.cc.i
 
 src/sort/peano.s: src/sort/peano.cc.s
@@ -1902,7 +1902,7 @@ src/sort/peano.s: src/sort/peano.cc.s
 
 # target to generate assembly for a file
 src/sort/peano.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sort/peano.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sort/peano.cc.s
 .PHONY : src/sort/peano.cc.s
 
 src/sph/artificial_viscosity.o: src/sph/artificial_viscosity.cc.o
@@ -1910,7 +1910,7 @@ src/sph/artificial_viscosity.o: src/sph/artificial_viscosity.cc.o
 
 # target to build an object file
 src/sph/artificial_viscosity.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/artificial_viscosity.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/artificial_viscosity.cc.o
 .PHONY : src/sph/artificial_viscosity.cc.o
 
 src/sph/artificial_viscosity.i: src/sph/artificial_viscosity.cc.i
@@ -1918,7 +1918,7 @@ src/sph/artificial_viscosity.i: src/sph/artificial_viscosity.cc.i
 
 # target to preprocess a source file
 src/sph/artificial_viscosity.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/artificial_viscosity.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/artificial_viscosity.cc.i
 .PHONY : src/sph/artificial_viscosity.cc.i
 
 src/sph/artificial_viscosity.s: src/sph/artificial_viscosity.cc.s
@@ -1926,7 +1926,7 @@ src/sph/artificial_viscosity.s: src/sph/artificial_viscosity.cc.s
 
 # target to generate assembly for a file
 src/sph/artificial_viscosity.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/artificial_viscosity.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/artificial_viscosity.cc.s
 .PHONY : src/sph/artificial_viscosity.cc.s
 
 src/sph/density.o: src/sph/density.cc.o
@@ -1934,7 +1934,7 @@ src/sph/density.o: src/sph/density.cc.o
 
 # target to build an object file
 src/sph/density.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/density.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/density.cc.o
 .PHONY : src/sph/density.cc.o
 
 src/sph/density.i: src/sph/density.cc.i
@@ -1942,7 +1942,7 @@ src/sph/density.i: src/sph/density.cc.i
 
 # target to preprocess a source file
 src/sph/density.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/density.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/density.cc.i
 .PHONY : src/sph/density.cc.i
 
 src/sph/density.s: src/sph/density.cc.s
@@ -1950,7 +1950,7 @@ src/sph/density.s: src/sph/density.cc.s
 
 # target to generate assembly for a file
 src/sph/density.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/density.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/density.cc.s
 .PHONY : src/sph/density.cc.s
 
 src/sph/hydra.o: src/sph/hydra.cc.o
@@ -1958,7 +1958,7 @@ src/sph/hydra.o: src/sph/hydra.cc.o
 
 # target to build an object file
 src/sph/hydra.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/hydra.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/hydra.cc.o
 .PHONY : src/sph/hydra.cc.o
 
 src/sph/hydra.i: src/sph/hydra.cc.i
@@ -1966,7 +1966,7 @@ src/sph/hydra.i: src/sph/hydra.cc.i
 
 # target to preprocess a source file
 src/sph/hydra.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/hydra.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/hydra.cc.i
 .PHONY : src/sph/hydra.cc.i
 
 src/sph/hydra.s: src/sph/hydra.cc.s
@@ -1974,7 +1974,7 @@ src/sph/hydra.s: src/sph/hydra.cc.s
 
 # target to generate assembly for a file
 src/sph/hydra.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/hydra.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/hydra.cc.s
 .PHONY : src/sph/hydra.cc.s
 
 src/sph/init_entropy.o: src/sph/init_entropy.cc.o
@@ -1982,7 +1982,7 @@ src/sph/init_entropy.o: src/sph/init_entropy.cc.o
 
 # target to build an object file
 src/sph/init_entropy.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/init_entropy.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/init_entropy.cc.o
 .PHONY : src/sph/init_entropy.cc.o
 
 src/sph/init_entropy.i: src/sph/init_entropy.cc.i
@@ -1990,7 +1990,7 @@ src/sph/init_entropy.i: src/sph/init_entropy.cc.i
 
 # target to preprocess a source file
 src/sph/init_entropy.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/init_entropy.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/init_entropy.cc.i
 .PHONY : src/sph/init_entropy.cc.i
 
 src/sph/init_entropy.s: src/sph/init_entropy.cc.s
@@ -1998,7 +1998,7 @@ src/sph/init_entropy.s: src/sph/init_entropy.cc.s
 
 # target to generate assembly for a file
 src/sph/init_entropy.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/sph/init_entropy.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/sph/init_entropy.cc.s
 .PHONY : src/sph/init_entropy.cc.s
 
 src/subfind/subfind.o: src/subfind/subfind.cc.o
@@ -2006,7 +2006,7 @@ src/subfind/subfind.o: src/subfind/subfind.cc.o
 
 # target to build an object file
 src/subfind/subfind.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind.cc.o
 .PHONY : src/subfind/subfind.cc.o
 
 src/subfind/subfind.i: src/subfind/subfind.cc.i
@@ -2014,7 +2014,7 @@ src/subfind/subfind.i: src/subfind/subfind.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind.cc.i
 .PHONY : src/subfind/subfind.cc.i
 
 src/subfind/subfind.s: src/subfind/subfind.cc.s
@@ -2022,7 +2022,7 @@ src/subfind/subfind.s: src/subfind/subfind.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind.cc.s
 .PHONY : src/subfind/subfind.cc.s
 
 src/subfind/subfind_density.o: src/subfind/subfind_density.cc.o
@@ -2030,7 +2030,7 @@ src/subfind/subfind_density.o: src/subfind/subfind_density.cc.o
 
 # target to build an object file
 src/subfind/subfind_density.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_density.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_density.cc.o
 .PHONY : src/subfind/subfind_density.cc.o
 
 src/subfind/subfind_density.i: src/subfind/subfind_density.cc.i
@@ -2038,7 +2038,7 @@ src/subfind/subfind_density.i: src/subfind/subfind_density.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_density.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_density.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_density.cc.i
 .PHONY : src/subfind/subfind_density.cc.i
 
 src/subfind/subfind_density.s: src/subfind/subfind_density.cc.s
@@ -2046,7 +2046,7 @@ src/subfind/subfind_density.s: src/subfind/subfind_density.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_density.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_density.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_density.cc.s
 .PHONY : src/subfind/subfind_density.cc.s
 
 src/subfind/subfind_distribute.o: src/subfind/subfind_distribute.cc.o
@@ -2054,7 +2054,7 @@ src/subfind/subfind_distribute.o: src/subfind/subfind_distribute.cc.o
 
 # target to build an object file
 src/subfind/subfind_distribute.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_distribute.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_distribute.cc.o
 .PHONY : src/subfind/subfind_distribute.cc.o
 
 src/subfind/subfind_distribute.i: src/subfind/subfind_distribute.cc.i
@@ -2062,7 +2062,7 @@ src/subfind/subfind_distribute.i: src/subfind/subfind_distribute.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_distribute.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_distribute.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_distribute.cc.i
 .PHONY : src/subfind/subfind_distribute.cc.i
 
 src/subfind/subfind_distribute.s: src/subfind/subfind_distribute.cc.s
@@ -2070,7 +2070,7 @@ src/subfind/subfind_distribute.s: src/subfind/subfind_distribute.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_distribute.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_distribute.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_distribute.cc.s
 .PHONY : src/subfind/subfind_distribute.cc.s
 
 src/subfind/subfind_excursionset.o: src/subfind/subfind_excursionset.cc.o
@@ -2078,7 +2078,7 @@ src/subfind/subfind_excursionset.o: src/subfind/subfind_excursionset.cc.o
 
 # target to build an object file
 src/subfind/subfind_excursionset.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_excursionset.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_excursionset.cc.o
 .PHONY : src/subfind/subfind_excursionset.cc.o
 
 src/subfind/subfind_excursionset.i: src/subfind/subfind_excursionset.cc.i
@@ -2086,7 +2086,7 @@ src/subfind/subfind_excursionset.i: src/subfind/subfind_excursionset.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_excursionset.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_excursionset.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_excursionset.cc.i
 .PHONY : src/subfind/subfind_excursionset.cc.i
 
 src/subfind/subfind_excursionset.s: src/subfind/subfind_excursionset.cc.s
@@ -2094,7 +2094,7 @@ src/subfind/subfind_excursionset.s: src/subfind/subfind_excursionset.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_excursionset.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_excursionset.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_excursionset.cc.s
 .PHONY : src/subfind/subfind_excursionset.cc.s
 
 src/subfind/subfind_findlinkngb.o: src/subfind/subfind_findlinkngb.cc.o
@@ -2102,7 +2102,7 @@ src/subfind/subfind_findlinkngb.o: src/subfind/subfind_findlinkngb.cc.o
 
 # target to build an object file
 src/subfind/subfind_findlinkngb.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_findlinkngb.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_findlinkngb.cc.o
 .PHONY : src/subfind/subfind_findlinkngb.cc.o
 
 src/subfind/subfind_findlinkngb.i: src/subfind/subfind_findlinkngb.cc.i
@@ -2110,7 +2110,7 @@ src/subfind/subfind_findlinkngb.i: src/subfind/subfind_findlinkngb.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_findlinkngb.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_findlinkngb.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_findlinkngb.cc.i
 .PHONY : src/subfind/subfind_findlinkngb.cc.i
 
 src/subfind/subfind_findlinkngb.s: src/subfind/subfind_findlinkngb.cc.s
@@ -2118,7 +2118,7 @@ src/subfind/subfind_findlinkngb.s: src/subfind/subfind_findlinkngb.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_findlinkngb.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_findlinkngb.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_findlinkngb.cc.s
 .PHONY : src/subfind/subfind_findlinkngb.cc.s
 
 src/subfind/subfind_history.o: src/subfind/subfind_history.cc.o
@@ -2126,7 +2126,7 @@ src/subfind/subfind_history.o: src/subfind/subfind_history.cc.o
 
 # target to build an object file
 src/subfind/subfind_history.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_history.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_history.cc.o
 .PHONY : src/subfind/subfind_history.cc.o
 
 src/subfind/subfind_history.i: src/subfind/subfind_history.cc.i
@@ -2134,7 +2134,7 @@ src/subfind/subfind_history.i: src/subfind/subfind_history.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_history.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_history.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_history.cc.i
 .PHONY : src/subfind/subfind_history.cc.i
 
 src/subfind/subfind_history.s: src/subfind/subfind_history.cc.s
@@ -2142,7 +2142,7 @@ src/subfind/subfind_history.s: src/subfind/subfind_history.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_history.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_history.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_history.cc.s
 .PHONY : src/subfind/subfind_history.cc.s
 
 src/subfind/subfind_nearesttwo.o: src/subfind/subfind_nearesttwo.cc.o
@@ -2150,7 +2150,7 @@ src/subfind/subfind_nearesttwo.o: src/subfind/subfind_nearesttwo.cc.o
 
 # target to build an object file
 src/subfind/subfind_nearesttwo.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_nearesttwo.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_nearesttwo.cc.o
 .PHONY : src/subfind/subfind_nearesttwo.cc.o
 
 src/subfind/subfind_nearesttwo.i: src/subfind/subfind_nearesttwo.cc.i
@@ -2158,7 +2158,7 @@ src/subfind/subfind_nearesttwo.i: src/subfind/subfind_nearesttwo.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_nearesttwo.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_nearesttwo.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_nearesttwo.cc.i
 .PHONY : src/subfind/subfind_nearesttwo.cc.i
 
 src/subfind/subfind_nearesttwo.s: src/subfind/subfind_nearesttwo.cc.s
@@ -2166,7 +2166,7 @@ src/subfind/subfind_nearesttwo.s: src/subfind/subfind_nearesttwo.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_nearesttwo.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_nearesttwo.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_nearesttwo.cc.s
 .PHONY : src/subfind/subfind_nearesttwo.cc.s
 
 src/subfind/subfind_orphanids.o: src/subfind/subfind_orphanids.cc.o
@@ -2174,7 +2174,7 @@ src/subfind/subfind_orphanids.o: src/subfind/subfind_orphanids.cc.o
 
 # target to build an object file
 src/subfind/subfind_orphanids.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_orphanids.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_orphanids.cc.o
 .PHONY : src/subfind/subfind_orphanids.cc.o
 
 src/subfind/subfind_orphanids.i: src/subfind/subfind_orphanids.cc.i
@@ -2182,7 +2182,7 @@ src/subfind/subfind_orphanids.i: src/subfind/subfind_orphanids.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_orphanids.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_orphanids.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_orphanids.cc.i
 .PHONY : src/subfind/subfind_orphanids.cc.i
 
 src/subfind/subfind_orphanids.s: src/subfind/subfind_orphanids.cc.s
@@ -2190,7 +2190,7 @@ src/subfind/subfind_orphanids.s: src/subfind/subfind_orphanids.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_orphanids.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_orphanids.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_orphanids.cc.s
 .PHONY : src/subfind/subfind_orphanids.cc.s
 
 src/subfind/subfind_processing.o: src/subfind/subfind_processing.cc.o
@@ -2198,7 +2198,7 @@ src/subfind/subfind_processing.o: src/subfind/subfind_processing.cc.o
 
 # target to build an object file
 src/subfind/subfind_processing.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_processing.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_processing.cc.o
 .PHONY : src/subfind/subfind_processing.cc.o
 
 src/subfind/subfind_processing.i: src/subfind/subfind_processing.cc.i
@@ -2206,7 +2206,7 @@ src/subfind/subfind_processing.i: src/subfind/subfind_processing.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_processing.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_processing.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_processing.cc.i
 .PHONY : src/subfind/subfind_processing.cc.i
 
 src/subfind/subfind_processing.s: src/subfind/subfind_processing.cc.s
@@ -2214,7 +2214,7 @@ src/subfind/subfind_processing.s: src/subfind/subfind_processing.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_processing.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_processing.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_processing.cc.s
 .PHONY : src/subfind/subfind_processing.cc.s
 
 src/subfind/subfind_properties.o: src/subfind/subfind_properties.cc.o
@@ -2222,7 +2222,7 @@ src/subfind/subfind_properties.o: src/subfind/subfind_properties.cc.o
 
 # target to build an object file
 src/subfind/subfind_properties.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_properties.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_properties.cc.o
 .PHONY : src/subfind/subfind_properties.cc.o
 
 src/subfind/subfind_properties.i: src/subfind/subfind_properties.cc.i
@@ -2230,7 +2230,7 @@ src/subfind/subfind_properties.i: src/subfind/subfind_properties.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_properties.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_properties.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_properties.cc.i
 .PHONY : src/subfind/subfind_properties.cc.i
 
 src/subfind/subfind_properties.s: src/subfind/subfind_properties.cc.s
@@ -2238,7 +2238,7 @@ src/subfind/subfind_properties.s: src/subfind/subfind_properties.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_properties.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_properties.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_properties.cc.s
 .PHONY : src/subfind/subfind_properties.cc.s
 
 src/subfind/subfind_readid_io.o: src/subfind/subfind_readid_io.cc.o
@@ -2246,7 +2246,7 @@ src/subfind/subfind_readid_io.o: src/subfind/subfind_readid_io.cc.o
 
 # target to build an object file
 src/subfind/subfind_readid_io.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_readid_io.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_readid_io.cc.o
 .PHONY : src/subfind/subfind_readid_io.cc.o
 
 src/subfind/subfind_readid_io.i: src/subfind/subfind_readid_io.cc.i
@@ -2254,7 +2254,7 @@ src/subfind/subfind_readid_io.i: src/subfind/subfind_readid_io.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_readid_io.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_readid_io.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_readid_io.cc.i
 .PHONY : src/subfind/subfind_readid_io.cc.i
 
 src/subfind/subfind_readid_io.s: src/subfind/subfind_readid_io.cc.s
@@ -2262,7 +2262,7 @@ src/subfind/subfind_readid_io.s: src/subfind/subfind_readid_io.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_readid_io.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_readid_io.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_readid_io.cc.s
 .PHONY : src/subfind/subfind_readid_io.cc.s
 
 src/subfind/subfind_so.o: src/subfind/subfind_so.cc.o
@@ -2270,7 +2270,7 @@ src/subfind/subfind_so.o: src/subfind/subfind_so.cc.o
 
 # target to build an object file
 src/subfind/subfind_so.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_so.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_so.cc.o
 .PHONY : src/subfind/subfind_so.cc.o
 
 src/subfind/subfind_so.i: src/subfind/subfind_so.cc.i
@@ -2278,7 +2278,7 @@ src/subfind/subfind_so.i: src/subfind/subfind_so.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_so.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_so.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_so.cc.i
 .PHONY : src/subfind/subfind_so.cc.i
 
 src/subfind/subfind_so.s: src/subfind/subfind_so.cc.s
@@ -2286,7 +2286,7 @@ src/subfind/subfind_so.s: src/subfind/subfind_so.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_so.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_so.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_so.cc.s
 .PHONY : src/subfind/subfind_so.cc.s
 
 src/subfind/subfind_treepotential.o: src/subfind/subfind_treepotential.cc.o
@@ -2294,7 +2294,7 @@ src/subfind/subfind_treepotential.o: src/subfind/subfind_treepotential.cc.o
 
 # target to build an object file
 src/subfind/subfind_treepotential.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_treepotential.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_treepotential.cc.o
 .PHONY : src/subfind/subfind_treepotential.cc.o
 
 src/subfind/subfind_treepotential.i: src/subfind/subfind_treepotential.cc.i
@@ -2302,7 +2302,7 @@ src/subfind/subfind_treepotential.i: src/subfind/subfind_treepotential.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_treepotential.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_treepotential.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_treepotential.cc.i
 .PHONY : src/subfind/subfind_treepotential.cc.i
 
 src/subfind/subfind_treepotential.s: src/subfind/subfind_treepotential.cc.s
@@ -2310,7 +2310,7 @@ src/subfind/subfind_treepotential.s: src/subfind/subfind_treepotential.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_treepotential.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_treepotential.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_treepotential.cc.s
 .PHONY : src/subfind/subfind_treepotential.cc.s
 
 src/subfind/subfind_unbind.o: src/subfind/subfind_unbind.cc.o
@@ -2318,7 +2318,7 @@ src/subfind/subfind_unbind.o: src/subfind/subfind_unbind.cc.o
 
 # target to build an object file
 src/subfind/subfind_unbind.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_unbind.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_unbind.cc.o
 .PHONY : src/subfind/subfind_unbind.cc.o
 
 src/subfind/subfind_unbind.i: src/subfind/subfind_unbind.cc.i
@@ -2326,7 +2326,7 @@ src/subfind/subfind_unbind.i: src/subfind/subfind_unbind.cc.i
 
 # target to preprocess a source file
 src/subfind/subfind_unbind.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_unbind.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_unbind.cc.i
 .PHONY : src/subfind/subfind_unbind.cc.i
 
 src/subfind/subfind_unbind.s: src/subfind/subfind_unbind.cc.s
@@ -2334,7 +2334,7 @@ src/subfind/subfind_unbind.s: src/subfind/subfind_unbind.cc.s
 
 # target to generate assembly for a file
 src/subfind/subfind_unbind.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/subfind/subfind_unbind.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/subfind/subfind_unbind.cc.s
 .PHONY : src/subfind/subfind_unbind.cc.s
 
 src/system/pinning.o: src/system/pinning.cc.o
@@ -2342,7 +2342,7 @@ src/system/pinning.o: src/system/pinning.cc.o
 
 # target to build an object file
 src/system/pinning.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/system/pinning.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/system/pinning.cc.o
 .PHONY : src/system/pinning.cc.o
 
 src/system/pinning.i: src/system/pinning.cc.i
@@ -2350,7 +2350,7 @@ src/system/pinning.i: src/system/pinning.cc.i
 
 # target to preprocess a source file
 src/system/pinning.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/system/pinning.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/system/pinning.cc.i
 .PHONY : src/system/pinning.cc.i
 
 src/system/pinning.s: src/system/pinning.cc.s
@@ -2358,7 +2358,7 @@ src/system/pinning.s: src/system/pinning.cc.s
 
 # target to generate assembly for a file
 src/system/pinning.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/system/pinning.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/system/pinning.cc.s
 .PHONY : src/system/pinning.cc.s
 
 src/system/system.o: src/system/system.cc.o
@@ -2366,7 +2366,7 @@ src/system/system.o: src/system/system.cc.o
 
 # target to build an object file
 src/system/system.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/system/system.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/system/system.cc.o
 .PHONY : src/system/system.cc.o
 
 src/system/system.i: src/system/system.cc.i
@@ -2374,7 +2374,7 @@ src/system/system.i: src/system/system.cc.i
 
 # target to preprocess a source file
 src/system/system.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/system/system.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/system/system.cc.i
 .PHONY : src/system/system.cc.i
 
 src/system/system.s: src/system/system.cc.s
@@ -2382,7 +2382,7 @@ src/system/system.s: src/system/system.cc.s
 
 # target to generate assembly for a file
 src/system/system.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/system/system.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/system/system.cc.s
 .PHONY : src/system/system.cc.s
 
 src/time_integration/driftfac.o: src/time_integration/driftfac.cc.o
@@ -2390,7 +2390,7 @@ src/time_integration/driftfac.o: src/time_integration/driftfac.cc.o
 
 # target to build an object file
 src/time_integration/driftfac.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/driftfac.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/driftfac.cc.o
 .PHONY : src/time_integration/driftfac.cc.o
 
 src/time_integration/driftfac.i: src/time_integration/driftfac.cc.i
@@ -2398,7 +2398,7 @@ src/time_integration/driftfac.i: src/time_integration/driftfac.cc.i
 
 # target to preprocess a source file
 src/time_integration/driftfac.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/driftfac.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/driftfac.cc.i
 .PHONY : src/time_integration/driftfac.cc.i
 
 src/time_integration/driftfac.s: src/time_integration/driftfac.cc.s
@@ -2406,7 +2406,7 @@ src/time_integration/driftfac.s: src/time_integration/driftfac.cc.s
 
 # target to generate assembly for a file
 src/time_integration/driftfac.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/driftfac.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/driftfac.cc.s
 .PHONY : src/time_integration/driftfac.cc.s
 
 src/time_integration/kicks.o: src/time_integration/kicks.cc.o
@@ -2414,7 +2414,7 @@ src/time_integration/kicks.o: src/time_integration/kicks.cc.o
 
 # target to build an object file
 src/time_integration/kicks.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/kicks.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/kicks.cc.o
 .PHONY : src/time_integration/kicks.cc.o
 
 src/time_integration/kicks.i: src/time_integration/kicks.cc.i
@@ -2422,7 +2422,7 @@ src/time_integration/kicks.i: src/time_integration/kicks.cc.i
 
 # target to preprocess a source file
 src/time_integration/kicks.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/kicks.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/kicks.cc.i
 .PHONY : src/time_integration/kicks.cc.i
 
 src/time_integration/kicks.s: src/time_integration/kicks.cc.s
@@ -2430,7 +2430,7 @@ src/time_integration/kicks.s: src/time_integration/kicks.cc.s
 
 # target to generate assembly for a file
 src/time_integration/kicks.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/kicks.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/kicks.cc.s
 .PHONY : src/time_integration/kicks.cc.s
 
 src/time_integration/predict.o: src/time_integration/predict.cc.o
@@ -2438,7 +2438,7 @@ src/time_integration/predict.o: src/time_integration/predict.cc.o
 
 # target to build an object file
 src/time_integration/predict.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/predict.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/predict.cc.o
 .PHONY : src/time_integration/predict.cc.o
 
 src/time_integration/predict.i: src/time_integration/predict.cc.i
@@ -2446,7 +2446,7 @@ src/time_integration/predict.i: src/time_integration/predict.cc.i
 
 # target to preprocess a source file
 src/time_integration/predict.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/predict.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/predict.cc.i
 .PHONY : src/time_integration/predict.cc.i
 
 src/time_integration/predict.s: src/time_integration/predict.cc.s
@@ -2454,7 +2454,7 @@ src/time_integration/predict.s: src/time_integration/predict.cc.s
 
 # target to generate assembly for a file
 src/time_integration/predict.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/predict.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/predict.cc.s
 .PHONY : src/time_integration/predict.cc.s
 
 src/time_integration/timestep.o: src/time_integration/timestep.cc.o
@@ -2462,7 +2462,7 @@ src/time_integration/timestep.o: src/time_integration/timestep.cc.o
 
 # target to build an object file
 src/time_integration/timestep.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/timestep.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/timestep.cc.o
 .PHONY : src/time_integration/timestep.cc.o
 
 src/time_integration/timestep.i: src/time_integration/timestep.cc.i
@@ -2470,7 +2470,7 @@ src/time_integration/timestep.i: src/time_integration/timestep.cc.i
 
 # target to preprocess a source file
 src/time_integration/timestep.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/timestep.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/timestep.cc.i
 .PHONY : src/time_integration/timestep.cc.i
 
 src/time_integration/timestep.s: src/time_integration/timestep.cc.s
@@ -2478,7 +2478,7 @@ src/time_integration/timestep.s: src/time_integration/timestep.cc.s
 
 # target to generate assembly for a file
 src/time_integration/timestep.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/timestep.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/timestep.cc.s
 .PHONY : src/time_integration/timestep.cc.s
 
 src/time_integration/timestep_treebased.o: src/time_integration/timestep_treebased.cc.o
@@ -2486,7 +2486,7 @@ src/time_integration/timestep_treebased.o: src/time_integration/timestep_treebas
 
 # target to build an object file
 src/time_integration/timestep_treebased.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/timestep_treebased.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/timestep_treebased.cc.o
 .PHONY : src/time_integration/timestep_treebased.cc.o
 
 src/time_integration/timestep_treebased.i: src/time_integration/timestep_treebased.cc.i
@@ -2494,7 +2494,7 @@ src/time_integration/timestep_treebased.i: src/time_integration/timestep_treebas
 
 # target to preprocess a source file
 src/time_integration/timestep_treebased.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/timestep_treebased.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/timestep_treebased.cc.i
 .PHONY : src/time_integration/timestep_treebased.cc.i
 
 src/time_integration/timestep_treebased.s: src/time_integration/timestep_treebased.cc.s
@@ -2502,7 +2502,7 @@ src/time_integration/timestep_treebased.s: src/time_integration/timestep_treebas
 
 # target to generate assembly for a file
 src/time_integration/timestep_treebased.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/time_integration/timestep_treebased.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/time_integration/timestep_treebased.cc.s
 .PHONY : src/time_integration/timestep_treebased.cc.s
 
 src/tree/tree.o: src/tree/tree.cc.o
@@ -2510,7 +2510,7 @@ src/tree/tree.o: src/tree/tree.cc.o
 
 # target to build an object file
 src/tree/tree.cc.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/tree/tree.cc.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/tree/tree.cc.o
 .PHONY : src/tree/tree.cc.o
 
 src/tree/tree.i: src/tree/tree.cc.i
@@ -2518,7 +2518,7 @@ src/tree/tree.i: src/tree/tree.cc.i
 
 # target to preprocess a source file
 src/tree/tree.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/tree/tree.cc.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/tree/tree.cc.i
 .PHONY : src/tree/tree.cc.i
 
 src/tree/tree.s: src/tree/tree.cc.s
@@ -2526,7 +2526,7 @@ src/tree/tree.s: src/tree/tree.cc.s
 
 # target to generate assembly for a file
 src/tree/tree.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/SIDM_g4_hiera.dir/build.make CMakeFiles/SIDM_g4_hiera.dir/src/tree/tree.cc.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/sig4.dir/build.make CMakeFiles/sig4.dir/src/tree/tree.cc.s
 .PHONY : src/tree/tree.cc.s
 
 # Help Target
@@ -2537,7 +2537,7 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
-	@echo "... SIDM_g4_hiera"
+	@echo "... sig4"
 	@echo "... src/cooling_sfr/cooling.o"
 	@echo "... src/cooling_sfr/cooling.i"
 	@echo "... src/cooling_sfr/cooling.s"

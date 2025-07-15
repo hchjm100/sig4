@@ -493,6 +493,10 @@ void sim::initSmlSIDM() {
             All.CurrFSLByCouN = All.ForceSoftening[Sp.P[i].getSofteningClass()];
             All.hasInitTotalEnergySIDM = false;
             All.ExpoFacFSLSIDM = -0.4;
+            All.printSIDMParam1 = false;
+            All.printSIDMParam2 = false;
+            All.printSIDMParam3 = false;
+            All.printSIDMParam4 = false;
         }
     }
 }

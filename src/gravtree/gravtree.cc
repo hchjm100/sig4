@@ -17,6 +17,9 @@
 #include <string.h>
 
 #include <atomic>
+#include <limits>
+#include <stdexcept>
+#include <cassert>
 
 #include "../data/allvars.h"
 #include "../data/dtypes.h"
@@ -149,6 +152,7 @@ void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_gr
         tmp_blocks.reserve(buf.size());
 
         std::size_t first = 0;
+        constexpr std::size_t MsgSize = sizeof(node_update_fetch_sidm_req);
         while (first < buf.size()) {
             const int dst = buf[first].ghost_rank;
 
@@ -156,7 +160,10 @@ void gravtree<partset>::scatter_exchange_vel_grav(std::vector<export_vel_sidm_gr
             while (last < buf.size() && buf[last].ghost_rank == dst) ++last;
 
             const std::size_t nitems = last - first;
-            const std::size_t nbytes = nitems * sizeof(node_update_fetch_sidm_req);
+            if (nitems > std::numeric_limits<std::size_t>::max() / MsgSize) {
+                throw std::overflow_error("SIDM-FETCHED-PTL-ALERT: nbytes would overflow std::size_t");
+            }
+            const std::size_t nbytes = nitems * MsgSize;
 
             node_update_fetch_sidm_req *sendbuf = NULL;
             sendbuf = static_cast<node_update_fetch_sidm_req *>(Mem.mymalloc("SIDM_VEL_EXCH", nbytes));

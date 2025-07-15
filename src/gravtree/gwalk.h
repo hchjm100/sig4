@@ -33,7 +33,17 @@ class gwalk : public gravtree<simparticles>
 {
  public:
   void gravity_tree(int timebin, int &totscat);
+  void initParams4AdpFSLGrav(bool &useAdpFSLGrav);
   void grav_tree_sidm(int &totscat);
+  void initParams4ActPtlSIDM(bool &useActivePtl);
+  void initParams4AdpSMLSIDM(bool &useAdpSmLSIDM, bool &useActivePtlNgbFind, double &DesNumNgbSIDM, double &NgbNumGtr38,
+                             double &MaxNumNgbDeviationSIDM);
+  void initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useEstimateFSL, int &nbins4rs,
+                         int &updateFSLIntervalSIDM, double &lowerThresholdUpdateExpoFactor,
+                         double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
+                         double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
+                         int &skipNumTiStepBegin);
+  void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac);
   void grav_tree_sidm2(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount,
@@ -44,7 +54,7 @@ class gwalk : public gravtree<simparticles>
   void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
                   double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                   double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
-                  double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin);
+                  double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin, int nbins4rs);
   void calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThresholdUpdateExpoFactor,
                            double upperThresholdUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
                            double greater1timesInterval4EneDiffFactor);
