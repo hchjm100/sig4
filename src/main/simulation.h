@@ -175,6 +175,7 @@ class sim : public pinning, public test_io_bandwidth
   void gravity_pm(int timebin);
   void gravity_set_oldacc(int timebin);
   void initSmlSIDM();
+  void initParamsAdapFSL();
 
   void hydro_force(int step_indicator);
   void compute_grav_accelerations(int timebin);
