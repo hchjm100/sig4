@@ -477,6 +477,24 @@ void sim::do_sidm_whole_step() {
     do_scatter_sidm(All.HighestActiveTimeBin);
 }
 
+void sim::initParamsAdapFSL() {
+#ifdef FSL_UPDATE_NUM
+    #ifndef RADIUS_COUNT_UPDATE_FSL
+    #error "SIDM-SML: RADIUS_COUNT_UPDATE_FSL is not defined";
+    #else
+    All.RadiusCount = RADIUS_COUNT_UPDATE_FSL;
+    #endif
+
+    #ifndef EXPO_FAC_ADAP_FSL
+    #error "SIDM-SML: EXPO_FAC_ADAP_FSL is not defined";
+    #else
+    All.ExpoFacFSLSIDM = EXPO_FAC_ADAP_FSL;
+    #endif
+
+    D->mpi_printf("SIDM parameters-FSL: RadiusCount=%g ExpoFacFSLSIDM=%g\n", All.RadiusCount, All.ExpoFacFSLSIDM);
+#endif
+}
+
 void sim::initSmlSIDM() {
     for(int i = 0; i < Sp.NumPart; i++) {
         if (!Sp.P[i].initHsml) {
@@ -487,16 +505,15 @@ void sim::initSmlSIDM() {
             Sp.P[i].initHsml = true;
             Sp.P[i].hasHsml = false;
             Sp.P[i].minHsml = 1e-15;
-            All.RadiusCount = 0.01;
             All.CurrCouNSIDM = 0;
             All.NFailedCalSFSIDM = 0;
             All.CurrFSLByCouN = All.ForceSoftening[Sp.P[i].getSofteningClass()];
             All.hasInitTotalEnergySIDM = false;
-            All.ExpoFacFSLSIDM = -0.4;
             All.printSIDMParam1 = false;
             All.printSIDMParam2 = false;
             All.printSIDMParam3 = false;
             All.printSIDMParam4 = false;
+            initParamsAdapFSL();
         }
     }
 }

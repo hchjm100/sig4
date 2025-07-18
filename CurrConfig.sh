@@ -57,6 +57,8 @@ INTERVAL_UPDATE_EXPO_FACTOR=0.1               # increment for updating exponenti
 LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR=0.6      # times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1
 GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR=6     # times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1
 SKIP_NUM_TIMESTEP_BEGIN=1000                  # skip number of timesteps from beginning of run in updating FSL
+RADIUS_COUNT_UPDATE_FSL=0.01                  # radius for counting the number of particles in updating FSL, unit: kpc
+EXPO_FAC_ADAP_FSL=-0.4                        # the initially exponential factor for updating FSL
 
 FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 * g^-1
 ALLOW_MULTI_SCATTER                           # allow multi-scattering happens
