@@ -4593,6 +4593,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
                     calFSLByUpdateNum, useActFSLFind, useEstimateFSL, nbins4rs, updateFSLIntervalSIDM,
                     lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
                     less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
+            D->mpi_printf("SIDM parameters-FSL: RadiusCount=%g ExpoFacFSLSIDM=%g\n", All.RadiusCount,
+                          All.ExpoFacFSLSIDM);
             All.printSIDMParam3 = true;
         }
         if (!All.hasInitTotalEnergySIDM) {
