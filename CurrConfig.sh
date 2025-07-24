@@ -42,10 +42,11 @@ ADP_SML_SIDM                                  # use adaptive smoothing length wh
 THREEDIMS                                     # three dimensions for calculating the adaptive smoothing length for scattering
 ACTIVE_PTL_NGB_FIND_SIDM                      # use active particle for calculating the adaptive smoothing length for scattering
 EXPECT_NUM_NGB_SIDM=120                       # the maximum expectation number of neighbors for scattering calculation
-NGB_NUM_SC=80                                 # number of neighbors for each bullet
+NGB_NUM_SC=80                                 # number of neighbors for each bullet = NGB_NUM_SC * factor, one can find average number of neighbors in output file
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
 
 ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for gravity
+UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
 FSL_UPDATE_NUM                                # use FSL for gravity
 #ACT_FSL_Find                                 # use active particle for calculating adaptive FSL
 ESTIMATE_FSL                                  # use estimated updating FSL, otherwise use equation to calculate FSL

@@ -490,8 +490,6 @@ void sim::initParamsAdapFSL() {
     #else
     All.ExpoFacFSLSIDM = EXPO_FAC_ADAP_FSL;
     #endif
-
-    D->mpi_printf("SIDM parameters-FSL: RadiusCount=%g ExpoFacFSLSIDM=%g\n", All.RadiusCount, All.ExpoFacFSLSIDM);
 #endif
 }
 
