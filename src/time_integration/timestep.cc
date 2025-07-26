@@ -206,9 +206,10 @@ integertime simparticles::get_timestep_grav(int p /*!< particle index */)
          if (std::isfinite(All.CurrTimeStepByAdpFSL) && std::isfinite(All.CurrFSLByCouN)) {
              #ifdef UPDATE_DT_USE_MINIMUM
                  forceSofteningLenUpdate = std::min(
-                         All.CurrTimeStepByAdpFSL, All.CurrFSLByCouN * UPDATE_DT_INCREASE_FACTOR);
+                         All.CurrTimeStepByAdpFSL, (All.CurrFSLByCouN / 2.8) * UPDATE_DT_INCREASE_FACTOR);
              #else
-                 forceSofteningLenUpdate = All.CurrFSLByCouN * UPDATE_DT_INCREASE_FACTOR;
+                 forceSofteningLenUpdate = std::min((All.CurrFSLByCouN / 2.8) * UPDATE_DT_INCREASE_FACTOR,
+                                                    All.SofteningTable[P[p].getSofteningClass()]);
              #endif
              All.CurrTimeStepByAdpFSL = forceSofteningLenUpdate;
          } else {
