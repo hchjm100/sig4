@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <cmath>
+#include <algorithm>
 
 #include "../cooling_sfr/cooling.h"
 #include "../data/allvars.h"
@@ -194,21 +195,26 @@ integertime simparticles::get_timestep_grav(int p /*!< particle index */)
     ac = MIN_FLOAT_NUMBER;
 
   double forceSofteningLenUpdate;
-#if NSOFTCLASSES > 1
-     forceSofteningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
-#else
-     forceSofteningLenUpdate = All.SofteningTable[0];
-#endif
+//#if NSOFTCLASSES > 1
+//     forceSofteningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
+//#else
+//     forceSofteningLenUpdate = All.SofteningTable[0];
+//#endif
 
 #ifdef UPDATE_DT_BY_ADP_FSL_GRAV
     #ifdef ADP_FSL_GRAV
-         if (std::isfinite(All.CurrFSLByCouN)) forceSofteningLenUpdate = All.CurrFSLByCouN;
-         mpi_printf("FSL-CHECK-TIMESTEP: FSL is updated to cal dt, new FSL: %g", forceSofteningLenUpdate);
+         if (std::isfinite(All.CurrTimeStepByAdpFSL) && std::isfinite(All.CurrFSLByCouN)) {
+             forceSofteningLenUpdate = std::min(All.CurrTimeStepByAdpFSL, All.CurrFSLByCouN);
+             All.CurrTimeStepByAdpFSL = forceSofteningLenUpdate;
+         } else {
+             forceSofteningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
+             All.CurrTimeStepByAdpFSL = forceSofteningLenUpdate;
+         }
     #else
          #error "FSL-CHECK-TIMESTEP: ADP_FSL_GRAV is not defined but UPDATE_DT_BY_ADP_FSL_GRAV is defined";
     #endif
 #else
-     mpi_printf("FSL-CHECK-TIMESTEP: FSL is fixed to cal dt, FSL: %g", forceSofteningLenUpdate);
+     forceSofteningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
 #endif
 
     /* determine the "kinematic" timestep dt_grav, in physical units */
