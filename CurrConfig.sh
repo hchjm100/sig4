@@ -134,7 +134,7 @@ TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing mu
 DOUBLEPRECISION=1                             # if activated and set to 1, use double precision internally, for 2 use mixed precision, otherwise single precision
 #DOUBLEPRECISION_FFTW                         # if set, carries out FFTs in double precision, otherwise single precision
 #USE_SINGLEPRECISION_INTERNALLY               # reduces default double precision for most internal computations to single precision
-#ENLARGE_DYNAMIC_RANGE_IN_TIME                # eextend the dynamic range of the integer timeline from 32 to 64 bits
+ENLARGE_DYNAMIC_RANGE_IN_TIME                # eextend the dynamic range of the integer timeline from 32 to 64 bits
 #IDS_32BIT                                    # selects 32-bit IDs for internal storage (default)
 #IDS_48BIT                                    # selects 48-bit IDs for internal storage
 #IDS_64BIT                                    # selects 64-bit IDs for internal storage
