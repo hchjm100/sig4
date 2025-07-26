@@ -202,19 +202,25 @@ integertime simparticles::get_timestep_grav(int p /*!< particle index */)
 //#endif
 
 #ifdef UPDATE_DT_BY_ADP_FSL_GRAV
-    #ifdef ADP_FSL_GRAV
+    #if defined(ADP_FSL_GRAV) && defined(UPDATE_DT_INCREASE_FACTOR)
          if (std::isfinite(All.CurrTimeStepByAdpFSL) && std::isfinite(All.CurrFSLByCouN)) {
-             forceSofteningLenUpdate = std::min(All.CurrTimeStepByAdpFSL, All.CurrFSLByCouN);
+             #ifdef UPDATE_DT_USE_MINIMUM
+                 forceSofteningLenUpdate = std::min(
+                         All.CurrTimeStepByAdpFSL, All.CurrFSLByCouN * UPDATE_DT_INCREASE_FACTOR);
+             #else
+                 forceSofteningLenUpdate = All.CurrFSLByCouN * UPDATE_DT_INCREASE_FACTOR;
+             #endif
              All.CurrTimeStepByAdpFSL = forceSofteningLenUpdate;
          } else {
              forceSofteningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
              All.CurrTimeStepByAdpFSL = forceSofteningLenUpdate;
          }
     #else
-         #error "FSL-CHECK-TIMESTEP: ADP_FSL_GRAV is not defined but UPDATE_DT_BY_ADP_FSL_GRAV is defined";
+         #error "FSL-CHECK-TIMESTEP: ADP_FSL_GRAV and UPDATE_DT_INCREASE_FACTOR are not defined but UPDATE_DT_BY_ADP_FSL_GRAV is defined";
     #endif
 #else
      forceSofteningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
+     All.CurrTimeStepByAdpFSL = forceSofteningLenUpdate;
 #endif
 
     /* determine the "kinematic" timestep dt_grav, in physical units */

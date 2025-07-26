@@ -4504,6 +4504,12 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
 
 void gwalk::grav_tree_sidm(int &totscat) {
 
+    if (std::isfinite(All.CurrTimeStepByAdpFSL)) {
+        D->mpi_printf("SIDM-CHECK-TI: current CurrTimeStepByAdpFSL: %e\n", All.CurrTimeStepByAdpFSL);
+    } else {
+        D->mpi_printf("SIDM-CHECK-TI: current CurrTimeStepByAdpFSL is not finite\n");
+    }
+
     TIMER_STORE;
     TIMER_START(CPU_SIDM_HANDLER);
     D->mpi_printf("SIDM-HANDLER: Begin SIDM handler.  (presently allocated=%g MB)\n", Mem.getAllocatedBytesInMB());
