@@ -186,6 +186,7 @@ struct global_data_all_processes : public parameters
   bool printSIDMParam2;        /* print out the parameters 2 related to SIDM */
   bool printSIDMParam3;        /* print out the parameters 3 related to SIDM */
   bool printSIDMParam4;        /* print out the parameters 4 related to SIDM */
+  double CurrTimeStepByAdpFSL; /* current updated timestep based on adaptive FSL */
 
   /* Current time of the simulation, global step, and end of simulation */
 
