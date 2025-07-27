@@ -506,7 +506,7 @@ void sim::initSmlSIDM() {
             All.CurrCouNSIDM = 0;
             All.NFailedCalSFSIDM = 0;
             All.CurrFSLByCouN = All.ForceSoftening[Sp.P[i].getSofteningClass()];
-            All.CurrTimeStepByAdpFSL = All.ForceSoftening[Sp.P[i].getSofteningClass()];
+            All.CurrTimeStepByAdpFSL = All.SofteningTable[Sp.P[i].getSofteningClass()];
             All.hasInitTotalEnergySIDM = false;
             All.printSIDMParam1 = false;
             All.printSIDMParam2 = false;

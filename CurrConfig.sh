@@ -48,6 +48,7 @@ MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbor
 ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for gravity
 UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
 UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger
+UPDATE_DT_MINIMUM_BOUND_RANGE=0.05            # set minimum dt = inital SL * UPDATE_DT_MINIMUM_BOUND_RANGE when updating dt
 UPDATE_DT_USE_MINIMUM                         # use minimum FSL*UPDATE_DT_INCREASE_FACTOR to update dt
 FSL_UPDATE_NUM                                # use FSL for gravity
 #ACT_FSL_Find                                 # use active particle for calculating adaptive FSL
