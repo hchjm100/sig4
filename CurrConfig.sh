@@ -46,10 +46,6 @@ NGB_NUM_SC=80                                 # number of neighbors for each bul
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
 
 ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for gravity
-UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
-UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger
-UPDATE_DT_MINIMUM_BOUND_RANGE=0.05            # set minimum dt = inital SL * UPDATE_DT_MINIMUM_BOUND_RANGE when updating dt
-UPDATE_DT_USE_MINIMUM                         # use minimum FSL*UPDATE_DT_INCREASE_FACTOR to update dt
 FSL_UPDATE_NUM                                # use FSL for gravity
 #ACT_FSL_Find                                 # use active particle for calculating adaptive FSL
 ESTIMATE_FSL                                  # use estimated updating FSL, otherwise use equation to calculate FSL
@@ -65,8 +61,19 @@ RADIUS_COUNT_UPDATE_FSL=0.01                  # radius for counting the number o
 EXPO_FAC_ADAP_FSL=-0.4                        # the initially exponential factor for updating FSL
 
 FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 * g^-1
+TIME_DEPENDENT_CROSS_SECTION                  # use time dependent cross section
+RUTHERFORD_SC_CROSS_SECTION                   # use Rutherford scattering viscosity cross section
+MOLLER_SC_CROSS_SECTION                       # use Moller scattering viscosity cross section
+SIGMA_M_0_TI_DEPENDENT=24000.0                # sigma_m0, unit: cm^2/g, facter in Rutherford and Moller scattering viscosity cross section
+W_SC_TI_DEPENDENT_CROSS_SECTION=1             # w, unit: km/s, facter in Rutherford and Moller scattering viscosity cross section
 ALLOW_MULTI_SCATTER                           # allow multi-scattering happens
 TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing multi-scattering happening
+
+#--------------------------------------- dt related
+#UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
+UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger
+UPDATE_DT_MINIMUM_BOUND_RANGE=0.05            # set minimum dt = inital SL * UPDATE_DT_MINIMUM_BOUND_RANGE when updating dt
+UPDATE_DT_USE_MINIMUM                         # use minimum FSL*UPDATE_DT_INCREASE_FACTOR to update dt
 
 #--------------------------------------- TreePM Options
 
@@ -135,7 +142,7 @@ TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing mu
 DOUBLEPRECISION=1                             # if activated and set to 1, use double precision internally, for 2 use mixed precision, otherwise single precision
 #DOUBLEPRECISION_FFTW                         # if set, carries out FFTs in double precision, otherwise single precision
 #USE_SINGLEPRECISION_INTERNALLY               # reduces default double precision for most internal computations to single precision
-ENLARGE_DYNAMIC_RANGE_IN_TIME                # eextend the dynamic range of the integer timeline from 32 to 64 bits
+#ENLARGE_DYNAMIC_RANGE_IN_TIME                # eextend the dynamic range of the integer timeline from 32 to 64 bits
 #IDS_32BIT                                    # selects 32-bit IDs for internal storage (default)
 #IDS_48BIT                                    # selects 48-bit IDs for internal storage
 #IDS_64BIT                                    # selects 64-bit IDs for internal storage
