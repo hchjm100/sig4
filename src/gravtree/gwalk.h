@@ -43,7 +43,9 @@ class gwalk : public gravtree<simparticles>
                          double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
                          double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
                          int &skipNumTiStepBegin);
-  void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac);
+  void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac,
+                                         bool &useTimeDependentCrossSection, double &sigma_m0, double &w_cs,
+                                         bool &useRutherfordSCTIDependCroSec, bool &useMollerSCTIDependCroSec);
   void grav_tree_sidm2(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount,
@@ -612,7 +614,8 @@ class gwalk : public gravtree<simparticles>
     void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                    bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
-                                   double fixed_sigma_m, bool useTimeDependentCrossSection);
+                                   double fixed_sigma_m, bool useTimeDependentCrossSection, double sigma_m0,
+                                   double w_cs, bool useRutherfordSCTIDependCroSec);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
@@ -653,6 +656,12 @@ class gwalk : public gravtree<simparticles>
     double get_Wij(double h, double dr);
 
     double sigmaViscosityCroSec(double vr, double sigma_m0 = 147.1, double w_cs = 120.0);
+
+    double sigmaTiDepdentCroSec(double vr, double sigma_m0, double w_cs, bool useRutherfordSCTIDependCroSec);
+
+    double sigmaViscosityCroSecRutherford(double vr, double sigma_m0, double w_cs);
+
+    double sigmaViscosityCroSecMoller(double vr, double sigma_m0, double w_cs);
 
     void calDensitiySIDM(int ntarget, int *targetlist, int &max_ncycles);
 
