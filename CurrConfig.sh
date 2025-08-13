@@ -36,6 +36,7 @@ EVALPOTENTIAL                                # computes gravitational potential 
 
 
 #--------------------------------------- SIDM related
+USE_SIDM_MODULE                               # use sidm module
 ACTIVE_PTL_SIDM                               # use active particle for determining bullet particles
 
 ADP_SML_SIDM                                  # use adaptive smoothing length when considering the kernel of scattering
