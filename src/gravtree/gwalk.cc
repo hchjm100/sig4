@@ -2566,7 +2566,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         if (useTimeDependentCrossSection) {
             // from eq. A1 in https://arxiv.org/abs/2306.01830
             // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
-            sigma_m_tot = sigmaTiDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec)
+            sigma_m_tot = sigmaTiDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
         } else {
             sigma_m_tot = fixed_sigma_m;    // fixed cross section
         }

@@ -20,7 +20,7 @@
 		"files" : 
 		[
 			"CMakeLists.txt",
-			"/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31/Modules/FindMPI.cmake"
+			"/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.0/Modules/FindMPI.cmake"
 		],
 		"nodes" : 
 		[
@@ -52,13 +52,13 @@
 			{
 				"command" : 3,
 				"file" : 1,
-				"line" : 1647,
+				"line" : 1650,
 				"parent" : 4
 			},
 			{
 				"command" : 2,
 				"file" : 1,
-				"line" : 1235,
+				"line" : 1238,
 				"parent" : 5
 			},
 			{
