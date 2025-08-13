@@ -39,7 +39,7 @@
 				{
 					"directoryIndex" : 0,
 					"id" : "sig4::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-sig4-Debug-c6d6ffe9303d18aac569.json",
+					"jsonFile" : "target-sig4-Debug-2db9000975e9ab52d507.json",
 					"name" : "sig4",
 					"projectIndex" : 0
 				}
@@ -55,6 +55,6 @@
 	"version" : 
 	{
 		"major" : 2,
-		"minor" : 7
+		"minor" : 8
 	}
 }

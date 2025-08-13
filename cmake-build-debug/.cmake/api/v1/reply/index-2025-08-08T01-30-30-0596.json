@@ -11,31 +11,31 @@
 			"cmake" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake",
 			"cpack" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cpack",
 			"ctest" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/ctest",
-			"root" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-3.31"
+			"root" : "/Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.0"
 		},
 		"version" : 
 		{
 			"isDirty" : false,
-			"major" : 3,
-			"minor" : 31,
-			"patch" : 6,
-			"string" : "3.31.6",
+			"major" : 4,
+			"minor" : 0,
+			"patch" : 2,
+			"string" : "4.0.2",
 			"suffix" : ""
 		}
 	},
 	"objects" : 
 	[
 		{
-			"jsonFile" : "codemodel-v2-373482bc13fe30324603.json",
+			"jsonFile" : "codemodel-v2-603241f2a4d08cf92f8a.json",
 			"kind" : "codemodel",
 			"version" : 
 			{
 				"major" : 2,
-				"minor" : 7
+				"minor" : 8
 			}
 		},
 		{
-			"jsonFile" : "cache-v2-1b87a467dd015f760519.json",
+			"jsonFile" : "cache-v2-34a7c8ba3c9340947519.json",
 			"kind" : "cache",
 			"version" : 
 			{
@@ -44,7 +44,7 @@
 			}
 		},
 		{
-			"jsonFile" : "cmakeFiles-v1-87912d09f96c622af3e5.json",
+			"jsonFile" : "cmakeFiles-v1-b7e60bb99f7b0aae28ca.json",
 			"kind" : "cmakeFiles",
 			"version" : 
 			{
@@ -66,7 +66,7 @@
 	{
 		"cache-v2" : 
 		{
-			"jsonFile" : "cache-v2-1b87a467dd015f760519.json",
+			"jsonFile" : "cache-v2-34a7c8ba3c9340947519.json",
 			"kind" : "cache",
 			"version" : 
 			{
@@ -76,7 +76,7 @@
 		},
 		"cmakeFiles-v1" : 
 		{
-			"jsonFile" : "cmakeFiles-v1-87912d09f96c622af3e5.json",
+			"jsonFile" : "cmakeFiles-v1-b7e60bb99f7b0aae28ca.json",
 			"kind" : "cmakeFiles",
 			"version" : 
 			{
@@ -86,12 +86,12 @@
 		},
 		"codemodel-v2" : 
 		{
-			"jsonFile" : "codemodel-v2-373482bc13fe30324603.json",
+			"jsonFile" : "codemodel-v2-603241f2a4d08cf92f8a.json",
 			"kind" : "codemodel",
 			"version" : 
 			{
 				"major" : 2,
-				"minor" : 7
+				"minor" : 8
 			}
 		},
 		"toolchains-v1" : 
