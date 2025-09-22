@@ -1,0 +1,128 @@
+SIG4 (SIDM for Gadget-4) — Parameter Reference
+
+This note defines the SIDM module parameters and clarifies how they interact.
+Defaults mentioned here reflect halo-test setups; your configuration may differ.
+
+-----------------------------------------------------------------------
+1) MODULE SWITCHES
+
+USE_SIDM_MODULE
+    Master switch for enabling the SIDM module.
+
+ACTIVE_PTL_SIDM
+    Restrict SIDM operations to active particles each timestep (matching Gadget-4’s active-set update).
+    This affects selection of target/bullet candidates.
+
+-----------------------------------------------------------------------
+2) NEIGHBOR SEARCH FOR SCATTERING (KERNEL / SMOOTHING LENGTH)
+
+ADP_SML_SIDM
+    Use an adaptive smoothing length (SML) when evaluating the scattering kernel. (Recommended: on)
+
+THREEDIMS
+    Assume 3D for the SML computation. (Current default)
+
+ACTIVE_PTL_NGB_FIND_SIDM
+    If on, estimate SML using only active particles; otherwise use all particles.
+
+EXPECT_NUM_NGB_SIDM
+    Target (maximum expected) neighbor count used to size/guide the kernel build; conceptually,
+    the upper expectation of potential partners per target/bullet particle.
+
+NGB_NUM_SC
+    Not equal to EXPECT_NUM_NGB_SIDM. Internally, the effective neighbors per bullet is approximately
+    NGB_NUM_SC times an internal factor. Inspect runtime logs for the actual average:
+        SIDM-CHECK-SCAT: tot num par of non-zero ngb: x1, tot num of ngb: x2, avg. num of ngb: x3
+    Here x3 = x2 / x1 is the empirical average neighbors per bullet.
+
+MAX_NUM_NGB_DEVIATION_SIDM
+    Allowed deviation around NGB_NUM_SC. The realized target lies in
+    [NGB_NUM_SC − MAX_NUM_NGB_DEVIATION_SIDM , NGB_NUM_SC + MAX_NUM_NGB_DEVIATION_SIDM].
+
+-----------------------------------------------------------------------
+3) ADAPTIVE FORCE-SOFTENING LENGTH (FSL) FOR GRAVITY
+
+ADP_FSL_GRAV
+    Apply adaptive force-softening length (FSL) to gravity.
+
+FSL_UPDATE_NUM
+    Enable or disable updating the adaptive FSL.
+
+ACT_FSL_Find
+    If on, compute adaptive FSL using only active particles (typically off).
+
+ESTIMATE_FSL
+    If on, update FSL using an empirical estimator; if off, use the analytic equation. (Default: on)
+    Estimation is usually preferred for evolving halos, as the equation is only a rough guide
+    to the FSL range.
+
+NBINS_RS
+    Number of bins used to determine the halo scale radius when the equation method is active.
+
+UPDATE_FSL_INTERVAL_SIDM
+    Update the FSL every N timesteps.
+
+LOWER_THRESHOLD_UPDATE_EXPO_FACTOR
+    Lower threshold on the relative energy change that triggers down-adjustments of the exponential factor.
+
+UPPER_THRESHOLD_UPDATE_EXPO_FACTOR
+    Upper threshold on the relative energy change that triggers up-adjustments of the exponential factor.
+
+INTERVAL_UPDATE_EXPO_FACTOR
+    Increment applied when adjusting the exponential factor.
+
+LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR
+    Multiplier on the update interval used when relative energy < lower threshold.
+
+GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR
+    Multiplier on the update interval used when relative energy > upper threshold.
+
+SKIP_NUM_TIMESTEP_BEGIN
+    Number of initial timesteps to skip before starting FSL updates.
+
+RADIUS_COUNT_UPDATE_FSL
+    Radius within which to count particles for FSL updates. Units: kpc.
+
+EXPO_FAC_ADAP_FSL
+    Initial value of the exponential factor used in adaptive FSL updates.
+
+-----------------------------------------------------------------------
+4) CROSS-SECTION OPTIONS AND MULTI-SCATTERING
+
+FIXED_SIGMA_M_SIDM (cm^2 g^-1)
+    Use a fixed cross section.
+
+RUTHERFORD_SC_CROSS_SECTION
+    Use a Rutherford-like velocity-dependent viscosity cross section.
+
+MOLLER_SC_CROSS_SECTION
+    Use a Moller-like velocity-dependent viscosity cross section.
+
+SIGMA_M_0_TI_DEPENDENT (cm^2 g^-1)
+    Parameter sigma_m0 for the velocity-dependent models (Rutherford/Moller).
+
+W_SC_TI_DEPENDENT_CROSS_SECTION (km s^-1)
+    Velocity scale w for the velocity-dependent models.
+
+ALLOW_MULTI_SCATTER
+    Permit multiple scatterings within a step. (Typically on.)
+
+TOLERATE_MULTI_SC_FAC
+    Tolerance factor controlling how permissive multi-scattering is.
+
+-----------------------------------------------------------------------
+5) OPTIONAL TIMESTEP (dt) COUPLING — USUALLY DISABLED
+
+UPDATE_DT_BY_ADP_FSL_GRAV
+    If on, adapt the timestep (dt) based on adaptive FSL.
+
+UPDATE_DT_INCREASE_FACTOR
+    Factor used to increase dt when UPDATE_DT_BY_ADP_FSL_GRAV is enabled.
+
+UPDATE_DT_MINIMUM_BOUND_RANGE
+    When updating dt, enforce dt_min = initial_softening_length * UPDATE_DT_MINIMUM_BOUND_RANGE.
+
+UPDATE_DT_USE_MINIMUM
+    If on, use min(FSL) * UPDATE_DT_INCREASE_FACTOR to update dt.
+
+-----------------------------------------------------------------------
