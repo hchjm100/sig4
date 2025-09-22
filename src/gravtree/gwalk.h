@@ -46,7 +46,6 @@ class gwalk : public gravtree<simparticles>
   void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac,
                                          bool &useTimeDependentCrossSection, double &sigma_m0, double &w_cs,
                                          bool &useRutherfordSCTIDependCroSec, bool &useMollerSCTIDependCroSec);
-  void grav_tree_sidm2(int &totscat);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount,
                             bool useActivePtl);
@@ -564,10 +563,6 @@ class gwalk : public gravtree<simparticles>
                                      std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                      std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap);
 
-    inline void sidm_gwalk_open_node2(
-            gravnode *nop, int mintopleafnode, int committed, std::vector<int> &cands, int &npnz, int &totngbn,
-            int &totscat, std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-            std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
   void gravity_force_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                               int committed, int &expcount);
     void grav_treewalk_sidm_interact(const pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
@@ -575,11 +570,6 @@ class gwalk : public gravtree<simparticles>
   void sidm_walk_grav(pinfo &pdat, int i, int no, char ptype, char no_type, unsigned char shmrank, int mintopleafnode,
                       int committed, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                       std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap);
-
-    void sidm_walk_grav2(int no, char no_type, unsigned char shmrank, int mintopleafnode, int committed,
-                         std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
-                         std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-                         std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
     void sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
@@ -606,11 +596,6 @@ class gwalk : public gravtree<simparticles>
                             std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
                             std::vector<Msg> &reqBatch, std::vector<int> &repBatch);
 
-    void sidm_scat_vogelsberger(pinfo &pdat, int &totscat,
-                                  std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-                                  std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
-                                  std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
-
     void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                    bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
@@ -623,11 +608,6 @@ class gwalk : public gravtree<simparticles>
                              double tolerateMultiScFac, std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
     void initScatterMemo(std::unordered_map<MyIDType, scatter_part_data> &scatterMemo, bool useActivePtl);
-
-    void sidm_grav_scatter_kernel2(pinfo &pdat, int &totscat,
-                                   std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-                                   std::vector<export_vel_sidm_grav> &vecResExpFetchGrav,
-                                   std::vector<ngbdata_sidm_grav> &vecNgbSIDM);
 
   inline int evaluate_particle_node_opening_criterion_and_interaction(const pinfo &pdat, gravnode *nop);
   inline int sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop);
@@ -647,11 +627,6 @@ class gwalk : public gravtree<simparticles>
     inline void addBulletIDWithFetchedOrSpaceLmt(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                                  std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>>
                                                  &bulletWithFetchedNgbsMap);
-
-    inline void sidm_grav_eval_pp_interaction2(
-            const int no, const char jtype, int shmrank, std::vector<int> &cands, int &npnz, int &totngbn, int &totscat,
-            std::vector<export_vel_nonactive_treepoint_grav> &vecResTreePGra,
-            std::vector<export_vel_sidm_grav> &vecResExpFetchGrav);
 
     double get_Wij(double h, double dr);
 

@@ -164,8 +164,6 @@ class sim : public pinning, public test_io_bandwidth
   void find_timesteps_and_do_gravity_step_first_half(void);
   void do_hydro_step_first_half(void);
   void do_hydro_step_second_half(void);
-  void do_sidm_step_first_half();
-  void do_sidm_step_second_half();
   void do_sidm_whole_step();
   void find_global_timesteps(void);
   void find_hydro_timesteps(void);

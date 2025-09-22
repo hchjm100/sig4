@@ -46,35 +46,34 @@ EXPECT_NUM_NGB_SIDM=120                       # the maximum expectation number o
 NGB_NUM_SC=80                                 # number of neighbors for each bullet = NGB_NUM_SC * factor, one can find average number of neighbors in output file
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
 
-ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for gravity
-FSL_UPDATE_NUM                                # use FSL for gravity
-#ACT_FSL_Find                                 # use active particle for calculating adaptive FSL
-ESTIMATE_FSL                                  # use estimated updating FSL, otherwise use equation to calculate FSL
-NBINS_RS=80                                   # number of bins for calculating scale radius when using equation to update FSL
-UPDATE_FSL_INTERVAL_SIDM=400                  # update FSL every interval timesteps
-LOWER_THRESHOLD_UPDATE_EXPO_FACTOR=0.999      # lower threshold for updating exponential factor expoFacFSL in updating FSL
-UPPER_THRESHOLD_UPDATE_EXPO_FACTOR=1.01       # upper threshold for updating exponential factor expoFacFSL in updating FSL
-INTERVAL_UPDATE_EXPO_FACTOR=0.1               # increment for updating exponential factor expoFacFSL in updating FSL
-LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR=0.6      # times of interval for determining factor of updating FSL by difference of energy, relative ene. < 1
-GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR=6     # times of interval for determining factor of updating FSL by difference of energy, relative ene. > 1
-SKIP_NUM_TIMESTEP_BEGIN=1000                  # skip number of timesteps from beginning of run in updating FSL
-RADIUS_COUNT_UPDATE_FSL=0.01                  # radius for counting the number of particles in updating FSL, unit: kpc
-EXPO_FAC_ADAP_FSL=-0.4                        # the initially exponential factor for updating FSL
+#ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for calculating gravity
+#FSL_UPDATE_NUM                                # calculate FSL for gravity
+#ACT_FSL_Find                                  # use active particle for calculating adaptive FSL
+#ESTIMATE_FSL                                  # use estimated updating FSL, otherwise use equation to calculate FSL
+#NBINS_RS=80                                   # number of bins for calculating scale radius when using equation to update FSL
+#UPDATE_FSL_INTERVAL_SIDM=400                  # update FSL every interval timesteps
+#LOWER_THRESHOLD_UPDATE_EXPO_FACTOR=0.999      # lower threshold on the relative energy change that triggers down-adjustments of the exponential factor
+#UPPER_THRESHOLD_UPDATE_EXPO_FACTOR=1.01       # upper threshold on the relative energy change that triggers up-adjustments of the exponential factor
+#INTERVAL_UPDATE_EXPO_FACTOR=0.1               # increment applied when adjusting the exponential factor
+#LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR=0.6      # multiplier on the update interval used when relative energy < lower threshold
+#GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR=6     # multiplier on the update interval used when relative energy > upper threshold
+#SKIP_NUM_TIMESTEP_BEGIN=1000                  # skip number of timesteps from beginning of run in updating FSL
+#RADIUS_COUNT_UPDATE_FSL=0.01                  # radius for counting the number of particles in updating FSL, unit: kpc
+#EXPO_FAC_ADAP_FSL=-0.4                        # the initially exponential factor for updating FSL
 
 FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 * g^-1
-TIME_DEPENDENT_CROSS_SECTION                  # use time dependent cross section
-RUTHERFORD_SC_CROSS_SECTION                   # use Rutherford scattering viscosity cross section
-MOLLER_SC_CROSS_SECTION                       # use Moller scattering viscosity cross section
-SIGMA_M_0_TI_DEPENDENT=24000.0                # sigma_m0, unit: cm^2/g, facter in Rutherford and Moller scattering viscosity cross section
-W_SC_TI_DEPENDENT_CROSS_SECTION=1             # w, unit: km/s, facter in Rutherford and Moller scattering viscosity cross section
+#RUTHERFORD_SC_CROSS_SECTION                   # use Rutherford scattering viscosity cross section(velocity dependent)
+#MOLLER_SC_CROSS_SECTION                       # use Moller scattering viscosity cross section(velocity dependent)
+#SIGMA_M_0_TI_DEPENDENT=24000.0                # sigma_m0, unit: cm^2/g, facter in Rutherford and Moller scattering viscosity cross section
+#W_SC_TI_DEPENDENT_CROSS_SECTION=1             # w, unit: km/s, facter in Rutherford and Moller scattering viscosity cross section
 ALLOW_MULTI_SCATTER                           # allow multi-scattering happens
 TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing multi-scattering happening
 
 #--------------------------------------- dt related
 #UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
-UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger
-UPDATE_DT_MINIMUM_BOUND_RANGE=0.05            # set minimum dt = inital SL * UPDATE_DT_MINIMUM_BOUND_RANGE when updating dt
-UPDATE_DT_USE_MINIMUM                         # use minimum FSL*UPDATE_DT_INCREASE_FACTOR to update dt
+#UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger
+#UPDATE_DT_MINIMUM_BOUND_RANGE=0.05            # set minimum dt = inital SL * UPDATE_DT_MINIMUM_BOUND_RANGE when updating dt
+#UPDATE_DT_USE_MINIMUM                         # use minimum FSL*UPDATE_DT_INCREASE_FACTOR to update dt
 
 #--------------------------------------- TreePM Options
 
