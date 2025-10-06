@@ -1526,7 +1526,7 @@ double gwalk::sigmaViscosityCroSecMoller(double vr, double sigma_m0, double w_cs
     return pref * bracket; // cm^2 g^-1
 }
 
-double gwalk::sigmaTiDepdentCroSec(double vr, double sigma_m0, double w_cs, bool useRutherfordSCTIDependCroSec) {
+double gwalk::sigmaVelDepdentCroSec(double vr, double sigma_m0, double w_cs, bool useRutherfordSCTIDependCroSec) {
     if (useRutherfordSCTIDependCroSec) {
         return sigmaViscosityCroSecRutherford(vr, sigma_m0, w_cs);
     } else {
@@ -2073,7 +2073,7 @@ void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &ve
 void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                       bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
-                                      double fixed_sigma_m, bool useTimeDependentCrossSection, double sigma_m0,
+                                      double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
                                       double w_cs, bool useRutherfordSCTIDependCroSec) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
@@ -2179,10 +2179,10 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         if (vr > maxVr) maxVr = vr;
 
         double sigma_m_tot;     // unit: cm^{2} * g^{-1}
-        if (useTimeDependentCrossSection) {
+        if (useVelDependentCrossSection) {
             // from eq. A1 in https://arxiv.org/abs/2306.01830
             // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
-            sigma_m_tot = sigmaTiDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
+            sigma_m_tot = sigmaVelDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
         } else {
             sigma_m_tot = fixed_sigma_m;    // fixed cross section
         }
@@ -3821,12 +3821,12 @@ void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool
 }
 
 void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter,
-                                              double &tolerateMultiScFac, bool &useTimeDependentCrossSection,
+                                              double &tolerateMultiScFac, bool &useVelDependentCrossSection,
                                               double &sigma_m0, double &w_cs, bool &useRutherfordSCTIDependCroSec,
                                               bool &useMollerSCTIDependCroSec) {
 #ifndef FIXED_SIGMA_M_SIDM
 
-    useTimeDependentCrossSection = true;
+    useVelDependentCrossSection = true;
 
     #if defined(SIGMA_M_0_TI_DEPENDENT) && defined(W_SC_TI_DEPENDENT_CROSS_SECTION)
         sigma_m0 = SIGMA_M_0_TI_DEPENDENT;
@@ -3852,7 +3852,7 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
     #endif
 
 #else
-    useTimeDependentCrossSection = false;
+    useVelDependentCrossSection = false;
     fixed_sigma_m = FIXED_SIGMA_M_SIDM;
 #endif
 
@@ -3913,7 +3913,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool useProbConstraint = false;
     double MaxProbConstraint = 1;
 
-    bool useTimeDependentCrossSection;               /* use time-dependent cross section */
+    bool useVelDependentCrossSection;               /* use velocity-dependent cross section */
     double sigma_m0, w_cs;                           /* factors for time-dependent cross section */
     bool useRutherfordSCTIDependCroSec;              /* use Rutherford scattering to get time-dependent cross section */
     bool useMollerSCTIDependCroSec;                  /* use Moller scattering to get time-dependent cross section */
@@ -3928,18 +3928,18 @@ void gwalk::grav_tree_sidm(int &totscat) {
                       lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
                       less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
     initParams4CrossSectionAndMultiSc(fixed_sigma_m, allowMultiScatter, tolerateMultiScFac,
-                                      useTimeDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
+                                      useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
                                       useMollerSCTIDependCroSec);
     if (allowMultiScatter) {
         if (!All.printSIDMParam1) {
             D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g\n", useActivePtl,
                           fixed_sigma_m, allowMultiScatter, tolerateMultiScFac);
-            if (useTimeDependentCrossSection) {
-                D->mpi_printf("SIDM parameters-1-sc: useTiDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
-                              useTimeDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
+            if (useVelDependentCrossSection) {
+                D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
+                              useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
                               useMollerSCTIDependCroSec);
             } else {
-                D->mpi_printf("SIDM parameters-1-sc: useTiDepCroSec=%d sigma/m=%g\n", useTimeDependentCrossSection,
+                D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma/m=%g\n", useVelDependentCrossSection,
                               fixed_sigma_m);
             }
             All.printSIDMParam1 = true;
@@ -3948,12 +3948,12 @@ void gwalk::grav_tree_sidm(int &totscat) {
         if (!All.printSIDMParam1) {
             D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d\n", useActivePtl,
                           fixed_sigma_m, allowMultiScatter);
-            if (useTimeDependentCrossSection) {
-                D->mpi_printf("SIDM parameters-1-sc: useTiDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
-                              useTimeDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
+            if (useVelDependentCrossSection) {
+                D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
+                              useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
                               useMollerSCTIDependCroSec);
             } else {
-                D->mpi_printf("SIDM parameters-1-sc: useTiDepCroSec=%d sigma/m=%g\n", useTimeDependentCrossSection,
+                D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma/m=%g\n", useVelDependentCrossSection,
                               fixed_sigma_m);
             }
             All.printSIDMParam1 = true;
@@ -4151,7 +4151,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                     if (bulletWithFetchedNgbsMap.find(bulletID) == bulletWithFetchedNgbsMap.end()) {
                         sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint,
                                                   MaxProbConstraint, DesNumNgbSIDM, fixed_sigma_m,
-                                                  useTimeDependentCrossSection, sigma_m0, w_cs,
+                                                  useVelDependentCrossSection, sigma_m0, w_cs,
                                                   useRutherfordSCTIDependCroSec);
                     }
                 }
@@ -4193,7 +4193,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
             int ptype = get_pinfo(bulletIDToIdxMap[bulletID], pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav,
                                   totNumAdpFSLGrav, totNumFSLGrav);
             sidm_scat_modified_vogels(pdat, ngbs, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM,
-                                      fixed_sigma_m, useTimeDependentCrossSection, sigma_m0, w_cs,
+                                      fixed_sigma_m, useVelDependentCrossSection, sigma_m0, w_cs,
                                       useRutherfordSCTIDependCroSec);
         }
 

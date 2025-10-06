@@ -105,10 +105,10 @@ W_SC_TI_DEPENDENT_CROSS_SECTION (km s^-1)
     Velocity scale w for the velocity-dependent models.
 
 ALLOW_MULTI_SCATTER
-    Permit multiple scatterings within a step. (Typically on.)
+    Permit multiple scatterings within a step. (Recommended on.)
 
 TOLERATE_MULTI_SC_FAC
-    Tolerance factor controlling how permissive multi-scattering is.
+    Tolerance factor controlling how permissive multi-scattering is. If one wants no multi-scattering, just set this 0.
 
 -----------------------------------------------------------------------
 5) OPTIONAL TIMESTEP (dt) COUPLING — USUALLY DISABLED
