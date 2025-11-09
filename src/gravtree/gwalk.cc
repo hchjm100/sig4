@@ -2160,20 +2160,21 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
 
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
-    double totProb = 0.0, maxVr = 0, partialConstraint = 0;
+    double totProb = 0.0, maxVr = 0, partialConstraint = 0, totProb4ScatPartner = 0;
+    ngbdata_sidm_grav *scatter_partner_dat = nullptr;
     for (const auto &cand: vecNgbNew) {
-        ngbdata_sidm_grav *target_dat = cand.data;
+        ngbdata_sidm_grav *target_event_dat = cand.data;
 
         double posdiff[3];
         /* converts the integer distance to double point */
-        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
+        Tp->nearest_image_intpos_to_pos(target_event_dat->IntPos, pdat.intpos, posdiff);
         double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
         double dr = std::sqrt(dr2);
 
         double veldiff[3];
-        veldiff[0] = bulletVel[0] - target_dat->Vel[0];
-        veldiff[1] = bulletVel[1] - target_dat->Vel[1];
-        veldiff[2] = bulletVel[2] - target_dat->Vel[2];
+        veldiff[0] = bulletVel[0] - target_event_dat->Vel[0];
+        veldiff[1] = bulletVel[1] - target_event_dat->Vel[1];
+        veldiff[2] = bulletVel[2] - target_event_dat->Vel[2];
         double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
         double vr = std::sqrt(vr2);
         if (vr > maxVr) maxVr = vr;
@@ -2203,6 +2204,13 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         Probij = Probij * curWij;
 //        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         totProb += Probij / 2.0;
+        if (!scatter_partner_dat) {
+            totProb4ScatPartner += Probij;
+            if (totProb4ScatPartner >= randgsl) {
+                scatter_partner_dat = target_event_dat;
+            }
+        }
+
         partialConstraint += (curWij * dt_sidm);
         // As soon as the cumulative probability exceeds the random number, choose this neighbor.
         if (totProb > randgsl) {
@@ -2212,7 +2220,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
             if (useProbConstraint) {
                 if (probConstraint >= MaxProbConstraint) break;
             }
-            if (target_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
+            if (scatter_partner_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
                 MyIDType particleID;
                 if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
                     particle_data *bullet_dat = &Tp->P[pdat.bullet];
@@ -2223,7 +2231,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                     Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
                 }
 
-                MyIDType partnerID = target_dat->partnerID;
+                MyIDType partnerID = scatter_partner_dat->partnerID;
                 auto it = scatterMemo.find(particleID);
                 if (it == scatterMemo.end()) {
                     Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
@@ -2249,15 +2257,15 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 /* ----  partner side  ---- */
                 rec.setPartnerData = true;
                 partnerScatterData &partner = rec.partnerScaData;
-                std::copy_n(target_dat->IntPos, 3, partner.partnerPos);
-                std::copy_n(target_dat->Vel, 3, partner.partnerVel);
-                partner.p_type = target_dat->p_type;
-                partner.foreigntask = target_dat->foreigntask;
-                partner.shmrank = target_dat->shmrank;
-                partner.handle = target_dat->handle;
-                partner.p = target_dat->p;
-                partner.ghost_rank = target_dat->ghost_rank;
-            } else if (target_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+                std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
+                std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
+                partner.p_type = scatter_partner_dat->p_type;
+                partner.foreigntask = scatter_partner_dat->foreigntask;
+                partner.shmrank = scatter_partner_dat->shmrank;
+                partner.handle = scatter_partner_dat->handle;
+                partner.p = scatter_partner_dat->p;
+                partner.ghost_rank = scatter_partner_dat->ghost_rank;
+            } else if (scatter_partner_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
                 MyIDType particleID;
                 if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
                     particle_data *bullet_dat = &Tp->P[pdat.bullet];
@@ -2268,8 +2276,8 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                     Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
                 }
 
-                int shmrank = target_dat->shmrank;
-                int p = target_dat->p;
+                int shmrank = scatter_partner_dat->shmrank;
+                int p = scatter_partner_dat->p;
                 particle_data *partnerP = get_Pp(p, shmrank);
                 MyIDType partnerID = partnerP->ID.get();
                 auto it = scatterMemo.find(particleID);
@@ -2297,17 +2305,17 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 /* ----  partner side  ---- */
                 rec.setPartnerData = true;
                 partnerScatterData &partner = rec.partnerScaData;
-                std::copy_n(target_dat->IntPos, 3, partner.partnerPos);
-                std::copy_n(target_dat->Vel, 3, partner.partnerVel);
-                partner.p_type = target_dat->p_type;
-                partner.foreigntask = target_dat->foreigntask;
-                partner.shmrank = target_dat->shmrank;
-                partner.handle = target_dat->handle;
-                partner.p = target_dat->p;
-            } else if (target_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
+                std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
+                std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
+                partner.p_type = scatter_partner_dat->p_type;
+                partner.foreigntask = scatter_partner_dat->foreigntask;
+                partner.shmrank = scatter_partner_dat->shmrank;
+                partner.handle = scatter_partner_dat->handle;
+                partner.p = scatter_partner_dat->p;
+            } else if (scatter_partner_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
                 Terminate("--- SIDM-ALART: has treepoint particle for ngb particle, not expected\n");
             } else {
-                Terminate("--- SIDM-CHECK-SC: illegal parType for target_dat: %d", target_dat->p_type);
+                Terminate("--- SIDM-CHECK-SC: illegal parType for target_dat: %d", scatter_partner_dat->p_type);
             }
             break;
         }
