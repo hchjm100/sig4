@@ -2939,7 +2939,7 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                 double desnumngbdev = MaxNumNgbDeviationSIDM;
 
                 double hfac = 1;
-                for (int i = 0; i < NUMDIMS; i++) {
+                for (int dim_i = 0; dim_i < NUMDIMS; dim_i++) {
                     hfac *= P[target].Hsml;
                 }
 
