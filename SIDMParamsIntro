@@ -39,6 +39,9 @@ MAX_NUM_NGB_DEVIATION_SIDM
     Allowed deviation around NGB_NUM_SC. The realized target lies in
     [NGB_NUM_SC − MAX_NUM_NGB_DEVIATION_SIDM , NGB_NUM_SC + MAX_NUM_NGB_DEVIATION_SIDM].
 
+MAX_DETERMINE_NGB_NUM
+    The number of neighbors for determining if it's a scattering event using in scattering algorithm.
+
 -----------------------------------------------------------------------
 3) ADAPTIVE FORCE-SOFTENING LENGTH (FSL) FOR GRAVITY
 
