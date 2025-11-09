@@ -10,13 +10,6 @@ Call Stack (most recent call first):
   CMakeLists.txt:2 (project)
 
 
--- Could NOT find MPI_C (missing: MPI_C_WORKS) 
-CMake Error at /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.0/Modules/FindPackageHandleStandardArgs.cmake:227 (message):
-  Could NOT find MPI (missing: MPI_C_FOUND C)
-Call Stack (most recent call first):
-  /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.0/Modules/FindPackageHandleStandardArgs.cmake:591 (_FPHSA_FAILURE_MESSAGE)
-  /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.0/Modules/FindMPI.cmake:1845 (find_package_handle_standard_args)
-  CMakeLists.txt:7 (find_package)
-
-
--- Configuring incomplete, errors occurred!
+-- Configuring done (21.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug
