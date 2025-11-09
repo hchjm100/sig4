@@ -2074,7 +2074,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                       bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
                                       double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
-                                      double w_cs, bool useRutherfordSCTIDependCroSec) {
+                                      double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -2089,7 +2089,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
     integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
     if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
 
-    const int MAXNGBS = 38;  // maximum number of neighbors
+    const int MAXNGBS = maxDetermineNgbNum;  // maximum number of neighbors
     // Use a priority queue (max-heap) to keep track of the best candidates
     std::priority_queue<Candidate, std::vector<Candidate>, CandidateComparator> candidateQueue;
     for (int n = 0; n < exptScaNgbNum; n++) {
@@ -3831,7 +3831,7 @@ void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool
 void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter,
                                               double &tolerateMultiScFac, bool &useVelDependentCrossSection,
                                               double &sigma_m0, double &w_cs, bool &useRutherfordSCTIDependCroSec,
-                                              bool &useMollerSCTIDependCroSec) {
+                                              bool &useMollerSCTIDependCroSec, int &maxDetermineNgbNum) {
 #ifndef FIXED_SIGMA_M_SIDM
 
     useVelDependentCrossSection = true;
@@ -3875,6 +3875,12 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
 #else
     allowMultiScatter = false;
 #endif
+
+#ifndef MAX_DETERMINE_NGB_NUM
+    Terminate("SIDM-SC-PARAMS: MAX_DETERMINE_NGB_NUM is not defined");
+#else
+    maxDetermineNgbNum = MAX_DETERMINE_NGB_NUM;
+#endif
 }
 
 void gwalk::grav_tree_sidm(int &totscat) {
@@ -3899,9 +3905,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
     bool useAdpSmLSIDM;                      /* use adaptive smoothing length when considering the kernel of scattering */
     bool useActivePtlNgbFind;                /* use active particle for calculating the adaptive smoothing length for scattering */
     double DesNumNgbSIDM;                      /* the maximum expectation number of neighbors for scattering calculation */
-    // make sure avg. number of ngb > 38
-    double NgbNumGtr38;                         /* number of neighbors for each bullet */
+    double NgbNumGtr38;                         /* number of neighbors for each bullet, make sure avg. number of ngb > maxDetermineNgbNum*/
     double MaxNumNgbDeviationSIDM;               /* the deviation number of neighbors for calculating adaptive smoothing length */
+
+    int maxDetermineNgbNum;                     /* the number of neighbors for determining if it's a scattering event */
 
     bool calFSLByUpdateNum;                  /* use adaptive force softening length(FSL) for gravity */
     bool useActFSLFind;                     /* use active particle for calculating adaptive FSL */
@@ -3937,11 +3944,11 @@ void gwalk::grav_tree_sidm(int &totscat) {
                       less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
     initParams4CrossSectionAndMultiSc(fixed_sigma_m, allowMultiScatter, tolerateMultiScFac,
                                       useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
-                                      useMollerSCTIDependCroSec);
+                                      useMollerSCTIDependCroSec, maxDetermineNgbNum);
     if (allowMultiScatter) {
         if (!All.printSIDMParam1) {
-            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g\n", useActivePtl,
-                          fixed_sigma_m, allowMultiScatter, tolerateMultiScFac);
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g maxDetermineNgbNum=%d\n", useActivePtl,
+                          fixed_sigma_m, allowMultiScatter, tolerateMultiScFac, maxDetermineNgbNum);
             if (useVelDependentCrossSection) {
                 D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
                               useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
@@ -3954,8 +3961,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
         }
     } else {
         if (!All.printSIDMParam1) {
-            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d\n", useActivePtl,
-                          fixed_sigma_m, allowMultiScatter);
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d maxDetermineNgbNum=%d\n", useActivePtl,
+                          fixed_sigma_m, allowMultiScatter, maxDetermineNgbNum);
             if (useVelDependentCrossSection) {
                 D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
                               useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
@@ -4160,7 +4167,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                         sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint,
                                                   MaxProbConstraint, DesNumNgbSIDM, fixed_sigma_m,
                                                   useVelDependentCrossSection, sigma_m0, w_cs,
-                                                  useRutherfordSCTIDependCroSec);
+                                                  useRutherfordSCTIDependCroSec, maxDetermineNgbNum);
                     }
                 }
             }
@@ -4202,7 +4209,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                                   totNumAdpFSLGrav, totNumFSLGrav);
             sidm_scat_modified_vogels(pdat, ngbs, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM,
                                       fixed_sigma_m, useVelDependentCrossSection, sigma_m0, w_cs,
-                                      useRutherfordSCTIDependCroSec);
+                                      useRutherfordSCTIDependCroSec, maxDetermineNgbNum);
         }
 
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,

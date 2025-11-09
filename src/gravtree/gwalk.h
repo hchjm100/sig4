@@ -45,7 +45,8 @@ class gwalk : public gravtree<simparticles>
                          int &skipNumTiStepBegin);
   void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac,
                                          bool &useVelDependentCrossSection, double &sigma_m0, double &w_cs,
-                                         bool &useRutherfordSCTIDependCroSec, bool &useMollerSCTIDependCroSec);
+                                         bool &useRutherfordSCTIDependCroSec, bool &useMollerSCTIDependCroSec,
+                                         int &maxDetermineNgbNum);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount,
                             bool useActivePtl);
@@ -600,7 +601,7 @@ class gwalk : public gravtree<simparticles>
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                    bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
                                    double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
-                                   double w_cs, bool useRutherfordSCTIDependCroSec);
+                                   double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,

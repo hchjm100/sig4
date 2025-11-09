@@ -45,6 +45,7 @@ ACTIVE_PTL_NGB_FIND_SIDM                      # use active particle for calculat
 EXPECT_NUM_NGB_SIDM=120                       # the maximum expectation number of neighbors for scattering calculation
 NGB_NUM_SC=80                                 # number of neighbors for each bullet = NGB_NUM_SC * factor, one can find average number of neighbors in output file
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
+MAX_DETERMINE_NGB_NUM=38                      # the number of neighbors for determining if it's a scattering event
 
 #ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for calculating gravity
 #FSL_UPDATE_NUM                                # calculate FSL for gravity
