@@ -42,6 +42,10 @@ MAX_NUM_NGB_DEVIATION_SIDM
 MAX_DETERMINE_NGB_NUM
     The number of neighbors for determining if it's a scattering event using in scattering algorithm.
 
+POS4SC_NGB_FAC
+    The factor for illustrating the distance from the bullet particle, i.e. the distance is closer when POS4SC_NGB_FAC
+    is smaller, and vice versa.
+
 -----------------------------------------------------------------------
 3) ADAPTIVE FORCE-SOFTENING LENGTH (FSL) FOR GRAVITY
 
@@ -54,8 +58,8 @@ FSL_UPDATE_NUM
 ACT_FSL_Find
     If on, compute adaptive FSL using only active particles (typically off).
 
-ESTIMATE_FSL
-    If on, update FSL using an empirical estimator; if off, use the analytic equation. (Default: on)
+ADAPTIVE_FSL
+    If on, update force-softening length using an adaptive estimator; if off, use the analytic equation. (Default: on)
     Estimation is usually preferred for evolving halos, as the equation is only a rough guide
     to the FSL range.
 

@@ -46,11 +46,12 @@ EXPECT_NUM_NGB_SIDM=120                       # the maximum expectation number o
 NGB_NUM_SC=80                                 # number of neighbors for each bullet = NGB_NUM_SC * factor, one can find average number of neighbors in output file
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
 MAX_DETERMINE_NGB_NUM=38                      # the number of neighbors for determining if it's a scattering event
+POS4SC_NGB_FAC=1                              # factor for illustrating the distance from the bullet particle
 
 #ADP_FSL_GRAV                                  # use adaptive force softening length(FSL) for calculating gravity
 #FSL_UPDATE_NUM                                # calculate FSL for gravity
 #ACT_FSL_Find                                  # use active particle for calculating adaptive FSL
-#ESTIMATE_FSL                                  # use estimated updating FSL, otherwise use equation to calculate FSL
+#ADAPTIVE_FSL                                  # use adaptive softening method, otherwise use equation to calculate softening length
 #NBINS_RS=80                                   # number of bins for calculating scale radius when using equation to update FSL
 #UPDATE_FSL_INTERVAL_SIDM=400                  # update FSL every interval timesteps
 #LOWER_THRESHOLD_UPDATE_EXPO_FACTOR=0.999      # lower threshold on the relative energy change that triggers down-adjustments of the exponential factor
