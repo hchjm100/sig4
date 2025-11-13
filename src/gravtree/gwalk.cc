@@ -2074,7 +2074,8 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                       bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
                                       double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
-                                      double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum) {
+                                      double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum,
+                                      double pos4scNgbFac) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -2205,7 +2206,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
 //        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
         totProb += Probij / 2.0;
         if (!scatter_partner_dat) {
-            totProb4ScatPartner += Probij;
+            totProb4ScatPartner += Probij / pos4scNgbFac;
             if (totProb4ScatPartner >= randgsl) {
                 scatter_partner_dat = target_event_dat;
             }
@@ -3266,7 +3267,7 @@ void gwalk::calFSLByEneDiffSIDM(int updateFSLIntervalSIDM, double lowerThreshold
     }
 }
 
-void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
+void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useAdaptiveFSL,
                        double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                        double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
                        double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin, int nbins4rs) {
@@ -3431,7 +3432,7 @@ void gwalk::calFSLSIDM(int *list, int ntarget, bool useActFSLFind, int updateFSL
                     All.NFailedCalSFSIDM, c, rs, R200, globNum);
         }
 
-        if (useEstimateFSL) {
+        if (useAdaptiveFSL) {
             if (glob_couNumR > 0) {
                 if (prevCoutRis > 0) {
                     if (std::abs(curPE) > std::abs(curKE)
@@ -3756,7 +3757,7 @@ void gwalk::initParams4AdpSMLSIDM(bool &useAdpSmLSIDM, bool &useActivePtlNgbFind
 #endif
 }
 
-void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useEstimateFSL, int &nbins4rs,
+void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useAdaptiveFSL, int &nbins4rs,
                               int &updateFSLIntervalSIDM, double &lowerThresholdUpdateExpoFactor,
                               double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
                               double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
@@ -3770,10 +3771,10 @@ void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool
     useActFSLFind = false;
     #endif
 
-    #ifdef ESTIMATE_FSL
-    useEstimateFSL = true;
+    #ifdef ADAPTIVE_FSL
+    useAdaptiveFSL = true;
     #else
-    useEstimateFSL = false;
+    useAdaptiveFSL = false;
     #endif
 
     #ifndef NBINS_RS
@@ -3831,7 +3832,8 @@ void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool
 void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter,
                                               double &tolerateMultiScFac, bool &useVelDependentCrossSection,
                                               double &sigma_m0, double &w_cs, bool &useRutherfordSCTIDependCroSec,
-                                              bool &useMollerSCTIDependCroSec, int &maxDetermineNgbNum) {
+                                              bool &useMollerSCTIDependCroSec, int &maxDetermineNgbNum,
+                                              double &pos4scNgbFac) {
 #ifndef FIXED_SIGMA_M_SIDM
 
     useVelDependentCrossSection = true;
@@ -3881,6 +3883,12 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
 #else
     maxDetermineNgbNum = MAX_DETERMINE_NGB_NUM;
 #endif
+
+#ifndef POS4SC_NGB_FAC
+    Terminate("SIDM-SC-PARAMS: POS4SC_NGB_FAC is not defined");
+#else
+    pos4scNgbFac = POS4SC_NGB_FAC;
+#endif
 }
 
 void gwalk::grav_tree_sidm(int &totscat) {
@@ -3909,10 +3917,11 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double MaxNumNgbDeviationSIDM;               /* the deviation number of neighbors for calculating adaptive smoothing length */
 
     int maxDetermineNgbNum;                     /* the number of neighbors for determining if it's a scattering event */
+    double pos4scNgbFac;                        /* factor for illustrating the distance from the bullet particle */
 
     bool calFSLByUpdateNum;                  /* use adaptive force softening length(FSL) for gravity */
     bool useActFSLFind;                     /* use active particle for calculating adaptive FSL */
-    bool useEstimateFSL;                     /* use estimated updating FSL, otherwise use equation to calculate FSL */
+    bool useAdaptiveFSL;                     /* use adaptive softening method, otherwise use equation to calculate softening length */
     int nbins4rs;                              /* number of bins for calculating scale radius when using equation to update FSL */
     int updateFSLIntervalSIDM;                /* update FSL every interval timesteps */
     double lowerThresholdUpdateExpoFactor;  /* lower threshold for updating exponential factor expoFacFSL in updating FSL */
@@ -3939,16 +3948,16 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     initParams4ActPtlSIDM(useActivePtl);
     initParams4AdpSMLSIDM(useAdpSmLSIDM, useActivePtlNgbFind, DesNumNgbSIDM, NgbNumGtr38, MaxNumNgbDeviationSIDM);
-    initParams4AdpFSL(calFSLByUpdateNum, useActFSLFind, useEstimateFSL, nbins4rs, updateFSLIntervalSIDM,
+    initParams4AdpFSL(calFSLByUpdateNum, useActFSLFind, useAdaptiveFSL, nbins4rs, updateFSLIntervalSIDM,
                       lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
                       less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
     initParams4CrossSectionAndMultiSc(fixed_sigma_m, allowMultiScatter, tolerateMultiScFac,
                                       useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
-                                      useMollerSCTIDependCroSec, maxDetermineNgbNum);
+                                      useMollerSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac);
     if (allowMultiScatter) {
         if (!All.printSIDMParam1) {
-            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g maxDetermineNgbNum=%d\n", useActivePtl,
-                          fixed_sigma_m, allowMultiScatter, tolerateMultiScFac, maxDetermineNgbNum);
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g maxDetermineNgbNum=%d pos4scNgbFac=%g\n", useActivePtl,
+                          fixed_sigma_m, allowMultiScatter, tolerateMultiScFac, maxDetermineNgbNum, pos4scNgbFac);
             if (useVelDependentCrossSection) {
                 D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
                               useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
@@ -3961,8 +3970,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
         }
     } else {
         if (!All.printSIDMParam1) {
-            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d maxDetermineNgbNum=%d\n", useActivePtl,
-                          fixed_sigma_m, allowMultiScatter, maxDetermineNgbNum);
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d maxDetermineNgbNum=%d pos4scNgbFac=%g\n", useActivePtl,
+                          fixed_sigma_m, allowMultiScatter, maxDetermineNgbNum, pos4scNgbFac);
             if (useVelDependentCrossSection) {
                 D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
                               useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
@@ -3997,8 +4006,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     if(calFSLByUpdateNum) {
         if (!All.printSIDMParam3) {
             D->mpi_printf(
-                    "SIDM parameters-3: calFSLByUpdateNum=%d useActFSLFind=%d useEstimateFSL=%d nbins4rs=%d updateFSLIntervalSIDM=%d lowerThresholdUpdateExpoFactor=%g upperThresholdUpdateExpoFactor=%g intervalUpdateExpoFactor=%g less1timesInterval4EneDiffFactor=%g greater1timesInterval4EneDiffFactor=%g skipNumTiStepBegin=%d\n",
-                    calFSLByUpdateNum, useActFSLFind, useEstimateFSL, nbins4rs, updateFSLIntervalSIDM,
+                    "SIDM parameters-3: calFSLByUpdateNum=%d useActFSLFind=%d useAdaptiveFSL=%d nbins4rs=%d updateFSLIntervalSIDM=%d lowerThresholdUpdateExpoFactor=%g upperThresholdUpdateExpoFactor=%g intervalUpdateExpoFactor=%g less1timesInterval4EneDiffFactor=%g greater1timesInterval4EneDiffFactor=%g skipNumTiStepBegin=%d\n",
+                    calFSLByUpdateNum, useActFSLFind, useAdaptiveFSL, nbins4rs, updateFSLIntervalSIDM,
                     lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
                     less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
             D->mpi_printf("SIDM parameters-FSL: RadiusCount=%g ExpoFacFSLSIDM=%g\n", All.RadiusCount,
@@ -4016,7 +4025,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                                 less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor);
         } else {
             calFSLSIDM(Tp->TimeBinsGravity.ActiveParticleList, Tp->TimeBinsGravity.NActiveParticles, useActFSLFind,
-                       updateFSLIntervalSIDM, useEstimateFSL, lowerThresholdUpdateExpoFactor,
+                       updateFSLIntervalSIDM, useAdaptiveFSL, lowerThresholdUpdateExpoFactor,
                        upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor, less1timesInterval4EneDiffFactor,
                        greater1timesInterval4EneDiffFactor, skipNumTiStepBegin, nbins4rs);
         }
@@ -4167,7 +4176,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                         sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint,
                                                   MaxProbConstraint, DesNumNgbSIDM, fixed_sigma_m,
                                                   useVelDependentCrossSection, sigma_m0, w_cs,
-                                                  useRutherfordSCTIDependCroSec, maxDetermineNgbNum);
+                                                  useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac);
                     }
                 }
             }
@@ -4209,7 +4218,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
                                   totNumAdpFSLGrav, totNumFSLGrav);
             sidm_scat_modified_vogels(pdat, ngbs, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM,
                                       fixed_sigma_m, useVelDependentCrossSection, sigma_m0, w_cs,
-                                      useRutherfordSCTIDependCroSec, maxDetermineNgbNum);
+                                      useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac);
         }
 
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,

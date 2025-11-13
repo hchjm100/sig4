@@ -38,7 +38,7 @@ class gwalk : public gravtree<simparticles>
   void initParams4ActPtlSIDM(bool &useActivePtl);
   void initParams4AdpSMLSIDM(bool &useAdpSmLSIDM, bool &useActivePtlNgbFind, double &DesNumNgbSIDM, double &NgbNumGtr38,
                              double &MaxNumNgbDeviationSIDM);
-  void initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useEstimateFSL, int &nbins4rs,
+  void initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useAdaptiveFSL, int &nbins4rs,
                          int &updateFSLIntervalSIDM, double &lowerThresholdUpdateExpoFactor,
                          double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
                          double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
@@ -46,14 +46,14 @@ class gwalk : public gravtree<simparticles>
   void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac,
                                          bool &useVelDependentCrossSection, double &sigma_m0, double &w_cs,
                                          bool &useRutherfordSCTIDependCroSec, bool &useMollerSCTIDependCroSec,
-                                         int &maxDetermineNgbNum);
+                                         int &maxDetermineNgbNum, double &pos4scNgbFac);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount,
                             bool useActivePtl);
   void get_rand_list(int *randList, int tot);
   void check_rand_list(int *randList, int tot);
   void calSmlSIDM(int *targetlist, int ntarget, double DesNumNgbSIDM, double MaxNumNgbDeviationSIDM, bool useActivePtl);
-  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useEstimateFSL,
+  void calFSLSIDM(int *targetlist, int ntarget, bool useActFSLFind, int updateFSLIntervalSIDM, bool useAdaptiveFSL,
                   double lowerThresholdUpdateExpoFactor, double upperThresholdUpdateExpoFactor,
                   double intervalUpdateExpoFactor, double less1timesInterval4EneDiffFactor,
                   double greater1timesInterval4EneDiffFactor, int skipNumTiStepBegin, int nbins4rs);
@@ -601,7 +601,8 @@ class gwalk : public gravtree<simparticles>
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                                    bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
                                    double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
-                                   double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum);
+                                   double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum,
+                                   double pos4scNgbFac);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
