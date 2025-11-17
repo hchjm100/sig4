@@ -43,17 +43,17 @@ MAX_DETERMINE_NGB_NUM
     The number of neighbors for determining if it's a scattering event using in scattering algorithm.
 
 POS4SC_NGB_FAC
-    The factor for illustrating the distance from the bullet particle, i.e. the distance is closer when POS4SC_NGB_FAC
-    is smaller, and vice versa.
+    The factor for illustrating the distance between scattering neighbor and the bullet particle, i.e. the distance is
+    closer when POS4SC_NGB_FAC is smaller, and vice versa.
 
 -----------------------------------------------------------------------
 3) ADAPTIVE FORCE-SOFTENING LENGTH (FSL) FOR GRAVITY
 
 ADP_FSL_GRAV
-    Apply adaptive force-softening length (FSL) to gravity.
+    Apply adaptive softening method to gravity.
 
 FSL_UPDATE_NUM
-    Enable or disable updating the adaptive FSL.
+    Enable or disable updating the adaptive force-softening length (FSL).
 
 ACT_FSL_Find
     If on, compute adaptive FSL using only active particles (typically off).

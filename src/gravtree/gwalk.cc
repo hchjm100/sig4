@@ -2985,32 +2985,32 @@ void gwalk::calSmlSIDM(int *list, int ntarget, double DesNumNgbSIDM, double MaxN
                         if (Right[target] == 0 && Left[target] == 0)
                             Terminate("SIDM-SML: Right[i] == 0 && Left[i] == 0 P[i].Hsml=%g\n", P[target].Hsml);
 
-                        if (Right[target] == 0 && Left[target] > 0) {
-                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb) {
-                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
-                                                 P[target].DhsmlDensityFactor;
+                        // if (Right[target] == 0 && Left[target] > 0) {
+                        //     if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb) {
+                        //         double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
+                        //                          P[target].DhsmlDensityFactor;
+                        //
+                        //         if (fac < 1.26)
+                        //             P[target].Hsml *= fac;
+                        //         else
+                        //             P[target].Hsml *= 1.26;
+                        //     } else
+                        //         P[target].Hsml *= 1.26;
+                        // }
 
-                                if (fac < 1.26)
-                                    P[target].Hsml *= fac;
-                                else
-                                    P[target].Hsml *= 1.26;
-                            } else
-                                P[target].Hsml *= 1.26;
-                        }
-
-                        if (Right[target] > 0 && Left[target] == 0) {
-                            if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb &&
-                                iter < 4) {
-                                double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
-                                                 P[target].DhsmlDensityFactor;
-
-                                if (fac > 1 / 1.26)
-                                    P[target].Hsml *= fac;
-                                else
-                                    P[target].Hsml /= 1.26;
-                            } else
-                                P[target].Hsml /= 1.26;
-                        }
+                        // if (Right[target] > 0 && Left[target] == 0) {
+                        //     if (Tp->P[target].getType() == 1 && fabs(P[target].NumNgb - desnumngb) < 0.5 * desnumngb &&
+                        //         iter < 4) {
+                        //         double fac = 1 - (P[target].NumNgb - desnumngb) / (NUMDIMS * P[target].NumNgb) *
+                        //                          P[target].DhsmlDensityFactor;
+                        //
+                        //         if (fac > 1 / 1.26)
+                        //             P[target].Hsml *= fac;
+                        //         else
+                        //             P[target].Hsml /= 1.26;
+                        //     } else
+                        //         P[target].Hsml /= 1.26;
+                        // }
                     }
                     P[target].hasHsml = true;
                     if (All.NumCurrentTiStep >= 2) {
