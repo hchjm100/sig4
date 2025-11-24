@@ -3768,19 +3768,13 @@ void gwalk::initParams4AdpSMLSIDM(bool &useAdpSmLSIDM, bool &useActivePtlNgbFind
 #endif
 }
 
-void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useAdaptiveFSL, int &nbins4rs,
+void gwalk::initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useAdaptiveFSL, int &nbins4rs,
                               int &updateFSLIntervalSIDM, double &lowerThresholdUpdateExpoFactor,
                               double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
                               double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
                               int &skipNumTiStepBegin) {
 #ifdef FSL_UPDATE_NUM
     calFSLByUpdateNum = true;
-
-    #ifdef ACT_FSL_Find
-    useActFSLFind = true;
-    #else
-    useActFSLFind = false;
-    #endif
 
     #ifdef ADAPTIVE_FSL
     useAdaptiveFSL = true;
@@ -3931,7 +3925,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double pos4scNgbFac;                        /* factor for illustrating the distance from the bullet particle */
 
     bool calFSLByUpdateNum;                  /* use adaptive force softening length(FSL) for gravity */
-    bool useActFSLFind;                     /* use active particle for calculating adaptive FSL */
+    bool useActFSLFind = false;                     /* use active particle for calculating adaptive FSL */
     bool useAdaptiveFSL;                     /* use adaptive softening method, otherwise use equation to calculate softening length */
     int nbins4rs;                              /* number of bins for calculating scale radius when using equation to update FSL */
     int updateFSLIntervalSIDM;                /* update FSL every interval timesteps */
@@ -3959,7 +3953,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     initParams4ActPtlSIDM(useActivePtl);
     initParams4AdpSMLSIDM(useAdpSmLSIDM, useActivePtlNgbFind, DesNumNgbSIDM, NgbNumGtr38, MaxNumNgbDeviationSIDM);
-    initParams4AdpFSL(calFSLByUpdateNum, useActFSLFind, useAdaptiveFSL, nbins4rs, updateFSLIntervalSIDM,
+    initParams4AdpFSL(calFSLByUpdateNum, useAdaptiveFSL, nbins4rs, updateFSLIntervalSIDM,
                       lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
                       less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
     initParams4CrossSectionAndMultiSc(fixed_sigma_m, allowMultiScatter, tolerateMultiScFac,
@@ -4017,8 +4011,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     if(calFSLByUpdateNum) {
         if (!All.printSIDMParam3) {
             D->mpi_printf(
-                    "SIDM parameters-3: calFSLByUpdateNum=%d useActFSLFind=%d useAdaptiveFSL=%d nbins4rs=%d updateFSLIntervalSIDM=%d lowerThresholdUpdateExpoFactor=%g upperThresholdUpdateExpoFactor=%g intervalUpdateExpoFactor=%g less1timesInterval4EneDiffFactor=%g greater1timesInterval4EneDiffFactor=%g skipNumTiStepBegin=%d\n",
-                    calFSLByUpdateNum, useActFSLFind, useAdaptiveFSL, nbins4rs, updateFSLIntervalSIDM,
+                    "SIDM parameters-3: calFSLByUpdateNum=%d useAdaptiveFSL=%d nbins4rs=%d updateFSLIntervalSIDM=%d lowerThresholdUpdateExpoFactor=%g upperThresholdUpdateExpoFactor=%g intervalUpdateExpoFactor=%g less1timesInterval4EneDiffFactor=%g greater1timesInterval4EneDiffFactor=%g skipNumTiStepBegin=%d\n",
+                    calFSLByUpdateNum, useAdaptiveFSL, nbins4rs, updateFSLIntervalSIDM,
                     lowerThresholdUpdateExpoFactor, upperThresholdUpdateExpoFactor, intervalUpdateExpoFactor,
                     less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
             D->mpi_printf("SIDM parameters-FSL: RadiusCount=%g ExpoFacFSLSIDM=%g\n", All.RadiusCount,
@@ -4270,8 +4264,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   glob_totDiffMtm);
     // overlap algo. no glob_totProbGrt1 yet
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par which scatter prob > 1: %lld\n", glob_totProbGrt1);
-    double glob_avgMaxSortedNgbIndex =
-        glob_sumNumMaxVrSortedNgb == 0 ? -1 : glob_sumMaxVrSortedNgbIndex / glob_sumNumMaxVrSortedNgb;
+    double glob_avgMaxSortedNgbIndex = glob_sumNumMaxVrSortedNgb == 0
+                                           ? -1.0
+                                           : static_cast<double>(glob_sumMaxVrSortedNgbIndex) / static_cast<double>(
+                                                 glob_sumNumMaxVrSortedNgb);
     D->mpi_printf("SIDM-CHECK-SCAT: tot index of max vr by sorted ngb: %lld, tot count num of max vr event: %lld, avg. index of max vr by sorted ngb: %f\n",
                   glob_sumMaxVrSortedNgbIndex, glob_sumNumMaxVrSortedNgb, glob_avgMaxSortedNgbIndex);
     double t4 = Logs.second();

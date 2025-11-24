@@ -42,15 +42,14 @@ ACTIVE_PTL_SIDM                               # use active particle for determin
 ADP_SML_SIDM                                  # use adaptive smoothing length when considering the kernel of scattering
 THREEDIMS                                     # three dimensions for calculating the adaptive smoothing length for scattering
 ACTIVE_PTL_NGB_FIND_SIDM                      # use active particle for calculating the adaptive smoothing length for scattering
-EXPECT_NUM_NGB_SIDM=120                       # the maximum expectation number of neighbors for scattering calculation
-NGB_NUM_SC=80                                 # number of neighbors for each bullet = NGB_NUM_SC * factor, one can find average number of neighbors in output file
+EXPECT_NUM_NGB_SIDM=90                       # the maximum expectation number of neighbors for scattering calculation
+NGB_NUM_SC=65                                 # number of neighbors for each bullet = NGB_NUM_SC * factor, one can find average number of neighbors in output file
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
 MAX_DETERMINE_NGB_NUM=38                      # the number of neighbors for determining if it's a scattering event
-POS4SC_NGB_FAC=1                              # factor for illustrating the distance between scattering neighbor and the bullet particle
+POS4SC_NGB_FAC=0.3                              # factor for illustrating the distance between scattering neighbor and the bullet particle
 
 #ADP_FSL_GRAV                                  # calculate gravity using adaptive softening method
 #FSL_UPDATE_NUM                                # calculate adaptive force softening length (FSL)
-#ACT_FSL_Find                                  # use active particle for calculating adaptive FSL
 #ADAPTIVE_FSL                                  # use adaptive softening method, otherwise use equation to calculate softening length
 #NBINS_RS=80                                   # number of bins for calculating scale radius when using equation to update FSL
 #UPDATE_FSL_INTERVAL_SIDM=400                  # update FSL every interval timesteps
