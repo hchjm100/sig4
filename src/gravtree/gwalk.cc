@@ -2220,6 +2220,9 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
         partialConstraint += (curWij * dt_sidm);
         // As soon as the cumulative probability exceeds the random number, choose this neighbor.
         if (totProb > randgsl) {
+            if (maxVrSortedNgbIndex == -1) {
+                Terminate("--- SIDM-CHECK-SC: illegal index for max vr ngb: %d, max vr: %f", maxVrSortedNgbIndex, maxVr);
+            }
             sumMaxVrSortedNgbIndex += maxVrSortedNgbIndex;
             sumNumMaxVrSortedNgb++;
             double probConstraint =
