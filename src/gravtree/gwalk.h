@@ -38,7 +38,7 @@ class gwalk : public gravtree<simparticles>
   void initParams4ActPtlSIDM(bool &useActivePtl);
   void initParams4AdpSMLSIDM(bool &useAdpSmLSIDM, bool &useActivePtlNgbFind, double &DesNumNgbSIDM, double &NgbNumGtr38,
                              double &MaxNumNgbDeviationSIDM);
-  void initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useActFSLFind, bool &useAdaptiveFSL, int &nbins4rs,
+  void initParams4AdpFSL(bool &calFSLByUpdateNum, bool &useAdaptiveFSL, int &nbins4rs,
                          int &updateFSLIntervalSIDM, double &lowerThresholdUpdateExpoFactor,
                          double &upperThresholdUpdateExpoFactor, double &intervalUpdateExpoFactor,
                          double &less1timesInterval4EneDiffFactor, double &greater1timesInterval4EneDiffFactor,
