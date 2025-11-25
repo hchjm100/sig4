@@ -2076,7 +2076,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                                       double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
                                       double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum,
                                       double pos4scNgbFac, long long &sumMaxVrSortedNgbIndex,
-                                      long long &sumNumMaxVrSortedNgb) {
+                                      long long &sumNumMaxVrSortedNgb, long long &sumMaxSigmaVrSortedNgbIndex) {
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
@@ -2162,9 +2162,9 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
 
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
-    double totProb = 0.0, maxVr = 0, partialConstraint = 0, totProb4ScatPartner = 0;
+    double totProb = 0.0, maxVr = 0, partialConstraint = 0, totProb4ScatPartner = 0, maxSigmaVr = 0;
     ngbdata_sidm_grav *scatter_partner_dat = nullptr;
-    int sortedNgbIndex = 0, maxVrSortedNgbIndex = -1;
+    int sortedNgbIndex = 0, maxVrSortedNgbIndex = -1, maxSigmaVrSortedNgbIndex = -1;
     for (const auto &cand: vecNgbNew) {
         ngbdata_sidm_grav *target_event_dat = cand.data;
 
@@ -2204,6 +2204,11 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
 
         double dt_sidm = ti_step * All.Timebase_interval;
 
+        if (sigma_m_tot * vr > maxSigmaVr) {
+            maxSigmaVr = sigma_m_tot * vr;
+            maxSigmaVrSortedNgbIndex = sortedNgbIndex;
+        }
+
         double Probij =
                 sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
         double curWij = get_Wij(smoothingLenProb, dr);
@@ -2225,6 +2230,11 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
             }
             sumMaxVrSortedNgbIndex += maxVrSortedNgbIndex;
             sumNumMaxVrSortedNgb++;
+            if (maxSigmaVrSortedNgbIndex == -1) {
+                Terminate("--- SIDM-CHECK-SC: illegal index for max sigma * vr ngb: %d, max sigma * vr: %f",
+                    maxSigmaVrSortedNgbIndex, maxSigmaVr);
+            }
+            sumMaxSigmaVrSortedNgbIndex += maxSigmaVrSortedNgbIndex;
             double probConstraint =
                     sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * maxVr *
                     partialConstraint;
@@ -4098,7 +4108,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double t0 = Logs.second();
     int max_ncycles = 0;
     int nonactTP = 0;
-    long long totngbn = 0, totProbGrt1 = 0, sumMaxVrSortedNgbIndex = 0, sumNumMaxVrSortedNgb = 0;
+    long long totngbn = 0, totProbGrt1 = 0, sumMaxVrSortedNgbIndex = 0, sumNumMaxVrSortedNgb = 0,
+    sumMaxSigmaVrSortedNgbIndex = 0;
     int npnz = 0;
     double totSml = 0, forceSftLen = 0, totProbConstraint = 0, totDiffEgy = 0, totDiffMtm = 0;
     double totAdpFSLGrav = 0, totFSLGrav = 0;
@@ -4182,7 +4193,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
                                                   MaxProbConstraint, DesNumNgbSIDM, fixed_sigma_m,
                                                   useVelDependentCrossSection, sigma_m0, w_cs,
                                                   useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac,
-                                                  sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb);
+                                                  sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb,
+                                                  sumMaxSigmaVrSortedNgbIndex);
                     }
                 }
             }
@@ -4225,7 +4237,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
             sidm_scat_modified_vogels(pdat, ngbs, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM,
                                       fixed_sigma_m, useVelDependentCrossSection, sigma_m0, w_cs,
                                       useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac,
-                                      sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb);
+                                      sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb, sumMaxSigmaVrSortedNgbIndex);
         }
 
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
@@ -4240,13 +4252,14 @@ void gwalk::grav_tree_sidm(int &totscat) {
 
     double t3 = Logs.second();
     long long glob_npnz = 0, glob_totngbn = 0, glob_totProbGrt1 = 0, glob_sumMaxVrSortedNgbIndex = 0,
-    glob_sumNumMaxVrSortedNgb = 0;
+    glob_sumNumMaxVrSortedNgb = 0, glob_sumMaxSigmaVrSortedNgbIndex = 0;
     double glob_totSml = 0, glob_totProbConstraint = 0, glob_totDiffEgy = 0, glob_totDiffMtm = 0;
     sumup_large_ints(1, &npnz, &glob_npnz, D->Communicator);
     sumup_longs(1, &totngbn, &glob_totngbn, D->Communicator);
     sumup_longs(1, &totProbGrt1, &glob_totProbGrt1, D->Communicator);
     sumup_longs(1, &sumMaxVrSortedNgbIndex, &glob_sumMaxVrSortedNgbIndex, D->Communicator);
     sumup_longs(1, &sumNumMaxVrSortedNgb, &glob_sumNumMaxVrSortedNgb, D->Communicator);
+    sumup_longs(1, &sumMaxSigmaVrSortedNgbIndex, &glob_sumMaxSigmaVrSortedNgbIndex, D->Communicator);
     MPI_Allreduce(&totSml, &glob_totSml, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
     MPI_Allreduce(&totProbConstraint, &glob_totProbConstraint, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
     MPI_Allreduce(&totDiffEgy, &glob_totDiffEgy, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
@@ -4264,12 +4277,18 @@ void gwalk::grav_tree_sidm(int &totscat) {
                   glob_totDiffMtm);
     // overlap algo. no glob_totProbGrt1 yet
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par which scatter prob > 1: %lld\n", glob_totProbGrt1);
-    double glob_avgMaxSortedNgbIndex = glob_sumNumMaxVrSortedNgb == 0
-                                           ? -1.0
-                                           : static_cast<double>(glob_sumMaxVrSortedNgbIndex) / static_cast<double>(
-                                                 glob_sumNumMaxVrSortedNgb);
+    double glob_avgMaxVrSortedNgbIndex = glob_sumNumMaxVrSortedNgb == 0
+                                             ? -1.0
+                                             : static_cast<double>(glob_sumMaxVrSortedNgbIndex) / static_cast<double>(
+                                                   glob_sumNumMaxVrSortedNgb);
     D->mpi_printf("SIDM-CHECK-SCAT: tot index of max vr by sorted ngb: %lld, tot count num of max vr event: %lld, avg. index of max vr by sorted ngb: %f\n",
-                  glob_sumMaxVrSortedNgbIndex, glob_sumNumMaxVrSortedNgb, glob_avgMaxSortedNgbIndex);
+                  glob_sumMaxVrSortedNgbIndex, glob_sumNumMaxVrSortedNgb, glob_avgMaxVrSortedNgbIndex);
+    double glob_avgMaxSigmaVrSortedNgbIndex = glob_sumNumMaxVrSortedNgb == 0
+                                                  ? -1.0
+                                                  : static_cast<double>(glob_sumMaxSigmaVrSortedNgbIndex) / static_cast<
+                                                        double>(glob_sumNumMaxVrSortedNgb);
+    D->mpi_printf("SIDM-CHECK-SCAT: tot index of max sigma * vr by sorted ngb: %lld, tot count num of max sigma * vr event: %lld, avg. index of max sigma * vr by sorted ngb: %f\n",
+                  glob_sumMaxSigmaVrSortedNgbIndex, glob_sumNumMaxVrSortedNgb, glob_avgMaxSigmaVrSortedNgbIndex);
     double t4 = Logs.second();
     D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
 
