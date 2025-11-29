@@ -26,14 +26,16 @@ ACTIVE_PTL_NGB_FIND_SIDM
     If on, estimate SML using only active particles; otherwise use all particles.
 
 EXPECT_NUM_NGB_SIDM
-    Target (maximum expected) neighbor count used to size/guide the kernel build; conceptually,
-    the upper expectation of potential partners per target/bullet particle.
+    Target (maximum expected) neighbor count used to size/guide the kernel build (equal to N_exp in paper);
+    conceptually, the upper expectation of potential partners per target/bullet particle.
 
 NGB_NUM_SC
-    Not equal to EXPECT_NUM_NGB_SIDM. Internally, the effective neighbors per bullet is approximately
-    NGB_NUM_SC times an internal factor. Inspect runtime logs for the actual average:
+    Not equal to EXPECT_NUM_NGB_SIDM. Internally, the effective neighbors per bullet is NOT NGB_NUM_SC
+    (NOT equal to N_ngb in paper).
+    Inspect runtime logs for the actual average:
         SIDM-CHECK-SCAT: tot num par of non-zero ngb: x1, tot num of ngb: x2, avg. num of ngb: x3
-    Here x3 = x2 / x1 is the empirical average neighbors per bullet.
+    Here x3 = x2 / x1 is the empirical average neighbors per bullet in one timestep.
+    E.g. if one want to get average neighbr N_ngb around 106, NGB_NUM_SC can be set 65.
 
 MAX_NUM_NGB_DEVIATION_SIDM
     Allowed deviation around NGB_NUM_SC. The realized target lies in
