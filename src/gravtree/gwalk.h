@@ -604,7 +604,8 @@ class gwalk : public gravtree<simparticles>
                                    double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum,
                                    double pos4scNgbFac, long long &sumMaxVrSortedNgbIndex,
                                    long long &sumNumMaxVrSortedNgb, long long &sumMaxSigmaVrSortedNgbIndex,
-                                   bool calMaxSigmaVrInfo);
+                                   bool calMaxSigmaVrInfo, long long &sumIndex4SelectedScatNgb,
+                                   long long &sumCount4SelectedScatNgb);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,
