@@ -309,6 +309,9 @@ class gwalk : public gravtree<simparticles>
       int foreignTask;
       double probConstraint;
       bool probGrt1;
+
+      int index4Ngb;                            /**< neighbour index recorded for output */
+      MyFloat kernelSize4Ngb;                   /**< neighbour kernel size recorded for output */
   };
 
   struct partnerScatterData {
@@ -605,7 +608,7 @@ class gwalk : public gravtree<simparticles>
                                    double pos4scNgbFac, long long &sumMaxVrSortedNgbIndex,
                                    long long &sumNumMaxVrSortedNgb, long long &sumMaxSigmaVrSortedNgbIndex,
                                    bool calMaxSigmaVrInfo, long long &sumIndex4SelectedScatNgb,
-                                   long long &sumCount4SelectedScatNgb);
+                                   long long &sumCount4SelectedScatNgb, double &sumKernelSize4SortedNgb);
 
     void calScatterVogelsAlg(int &totscat, std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
                              std::unordered_set<MyIDType> &nonActivePScaMemo, double &totSml, double &totProbConstraint,

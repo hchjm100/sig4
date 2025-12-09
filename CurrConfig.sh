@@ -70,6 +70,9 @@ FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 
 ALLOW_MULTI_SCATTER                           # allow multi-scattering happens
 TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing multi-scattering happening
 
+#OUTPUT_INDEXNGB                              # output stored neighbour index per particle
+#OUTPUT_KERNELSIZENGB                         # output stored neighbour kernel size per particle
+
 #--------------------------------------- dt related
 #UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
 #UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger

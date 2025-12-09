@@ -37,7 +37,7 @@ struct particle_data
   // we are using them encapsulated in a structure defined in dtypes.h that implements these copy and assignment operators explicitly.
   // This is fine because the code logic guarantees that there is no concurrent access when such copies of particle_data happen.
 
-  particle_data():initHsml(false) {}
+  particle_data():initHsml(false), indexNgb(-1), kernelSizeNgb(-1) {}
 
   MyIntPosType IntPos[3];    /**< particle position at its current time, stored as an integer type */
   MyFloat Vel[3];            /**< particle velocity at its current time */
@@ -56,6 +56,9 @@ struct particle_data
   MyFloat NumNgb;     /*!< effective number of neighbours */
   MyFloat prevFSL;           /*!< previous force smoothing length for gravity */
   MyFloat curFSL;           /*!< current force smoothing length for gravity */
+
+  int indexNgb;                            /**< neighbour index recorded for output, used for SIDM */
+  MyFloat kernelSizeNgb;                   /**< neighbour kernel size recorded for output, used for SIDM */
 
   copyable_atomic<integertime> Ti_Current; /**< current time on integer timeline */
   float OldAcc;                            /**< magnitude of old gravitational force. Used in relative opening criterion */
