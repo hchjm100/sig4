@@ -72,6 +72,7 @@ TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing mu
 
 #OUTPUT_INDEXNGB                              # output stored neighbour index per particle
 #OUTPUT_KERNELSIZENGB                         # output stored neighbour kernel size per particle
+#OUTPUT_SCNGBINFO                             # output info for scattering neighbor in log file
 
 #--------------------------------------- dt related
 #UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL

@@ -46,7 +46,7 @@ class gwalk : public gravtree<simparticles>
   void initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allowMultiScatter, double &tolerateMultiScFac,
                                          bool &useVelDependentCrossSection, double &sigma_m0, double &w_cs,
                                          bool &useRutherfordSCTIDependCroSec, bool &useMollerSCTIDependCroSec,
-                                         int &maxDetermineNgbNum, double &pos4scNgbFac);
+                                         int &maxDetermineNgbNum, double &pos4scNgbFac, bool &calMaxSigmaVrInfo);
   void getWorkStackGrav(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount);
   void getWorkStackGravSIDM(workstack_data *WorkStack, int &NumOnWorkStack, int &ncount, bool sidmCount,
                             bool useActivePtl);
