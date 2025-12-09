@@ -132,3 +132,9 @@ UPDATE_DT_USE_MINIMUM
     If on, use min(FSL) * UPDATE_DT_INCREASE_FACTOR to update dt.
 
 -----------------------------------------------------------------------
+6) OUTPUT DATA FOR SCATTERING NEIGHBOR
+
+OUTPUT_INDEXNGB
+    output stored neighbour index per particle
+OUTPUT_KERNELSIZENGB
+    output stored neighbour kernel size per particle

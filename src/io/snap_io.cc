@@ -179,6 +179,18 @@ void snap_io::init_basic(simparticles *Sp_ptr)
              0, 0, 0, 0, 0, 0, 0);
 #endif
 
+#ifdef OUTPUT_INDEXNGB
+  init_field("NGBI", "IndexNgb", MEM_INT, FILE_INT, READ_IF_PRESENT, 1, A_P, &Sp->P[0].indexNgb, 0,
+             ALL_TYPES, /* recorded neighbour index for SIDM*/
+             0, 0, 0, 0, 0, 0, 0);
+#endif
+
+#ifdef OUTPUT_KERNELSIZENGB
+  init_field("NGBK", "KernelSizeNgb", MEM_MY_FLOAT, FILE_MY_IO_FLOAT, READ_IF_PRESENT, 1, A_P, &Sp->P[0].kernelSizeNgb, 0,
+             ALL_TYPES, /* recorded neighbour kernel size for SIDM*/
+             0, 0, 0, 0, 0, 0, 0);
+#endif
+
 #ifdef OUTPUT_DIVVEL
   init_field("DIVV", "VelocityDivergence", MEM_MY_FLOAT, FILE_MY_IO_FLOAT, READ_IF_PRESENT, 1, A_SPHP, &Sp->SphP[0].DivVel, 0,
              GAS_ONLY, /* hydro velocity divergence */
