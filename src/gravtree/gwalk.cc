@@ -3905,7 +3905,7 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
                                               double &tolerateMultiScFac, bool &useVelDependentCrossSection,
                                               double &sigma_m0, double &w_cs, bool &useRutherfordSCTIDependCroSec,
                                               bool &useMollerSCTIDependCroSec, int &maxDetermineNgbNum,
-                                              double &pos4scNgbFac) {
+                                              double &pos4scNgbFac, bool &calMaxSigmaVrInfo) {
 #ifndef FIXED_SIGMA_M_SIDM
 
     useVelDependentCrossSection = true;
@@ -3961,6 +3961,12 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
 #else
     pos4scNgbFac = POS4SC_NGB_FAC;
 #endif
+
+#ifdef OUTPUT_SCNGBINFO
+    calMaxSigmaVrInfo = true;
+#else
+    calMaxSigmaVrInfo = false;
+#endif
 }
 
 void gwalk::grav_tree_sidm(int &totscat) {
@@ -3987,7 +3993,7 @@ void gwalk::grav_tree_sidm(int &totscat) {
     double DesNumNgbSIDM;                      /* the maximum expectation number of neighbors for scattering calculation */
     double NgbNumGtr38;                         /* number of neighbors for each bullet, make sure avg. number of ngb > maxDetermineNgbNum*/
     double MaxNumNgbDeviationSIDM;               /* the deviation number of neighbors for calculating adaptive smoothing length */
-    bool calMaxSigmaVrInfo = false;           /* output the info about index with maximum sigma*vr in each neighbor set */
+    bool calMaxSigmaVrInfo;                     /* display the info about scattering neighbor in the log file */
 
     int maxDetermineNgbNum;                     /* the number of neighbors for determining if it's a scattering event */
     double pos4scNgbFac;                        /* factor for illustrating the distance from the bullet particle */
@@ -4026,11 +4032,11 @@ void gwalk::grav_tree_sidm(int &totscat) {
                       less1timesInterval4EneDiffFactor, greater1timesInterval4EneDiffFactor, skipNumTiStepBegin);
     initParams4CrossSectionAndMultiSc(fixed_sigma_m, allowMultiScatter, tolerateMultiScFac,
                                       useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
-                                      useMollerSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac);
+                                      useMollerSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac, calMaxSigmaVrInfo);
     if (allowMultiScatter) {
         if (!All.printSIDMParam1) {
-            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g maxDetermineNgbNum=%d pos4scNgbFac=%g\n", useActivePtl,
-                          fixed_sigma_m, allowMultiScatter, tolerateMultiScFac, maxDetermineNgbNum, pos4scNgbFac);
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g maxDetermineNgbNum=%d pos4scNgbFac=%g calMaxSigmaVrInfo=%d\n",
+                useActivePtl, fixed_sigma_m, allowMultiScatter, tolerateMultiScFac, maxDetermineNgbNum, pos4scNgbFac, calMaxSigmaVrInfo);
             if (useVelDependentCrossSection) {
                 D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
                               useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
@@ -4043,8 +4049,8 @@ void gwalk::grav_tree_sidm(int &totscat) {
         }
     } else {
         if (!All.printSIDMParam1) {
-            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d maxDetermineNgbNum=%d pos4scNgbFac=%g\n", useActivePtl,
-                          fixed_sigma_m, allowMultiScatter, maxDetermineNgbNum, pos4scNgbFac);
+            D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d maxDetermineNgbNum=%d pos4scNgbFac=%g calMaxSigmaVrInfo=%d\n",
+                useActivePtl, fixed_sigma_m, allowMultiScatter, maxDetermineNgbNum, pos4scNgbFac, calMaxSigmaVrInfo);
             if (useVelDependentCrossSection) {
                 D->mpi_printf("SIDM parameters-1-sc: useVelDepCroSec=%d sigma_m0=%g w_cs=%g useRutherfordSC=%d useMollerSC=%d\n",
                               useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,

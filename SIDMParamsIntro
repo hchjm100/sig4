@@ -138,3 +138,5 @@ OUTPUT_INDEXNGB
     output stored neighbour index per particle
 OUTPUT_KERNELSIZENGB
     output stored neighbour kernel size per particle
+OUTPUT_SCNGBINFO
+    output info for scattering neighbor in log file
