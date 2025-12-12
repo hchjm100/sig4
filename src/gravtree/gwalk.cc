@@ -2229,8 +2229,6 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
             totProb4ScatPartner += Probij / pos4scNgbFac;
             if (totProb4ScatPartner >= randgsl) {
                 scatter_partner_dat = target_event_dat;
-                sumIndex4SelectedScatNgb += sortedNgbIndex;
-                sumCount4SelectedScatNgb++;
                 exactSortedNgbIndex = sortedNgbIndex;
             }
         }
@@ -2280,6 +2278,8 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                 }
                 sumMaxSigmaVrSortedNgbIndex += maxSigmaVrSortedNgbIndex;
                 sumKernelSize4SortedNgb += dr / smoothingLenProb;
+                sumIndex4SelectedScatNgb += exactSortedNgbIndex;
+                sumCount4SelectedScatNgb++;
             }
 
             double probConstraint =
@@ -4359,6 +4359,16 @@ void gwalk::grav_tree_sidm(int &totscat) {
                                                             double>(glob_sumNumMaxVrSortedNgb);
         D->mpi_printf("SIDM-CHECK-SCAT: tot index of max sigma * vr by sorted ngb: %lld, tot count num of max sigma * vr event: %lld, avg. index of max sigma * vr by sorted ngb: %f\n",
                       glob_sumMaxSigmaVrSortedNgbIndex, glob_sumNumMaxVrSortedNgb, glob_avgMaxSigmaVrSortedNgbIndex);
+
+        sumup_longs(1, &sumIndex4SelectedScatNgb, &glob_sumIndex4SelectedScatNgb, D->Communicator);
+        sumup_longs(1, &sumCount4SelectedScatNgb, &glob_sumCount4SelectedScatNgb, D->Communicator);
+        double glob_avgIndex4SelectedScatNgb = glob_sumCount4SelectedScatNgb == 0
+                                                   ? -1.0
+                                                   : static_cast<double>(glob_sumIndex4SelectedScatNgb) / static_cast<
+                                                         double>(glob_sumCount4SelectedScatNgb);
+        D->mpi_printf("SIDM-CHECK-SCAT: tot index of scattering ngb: %lld, tot count num of scattering event(preliminary): %lld, avg. index of ngb: %f\n",
+                          glob_sumIndex4SelectedScatNgb, glob_sumCount4SelectedScatNgb, glob_avgIndex4SelectedScatNgb);
+
         double glob_sumKernelSize4SortedNgb = 0;
         MPI_Allreduce(&sumKernelSize4SortedNgb, &glob_sumKernelSize4SortedNgb, 1, MPI_DOUBLE, MPI_SUM, D->Communicator);
         double glob_avgKernelSize4SortedNgb = glob_sumNumMaxVrSortedNgb == 0
@@ -4368,15 +4378,6 @@ void gwalk::grav_tree_sidm(int &totscat) {
         D->mpi_printf("SIDM-CHECK-SCAT: tot kernel size by sc. ngb: %f, tot count num of sc. event: %lld, avg. kernel size by sc. ngb: %f\n",
                       glob_sumKernelSize4SortedNgb, glob_sumNumMaxVrSortedNgb, glob_avgKernelSize4SortedNgb);
     }
-
-    sumup_longs(1, &sumIndex4SelectedScatNgb, &glob_sumIndex4SelectedScatNgb, D->Communicator);
-    sumup_longs(1, &sumCount4SelectedScatNgb, &glob_sumCount4SelectedScatNgb, D->Communicator);
-    double glob_avgIndex4SelectedScatNgb = glob_sumCount4SelectedScatNgb == 0
-                                               ? -1.0
-                                               : static_cast<double>(glob_sumIndex4SelectedScatNgb) / static_cast<
-                                                     double>(glob_sumCount4SelectedScatNgb);
-    D->mpi_printf("SIDM-CHECK-SCAT: tot index of scattering ngb: %lld, tot count num of scattering event(preliminary): %lld, avg. index of ngb: %f\n",
-                      glob_sumIndex4SelectedScatNgb, glob_sumCount4SelectedScatNgb, glob_avgIndex4SelectedScatNgb);
 
     double t4 = Logs.second();
     D->mpi_printf("SIDM: calculating ngb stats is done which took %g sec\n", Logs.timediff(t3, t4));
