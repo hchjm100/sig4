@@ -2166,239 +2166,496 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
 
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
-    double totProb = 0.0, maxVr = 0, partialConstraint = 0, totProb4ScatPartner = 0, maxSigmaVr = 0;
+    double totProb = 0.0, maxVr = 0, partialConstraint = 0, totProb4ScatPartner = 0, maxSigmaVr = 0, dr4ScNgb = 0;
     ngbdata_sidm_grav *scatter_partner_dat = nullptr;
     int sortedNgbIndex = 0, maxVrSortedNgbIndex = -1, maxSigmaVrSortedNgbIndex = -1, exactSortedNgbIndex = -1;
-    for (const auto &cand: vecNgbNew) {
-        ngbdata_sidm_grav *target_event_dat = cand.data;
+    bool useSameRandNumber = false;  // use the same random number for selecting scattering event and scattering neighbor
+    if (useSameRandNumber) {
+        for (const auto &cand: vecNgbNew) {
+            ngbdata_sidm_grav *target_event_dat = cand.data;
 
-        double posdiff[3];
-        /* converts the integer distance to double point */
-        Tp->nearest_image_intpos_to_pos(target_event_dat->IntPos, pdat.intpos, posdiff);
-        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
-        double dr = std::sqrt(dr2);
+            double posdiff[3];
+            /* converts the integer distance to double point */
+            Tp->nearest_image_intpos_to_pos(target_event_dat->IntPos, pdat.intpos, posdiff);
+            double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+            double dr = std::sqrt(dr2);
 
-        double veldiff[3];
-        veldiff[0] = bulletVel[0] - target_event_dat->Vel[0];
-        veldiff[1] = bulletVel[1] - target_event_dat->Vel[1];
-        veldiff[2] = bulletVel[2] - target_event_dat->Vel[2];
-        double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
-        double vr = std::sqrt(vr2);
+            double veldiff[3];
+            veldiff[0] = bulletVel[0] - target_event_dat->Vel[0];
+            veldiff[1] = bulletVel[1] - target_event_dat->Vel[1];
+            veldiff[2] = bulletVel[2] - target_event_dat->Vel[2];
+            double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+            double vr = std::sqrt(vr2);
 
-        if (calMaxSigmaVrInfo) {
-            if (vr > maxVr) {
-                maxVr = vr;
-                maxVrSortedNgbIndex = sortedNgbIndex;
-            }
-        }
-
-        double sigma_m_tot;     // unit: cm^{2} * g^{-1}
-        if (useVelDependentCrossSection) {
-            // from eq. A1 in https://arxiv.org/abs/2306.01830
-            // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
-            sigma_m_tot = sigmaVelDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
-        } else {
-            sigma_m_tot = fixed_sigma_m;    // fixed cross section
-        }
-
-//        double dt_sidm = All.TimeStep;
-
-        /*
-        double dt_sidm = ti_step * All.Timebase_interval;
-        if (dt_sidm == 0) dt_sidm = All.TimeStep;
-        else dt_sidm = std::min(dt_sidm, All.TimeStep);
-        */
-
-        double dt_sidm = ti_step * All.Timebase_interval;
-
-        if (calMaxSigmaVrInfo) {
-            if (sigma_m_tot * vr > maxSigmaVr) {
-                maxSigmaVr = sigma_m_tot * vr;
-                maxSigmaVrSortedNgbIndex = sortedNgbIndex;
-            }
-        }
-
-        double Probij =
-                sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
-        double curWij = get_Wij(smoothingLenProb, dr);
-        Probij = Probij * curWij;
-//        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
-        totProb += Probij / 2.0;
-
-        if (!scatter_partner_dat) {
-            totProb4ScatPartner += Probij / pos4scNgbFac;
-            if (totProb4ScatPartner >= randgsl) {
-                scatter_partner_dat = target_event_dat;
-                exactSortedNgbIndex = sortedNgbIndex;
-            }
-        }
-
-        partialConstraint += (curWij * dt_sidm);
-        // As soon as the cumulative probability exceeds the random number, choose this neighbor.
-        if (totProb > randgsl) {
             if (calMaxSigmaVrInfo) {
-                while (sortedNgbIndex < vecNgbNew.size()-1) {
-                    sortedNgbIndex++;
-                    ngbdata_sidm_grav *target_event_dat_loc = vecNgbNew[sortedNgbIndex].data;
-
-                    double veldiff_loc[3];
-                    veldiff_loc[0] = bulletVel[0] - target_event_dat_loc->Vel[0];
-                    veldiff_loc[1] = bulletVel[1] - target_event_dat_loc->Vel[1];
-                    veldiff_loc[2] = bulletVel[2] - target_event_dat_loc->Vel[2];
-                    double vr2_loc = veldiff_loc[0] * veldiff_loc[0] + veldiff_loc[1] * veldiff_loc[1] + veldiff_loc[2] * veldiff_loc[2];
-                    double vr_loc = std::sqrt(vr2_loc);
-
-                    if (vr_loc > maxVr) {
-                        maxVr = vr_loc;
-                        maxVrSortedNgbIndex = sortedNgbIndex;
-                    }
-
-                    double sigma_m_tot_loc;     // unit: cm^{2} * g^{-1}
-                    if (useVelDependentCrossSection) {
-                        // from eq. A1 in https://arxiv.org/abs/2306.01830
-                        // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
-                        sigma_m_tot_loc = sigmaVelDepdentCroSec(vr_loc, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
-                    } else {
-                        sigma_m_tot_loc = fixed_sigma_m;    // fixed cross section
-                    }
-
-                    if (sigma_m_tot_loc * vr_loc > maxSigmaVr) {
-                        maxSigmaVr = sigma_m_tot_loc * vr_loc;
-                        maxSigmaVrSortedNgbIndex = sortedNgbIndex;
-                    }
+                if (vr > maxVr) {
+                    maxVr = vr;
+                    maxVrSortedNgbIndex = sortedNgbIndex;
                 }
-                if (maxVrSortedNgbIndex == -1) {
-                    Terminate("--- SIDM-CHECK-SC: illegal index for max vr ngb: %d, max vr: %f", maxVrSortedNgbIndex, maxVr);
-                }
-                sumMaxVrSortedNgbIndex += maxVrSortedNgbIndex;
-                sumNumMaxVrSortedNgb++;
-                if (maxSigmaVrSortedNgbIndex == -1) {
-                    Terminate("--- SIDM-CHECK-SC: illegal index for max sigma * vr ngb: %d, max sigma * vr: %f",
-                        maxSigmaVrSortedNgbIndex, maxSigmaVr);
-                }
-                sumMaxSigmaVrSortedNgbIndex += maxSigmaVrSortedNgbIndex;
-                sumKernelSize4SortedNgb += dr / smoothingLenProb;
-                sumIndex4SelectedScatNgb += exactSortedNgbIndex;
-                sumCount4SelectedScatNgb++;
             }
 
-            double probConstraint =
-                    sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * maxVr *
-                    partialConstraint;
-            if (useProbConstraint) {
-                if (probConstraint >= MaxProbConstraint) break;
-            }
-            if (scatter_partner_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
-                MyIDType particleID;
-                if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
-                    particle_data *bullet_dat = &Tp->P[pdat.bullet];
-                    particleID = bullet_dat->ID.get();
-                } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
-                    Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is fetched ptl\n");
-                } else {
-                    Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
-                }
-
-                MyIDType partnerID = scatter_partner_dat->partnerID;
-                auto it = scatterMemo.find(particleID);
-                if (it == scatterMemo.end()) {
-                    Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
-                              static_cast<unsigned long long>(particleID));
-                }
-                scatter_part_data &rec = it->second;
-                /* partner‑relationship flags */
-                rec.hasPartner = true;
-                rec.partnerID = partnerID;
-                /* ----  bullet side  ---- */
-                rec.setBulletData = true;
-                bulletScatterData &bullet = rec.bulletScaData;
-                bullet.bullet = pdat.bullet;
-                std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
-                std::copy_n(pdat.intpos, 3, bullet.bulletPos);
-                bullet.bulletMass = pdat.mass;
-                bullet.idx_pre = pdat.idx_pre;
-                bullet.parType = pdat.parType;
-                bullet.foreignTask = pdat.foreignTask;
-                bullet.probConstraint = probConstraint;
-                if (totProb > 1) bullet.probGrt1 = true;
-                else bullet.probGrt1 = false;
-                if (exactSortedNgbIndex == -1) {
-                    Terminate("--- SIDM-CHECK-SC: illegal index for ngb: %d", exactSortedNgbIndex);
-                }
-                bullet.index4Ngb = exactSortedNgbIndex;
-                bullet.kernelSize4Ngb = dr / smoothingLenProb;
-                /* ----  partner side  ---- */
-                rec.setPartnerData = true;
-                partnerScatterData &partner = rec.partnerScaData;
-                std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
-                std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
-                partner.p_type = scatter_partner_dat->p_type;
-                partner.foreigntask = scatter_partner_dat->foreigntask;
-                partner.shmrank = scatter_partner_dat->shmrank;
-                partner.handle = scatter_partner_dat->handle;
-                partner.p = scatter_partner_dat->p;
-                partner.ghost_rank = scatter_partner_dat->ghost_rank;
-            } else if (scatter_partner_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
-                MyIDType particleID;
-                if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
-                    particle_data *bullet_dat = &Tp->P[pdat.bullet];
-                    particleID = bullet_dat->ID.get();
-                } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
-                    Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is local ptl\n");
-                } else {
-                    Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
-                }
-
-                int shmrank = scatter_partner_dat->shmrank;
-                int p = scatter_partner_dat->p;
-                particle_data *partnerP = get_Pp(p, shmrank);
-                MyIDType partnerID = partnerP->ID.get();
-                auto it = scatterMemo.find(particleID);
-                if (it == scatterMemo.end()) {
-                    Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
-                              static_cast<unsigned long long>(particleID));
-                }
-                scatter_part_data &rec = it->second;
-                /* partner‑relationship flags */
-                rec.hasPartner = true;
-                rec.partnerID = partnerID;
-                /* ----  bullet side  ---- */
-                rec.setBulletData = true;
-                bulletScatterData &bullet = rec.bulletScaData;
-                bullet.bullet = pdat.bullet;
-                std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
-                std::copy_n(pdat.intpos, 3, bullet.bulletPos);
-                bullet.bulletMass = pdat.mass;
-                bullet.idx_pre = pdat.idx_pre;
-                bullet.parType = pdat.parType;
-                bullet.foreignTask = pdat.foreignTask;
-                bullet.probConstraint = probConstraint;
-                if (totProb > 1) bullet.probGrt1 = true;
-                else bullet.probGrt1 = false;
-                if (exactSortedNgbIndex == -1) {
-                    Terminate("--- SIDM-CHECK-SC: illegal index for ngb: %d", exactSortedNgbIndex);
-                }
-                bullet.index4Ngb = exactSortedNgbIndex;
-                bullet.kernelSize4Ngb = dr / smoothingLenProb;
-                /* ----  partner side  ---- */
-                rec.setPartnerData = true;
-                partnerScatterData &partner = rec.partnerScaData;
-                std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
-                std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
-                partner.p_type = scatter_partner_dat->p_type;
-                partner.foreigntask = scatter_partner_dat->foreigntask;
-                partner.shmrank = scatter_partner_dat->shmrank;
-                partner.handle = scatter_partner_dat->handle;
-                partner.p = scatter_partner_dat->p;
-            } else if (scatter_partner_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
-                Terminate("--- SIDM-ALART: has treepoint particle for ngb particle, not expected\n");
+            double sigma_m_tot;     // unit: cm^{2} * g^{-1}
+            if (useVelDependentCrossSection) {
+                // from eq. A1 in https://arxiv.org/abs/2306.01830
+                // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
+                sigma_m_tot = sigmaVelDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
             } else {
-                Terminate("--- SIDM-CHECK-SC: illegal parType for target_dat: %d", scatter_partner_dat->p_type);
+                sigma_m_tot = fixed_sigma_m;    // fixed cross section
             }
-            break;
+
+            //        double dt_sidm = All.TimeStep;
+
+            /*
+            double dt_sidm = ti_step * All.Timebase_interval;
+            if (dt_sidm == 0) dt_sidm = All.TimeStep;
+            else dt_sidm = std::min(dt_sidm, All.TimeStep);
+            */
+
+            double dt_sidm = ti_step * All.Timebase_interval;
+
+            if (calMaxSigmaVrInfo) {
+                if (sigma_m_tot * vr > maxSigmaVr) {
+                    maxSigmaVr = sigma_m_tot * vr;
+                    maxSigmaVrSortedNgbIndex = sortedNgbIndex;
+                }
+            }
+
+            double Probij =
+                    sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+            double curWij = get_Wij(smoothingLenProb, dr);
+            Probij = Probij * curWij;
+            //        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+            totProb += Probij / 2.0;
+
+            if (!scatter_partner_dat) {
+                totProb4ScatPartner += Probij / pos4scNgbFac;
+                if (totProb4ScatPartner >= randgsl) {
+                    scatter_partner_dat = target_event_dat;
+                    exactSortedNgbIndex = sortedNgbIndex;
+                    dr4ScNgb = dr;
+                }
+            }
+
+            partialConstraint += (curWij * dt_sidm);
+            // As soon as the cumulative probability exceeds the random number, choose this neighbor.
+            if (totProb > randgsl) {
+                if (calMaxSigmaVrInfo) {
+                    while (sortedNgbIndex < vecNgbNew.size()-1) {
+                        sortedNgbIndex++;
+                        ngbdata_sidm_grav *target_event_dat_loc = vecNgbNew[sortedNgbIndex].data;
+
+                        double veldiff_loc[3];
+                        veldiff_loc[0] = bulletVel[0] - target_event_dat_loc->Vel[0];
+                        veldiff_loc[1] = bulletVel[1] - target_event_dat_loc->Vel[1];
+                        veldiff_loc[2] = bulletVel[2] - target_event_dat_loc->Vel[2];
+                        double vr2_loc = veldiff_loc[0] * veldiff_loc[0] + veldiff_loc[1] * veldiff_loc[1] + veldiff_loc[2] * veldiff_loc[2];
+                        double vr_loc = std::sqrt(vr2_loc);
+
+                        if (vr_loc > maxVr) {
+                            maxVr = vr_loc;
+                            maxVrSortedNgbIndex = sortedNgbIndex;
+                        }
+
+                        double sigma_m_tot_loc;     // unit: cm^{2} * g^{-1}
+                        if (useVelDependentCrossSection) {
+                            // from eq. A1 in https://arxiv.org/abs/2306.01830
+                            // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
+                            sigma_m_tot_loc = sigmaVelDepdentCroSec(vr_loc, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
+                        } else {
+                            sigma_m_tot_loc = fixed_sigma_m;    // fixed cross section
+                        }
+
+                        if (sigma_m_tot_loc * vr_loc > maxSigmaVr) {
+                            maxSigmaVr = sigma_m_tot_loc * vr_loc;
+                            maxSigmaVrSortedNgbIndex = sortedNgbIndex;
+                        }
+                    }
+                    if (maxVrSortedNgbIndex == -1) {
+                        Terminate("--- SIDM-CHECK-SC: illegal index for max vr ngb: %d, max vr: %f", maxVrSortedNgbIndex, maxVr);
+                    }
+                    sumMaxVrSortedNgbIndex += maxVrSortedNgbIndex;
+                    sumNumMaxVrSortedNgb++;
+                    if (maxSigmaVrSortedNgbIndex == -1) {
+                        Terminate("--- SIDM-CHECK-SC: illegal index for max sigma * vr ngb: %d, max sigma * vr: %f",
+                            maxSigmaVrSortedNgbIndex, maxSigmaVr);
+                    }
+                    sumMaxSigmaVrSortedNgbIndex += maxSigmaVrSortedNgbIndex;
+                    sumKernelSize4SortedNgb += dr4ScNgb / smoothingLenProb;
+                    sumIndex4SelectedScatNgb += exactSortedNgbIndex;
+                    sumCount4SelectedScatNgb++;
+                }
+
+                double probConstraint =
+                        sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * maxVr *
+                        partialConstraint;
+                if (useProbConstraint) {
+                    if (probConstraint >= MaxProbConstraint) break;
+                }
+                if (scatter_partner_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
+                    MyIDType particleID;
+                    if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                        particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                        particleID = bullet_dat->ID.get();
+                    } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                        Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is fetched ptl\n");
+                    } else {
+                        Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
+                    }
+
+                    MyIDType partnerID = scatter_partner_dat->partnerID;
+                    auto it = scatterMemo.find(particleID);
+                    if (it == scatterMemo.end()) {
+                        Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
+                                  static_cast<unsigned long long>(particleID));
+                    }
+                    scatter_part_data &rec = it->second;
+                    /* partner‑relationship flags */
+                    rec.hasPartner = true;
+                    rec.partnerID = partnerID;
+                    /* ----  bullet side  ---- */
+                    rec.setBulletData = true;
+                    bulletScatterData &bullet = rec.bulletScaData;
+                    bullet.bullet = pdat.bullet;
+                    std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
+                    std::copy_n(pdat.intpos, 3, bullet.bulletPos);
+                    bullet.bulletMass = pdat.mass;
+                    bullet.idx_pre = pdat.idx_pre;
+                    bullet.parType = pdat.parType;
+                    bullet.foreignTask = pdat.foreignTask;
+                    bullet.probConstraint = probConstraint;
+                    if (totProb > 1) bullet.probGrt1 = true;
+                    else bullet.probGrt1 = false;
+                    if (exactSortedNgbIndex == -1) {
+                        Terminate("--- SIDM-CHECK-SC: illegal index for ngb: %d", exactSortedNgbIndex);
+                    }
+                    bullet.index4Ngb = exactSortedNgbIndex;
+                    bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                    /* ----  partner side  ---- */
+                    rec.setPartnerData = true;
+                    partnerScatterData &partner = rec.partnerScaData;
+                    std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
+                    std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
+                    partner.p_type = scatter_partner_dat->p_type;
+                    partner.foreigntask = scatter_partner_dat->foreigntask;
+                    partner.shmrank = scatter_partner_dat->shmrank;
+                    partner.handle = scatter_partner_dat->handle;
+                    partner.p = scatter_partner_dat->p;
+                    partner.ghost_rank = scatter_partner_dat->ghost_rank;
+                } else if (scatter_partner_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+                    MyIDType particleID;
+                    if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                        particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                        particleID = bullet_dat->ID.get();
+                    } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                        Terminate("--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is local ptl\n");
+                    } else {
+                        Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
+                    }
+
+                    int shmrank = scatter_partner_dat->shmrank;
+                    int p = scatter_partner_dat->p;
+                    particle_data *partnerP = get_Pp(p, shmrank);
+                    MyIDType partnerID = partnerP->ID.get();
+                    auto it = scatterMemo.find(particleID);
+                    if (it == scatterMemo.end()) {
+                        Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
+                                  static_cast<unsigned long long>(particleID));
+                    }
+                    scatter_part_data &rec = it->second;
+                    /* partner‑relationship flags */
+                    rec.hasPartner = true;
+                    rec.partnerID = partnerID;
+                    /* ----  bullet side  ---- */
+                    rec.setBulletData = true;
+                    bulletScatterData &bullet = rec.bulletScaData;
+                    bullet.bullet = pdat.bullet;
+                    std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
+                    std::copy_n(pdat.intpos, 3, bullet.bulletPos);
+                    bullet.bulletMass = pdat.mass;
+                    bullet.idx_pre = pdat.idx_pre;
+                    bullet.parType = pdat.parType;
+                    bullet.foreignTask = pdat.foreignTask;
+                    bullet.probConstraint = probConstraint;
+                    if (totProb > 1) bullet.probGrt1 = true;
+                    else bullet.probGrt1 = false;
+                    if (exactSortedNgbIndex == -1) {
+                        Terminate("--- SIDM-CHECK-SC: illegal index for ngb: %d", exactSortedNgbIndex);
+                    }
+                    bullet.index4Ngb = exactSortedNgbIndex;
+                    bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                    /* ----  partner side  ---- */
+                    rec.setPartnerData = true;
+                    partnerScatterData &partner = rec.partnerScaData;
+                    std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
+                    std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
+                    partner.p_type = scatter_partner_dat->p_type;
+                    partner.foreigntask = scatter_partner_dat->foreigntask;
+                    partner.shmrank = scatter_partner_dat->shmrank;
+                    partner.handle = scatter_partner_dat->handle;
+                    partner.p = scatter_partner_dat->p;
+                } else if (scatter_partner_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
+                    Terminate("--- SIDM-ALART: has treepoint particle for ngb particle, not expected\n");
+                } else {
+                    Terminate("--- SIDM-CHECK-SC: illegal parType for target_dat: %d", scatter_partner_dat->p_type);
+                }
+                break;
+            }
+            sortedNgbIndex++;
         }
-        sortedNgbIndex++;
+    } else {
+        double randgsl4Step2 = gsl_rng_uniform(random_generator);
+        double totProb4FullNgbs = 0;
+        for (const auto &cand: vecNgbNew) {
+            ngbdata_sidm_grav *target_event_dat = cand.data;
+
+            double posdiff[3];
+            /* converts the integer distance to double point */
+            Tp->nearest_image_intpos_to_pos(target_event_dat->IntPos, pdat.intpos, posdiff);
+            double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+            double dr = std::sqrt(dr2);
+
+            double veldiff[3];
+            veldiff[0] = bulletVel[0] - target_event_dat->Vel[0];
+            veldiff[1] = bulletVel[1] - target_event_dat->Vel[1];
+            veldiff[2] = bulletVel[2] - target_event_dat->Vel[2];
+            double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+            double vr = std::sqrt(vr2);
+
+            if (calMaxSigmaVrInfo) {
+                if (vr > maxVr) {
+                    maxVr = vr;
+                    maxVrSortedNgbIndex = sortedNgbIndex;
+                }
+            }
+
+            double sigma_m_tot; // unit: cm^{2} * g^{-1}
+            if (useVelDependentCrossSection) {
+                // from eq. A1 in https://arxiv.org/abs/2306.01830
+                // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
+                sigma_m_tot = sigmaVelDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
+            } else {
+                sigma_m_tot = fixed_sigma_m; // fixed cross section
+            }
+
+            //        double dt_sidm = All.TimeStep;
+
+            /*
+            double dt_sidm = ti_step * All.Timebase_interval;
+            if (dt_sidm == 0) dt_sidm = All.TimeStep;
+            else dt_sidm = std::min(dt_sidm, All.TimeStep);
+            */
+
+            double dt_sidm = ti_step * All.Timebase_interval;
+
+            if (calMaxSigmaVrInfo) {
+                if (sigma_m_tot * vr > maxSigmaVr) {
+                    maxSigmaVr = sigma_m_tot * vr;
+                    maxSigmaVrSortedNgbIndex = sortedNgbIndex;
+                }
+            }
+
+            double Probij =
+                    sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+            double curWij = get_Wij(smoothingLenProb, dr);
+            Probij = Probij * curWij;
+            //        if (Probij > 1) printf("--- SIDM: Pij=%g > 1, scattering prob too large! \n", Probij);
+            totProb += Probij / 2.0;
+            totProb4FullNgbs += Probij;
+
+            partialConstraint += (curWij * dt_sidm);
+
+            sortedNgbIndex++;
+        }
+
+        if (totProb > randgsl) {
+            sortedNgbIndex = 0;
+            for (const auto &cand: vecNgbNew) {
+                ngbdata_sidm_grav *target_event_dat = cand.data;
+
+                double posdiff[3];
+                /* converts the integer distance to double point */
+                Tp->nearest_image_intpos_to_pos(target_event_dat->IntPos, pdat.intpos, posdiff);
+                double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+                double dr = std::sqrt(dr2);
+
+                double veldiff[3];
+                veldiff[0] = bulletVel[0] - target_event_dat->Vel[0];
+                veldiff[1] = bulletVel[1] - target_event_dat->Vel[1];
+                veldiff[2] = bulletVel[2] - target_event_dat->Vel[2];
+                double vr2 = veldiff[0] * veldiff[0] + veldiff[1] * veldiff[1] + veldiff[2] * veldiff[2];
+                double vr = std::sqrt(vr2);
+
+                double sigma_m_tot; // unit: cm^{2} * g^{-1}
+                if (useVelDependentCrossSection) {
+                    // from eq. A1 in https://arxiv.org/abs/2306.01830
+                    // and eq. 2.7 and 2.8 in https://arxiv.org/abs/2205.03392
+                    sigma_m_tot = sigmaVelDepdentCroSec(vr, sigma_m0, w_cs, useRutherfordSCTIDependCroSec);
+                } else {
+                    sigma_m_tot = fixed_sigma_m; // fixed cross section
+                }
+
+                //        double dt_sidm = All.TimeStep;
+
+                /*
+                double dt_sidm = ti_step * All.Timebase_interval;
+                if (dt_sidm == 0) dt_sidm = All.TimeStep;
+                else dt_sidm = std::min(dt_sidm, All.TimeStep);
+                */
+
+                double dt_sidm = ti_step * All.Timebase_interval;
+
+                double Probij =
+                        sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * vr * dt_sidm;
+                double curWij = get_Wij(smoothingLenProb, dr);
+                Probij = Probij * curWij;
+                totProb4ScatPartner += Probij / pos4scNgbFac;
+
+                if (totProb4ScatPartner >= randgsl4Step2 * totProb4FullNgbs) {
+                    scatter_partner_dat = target_event_dat;
+                    exactSortedNgbIndex = sortedNgbIndex;
+                    dr4ScNgb = dr;
+                    if (calMaxSigmaVrInfo) {
+                        if (maxVrSortedNgbIndex == -1) {
+                            Terminate("--- SIDM-CHECK-SC: illegal index for max vr ngb: %d, max vr: %f",
+                                      maxVrSortedNgbIndex, maxVr);
+                        }
+                        sumMaxVrSortedNgbIndex += maxVrSortedNgbIndex;
+                        sumNumMaxVrSortedNgb++;
+                        if (maxSigmaVrSortedNgbIndex == -1) {
+                            Terminate("--- SIDM-CHECK-SC: illegal index for max sigma * vr ngb: %d, max sigma * vr: %f",
+                                      maxSigmaVrSortedNgbIndex, maxSigmaVr);
+                        }
+                        sumMaxSigmaVrSortedNgbIndex += maxSigmaVrSortedNgbIndex;
+                        sumKernelSize4SortedNgb += dr4ScNgb / smoothingLenProb;
+                        sumIndex4SelectedScatNgb += exactSortedNgbIndex;
+                        sumCount4SelectedScatNgb++;
+                    }
+
+                    double probConstraint =
+                            sigma_m_tot * pdat.mass * All.UnitMass_in_g * std::pow(All.UnitLength_in_cm, -2) * maxVr *
+                            partialConstraint;
+                    if (useProbConstraint) {
+                        if (probConstraint >= MaxProbConstraint) break;
+                    }
+                    if (scatter_partner_dat->p_type == NODE_TYPE_FETCHED_PARTICLE) {
+                        MyIDType particleID;
+                        if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                            particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                            particleID = bullet_dat->ID.get();
+                        } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                            Terminate(
+                                "--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is fetched ptl\n")
+                            ;
+                        } else {
+                            Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
+                        }
+
+                        MyIDType partnerID = scatter_partner_dat->partnerID;
+                        auto it = scatterMemo.find(particleID);
+                        if (it == scatterMemo.end()) {
+                            Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
+                                      static_cast<unsigned long long>(particleID));
+                        }
+                        scatter_part_data &rec = it->second;
+                        /* partner‑relationship flags */
+                        rec.hasPartner = true;
+                        rec.partnerID = partnerID;
+                        /* ----  bullet side  ---- */
+                        rec.setBulletData = true;
+                        bulletScatterData &bullet = rec.bulletScaData;
+                        bullet.bullet = pdat.bullet;
+                        std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
+                        std::copy_n(pdat.intpos, 3, bullet.bulletPos);
+                        bullet.bulletMass = pdat.mass;
+                        bullet.idx_pre = pdat.idx_pre;
+                        bullet.parType = pdat.parType;
+                        bullet.foreignTask = pdat.foreignTask;
+                        bullet.probConstraint = probConstraint;
+                        if (totProb > 1) bullet.probGrt1 = true;
+                        else bullet.probGrt1 = false;
+                        if (exactSortedNgbIndex == -1) {
+                            Terminate("--- SIDM-CHECK-SC: illegal index for ngb: %d", exactSortedNgbIndex);
+                        }
+                        bullet.index4Ngb = exactSortedNgbIndex;
+                        bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                        /* ----  partner side  ---- */
+                        rec.setPartnerData = true;
+                        partnerScatterData &partner = rec.partnerScaData;
+                        std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
+                        std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
+                        partner.p_type = scatter_partner_dat->p_type;
+                        partner.foreigntask = scatter_partner_dat->foreigntask;
+                        partner.shmrank = scatter_partner_dat->shmrank;
+                        partner.handle = scatter_partner_dat->handle;
+                        partner.p = scatter_partner_dat->p;
+                        partner.ghost_rank = scatter_partner_dat->ghost_rank;
+                    } else if (scatter_partner_dat->p_type == NODE_TYPE_LOCAL_PARTICLE) {
+                        MyIDType particleID;
+                        if (pdat.parType == NODE_TYPE_LOCAL_PARTICLE) {
+                            particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                            particleID = bullet_dat->ID.get();
+                        } else if (pdat.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
+                            Terminate(
+                                "--- SIDM-ALART: has treepoint particle for bullet particle, not expected; ngb is local ptl\n")
+                            ;
+                        } else {
+                            Terminate("--- SIDM-CHECK-SC: illegal parType for pdat: %d", pdat.parType);
+                        }
+
+                        int shmrank = scatter_partner_dat->shmrank;
+                        int p = scatter_partner_dat->p;
+                        particle_data *partnerP = get_Pp(p, shmrank);
+                        MyIDType partnerID = partnerP->ID.get();
+                        auto it = scatterMemo.find(particleID);
+                        if (it == scatterMemo.end()) {
+                            Terminate("--- SIDM-ALART: unexpected particleID: %llu for bullet particle",
+                                      static_cast<unsigned long long>(particleID));
+                        }
+                        scatter_part_data &rec = it->second;
+                        /* partner‑relationship flags */
+                        rec.hasPartner = true;
+                        rec.partnerID = partnerID;
+                        /* ----  bullet side  ---- */
+                        rec.setBulletData = true;
+                        bulletScatterData &bullet = rec.bulletScaData;
+                        bullet.bullet = pdat.bullet;
+                        std::copy_n(pdat.bulletVel, 3, bullet.bulletVel);
+                        std::copy_n(pdat.intpos, 3, bullet.bulletPos);
+                        bullet.bulletMass = pdat.mass;
+                        bullet.idx_pre = pdat.idx_pre;
+                        bullet.parType = pdat.parType;
+                        bullet.foreignTask = pdat.foreignTask;
+                        bullet.probConstraint = probConstraint;
+                        if (totProb > 1) bullet.probGrt1 = true;
+                        else bullet.probGrt1 = false;
+                        if (exactSortedNgbIndex == -1) {
+                            Terminate("--- SIDM-CHECK-SC: illegal index for ngb: %d", exactSortedNgbIndex);
+                        }
+                        bullet.index4Ngb = exactSortedNgbIndex;
+                        bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                        /* ----  partner side  ---- */
+                        rec.setPartnerData = true;
+                        partnerScatterData &partner = rec.partnerScaData;
+                        std::copy_n(scatter_partner_dat->IntPos, 3, partner.partnerPos);
+                        std::copy_n(scatter_partner_dat->Vel, 3, partner.partnerVel);
+                        partner.p_type = scatter_partner_dat->p_type;
+                        partner.foreigntask = scatter_partner_dat->foreigntask;
+                        partner.shmrank = scatter_partner_dat->shmrank;
+                        partner.handle = scatter_partner_dat->handle;
+                        partner.p = scatter_partner_dat->p;
+                    } else if (scatter_partner_dat->p_type == NODE_TYPE_TREEPOINT_PARTICLE) {
+                        Terminate("--- SIDM-ALART: has treepoint particle for ngb particle, not expected\n");
+                    } else {
+                        Terminate("--- SIDM-CHECK-SC: illegal parType for target_dat: %d", scatter_partner_dat->p_type);
+                    }
+                    break;
+                }
+
+                sortedNgbIndex++;
+            }
+        }
     }
+
 }
 
 void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
