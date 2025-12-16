@@ -312,6 +312,7 @@ class gwalk : public gravtree<simparticles>
 
       int index4Ngb;                            /**< neighbour index recorded for output */
       MyFloat kernelSize4Ngb;                   /**< neighbour kernel size recorded for output */
+      MyFloat dr4BulletAndNgb;                   /**< distance between bullet and scattering particle */
   };
 
   struct partnerScatterData {

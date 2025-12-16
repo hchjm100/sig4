@@ -70,8 +70,9 @@ FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 
 ALLOW_MULTI_SCATTER                           # allow multi-scattering happens
 TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing multi-scattering happening
 
-#OUTPUT_INDEXNGB                              # output stored neighbour index per particle
-#OUTPUT_KERNELSIZENGB                         # output stored neighbour kernel size per particle
+#OUTPUT_INDEXNGB                              # output stored neighbour index per bullet particle
+#OUTPUT_KERNELSIZENGB                         # output stored neighbour kernel relative size (dr/h_i) per bullet
+#OUTPUT_DISTANCE4BULLETANDNGB                  # output stored distance between bullet and its scattering particle per bullet
 #OUTPUT_SCNGBINFO                             # output info for scattering neighbor in log file
 
 #--------------------------------------- dt related

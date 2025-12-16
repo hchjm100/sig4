@@ -191,6 +191,12 @@ void snap_io::init_basic(simparticles *Sp_ptr)
              0, 0, 0, 0, 0, 0, 0);
 #endif
 
+#ifdef OUTPUT_DISTANCE4BULLETANDNGB
+  init_field("NGBDR", "Distance4bulletAndNgb", MEM_MY_FLOAT, FILE_MY_IO_FLOAT, READ_IF_PRESENT, 1, A_P, &Sp->P[0].distance4bulletAndNgb, 0,
+             ALL_TYPES, /* recorded neighbour kernel size for SIDM*/
+             0, 0, 0, 0, 0, 0, 0);
+#endif
+
 #ifdef OUTPUT_DIVVEL
   init_field("DIVV", "VelocityDivergence", MEM_MY_FLOAT, FILE_MY_IO_FLOAT, READ_IF_PRESENT, 1, A_SPHP, &Sp->SphP[0].DivVel, 0,
              GAS_ONLY, /* hydro velocity divergence */
