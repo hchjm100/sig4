@@ -135,8 +135,10 @@ UPDATE_DT_USE_MINIMUM
 6) OUTPUT DATA FOR SCATTERING NEIGHBOR
 
 OUTPUT_INDEXNGB
-    output stored neighbour index per particle
+    output stored neighbour index per bullet particle
 OUTPUT_KERNELSIZENGB
-    output stored neighbour kernel size per particle
+    output stored neighbour kernel relative size (dr/h_i) per bullet
+OUTPUT_DISTANCE4BULLETANDNGB
+    output stored distance between bullet and its scattering particle per bullet
 OUTPUT_SCNGBINFO
     output info for scattering neighbor in log file

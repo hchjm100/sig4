@@ -59,6 +59,7 @@ struct particle_data
 
   int indexNgb;                            /**< neighbour index recorded for output, used for SIDM */
   MyFloat kernelSizeNgb;                   /**< neighbour kernel size recorded for output, used for SIDM */
+  MyFloat distance4bulletAndNgb;           /**< distance between bullet and scattering particle, used for SIDM */
 
   copyable_atomic<integertime> Ti_Current; /**< current time on integer timeline */
   float OldAcc;                            /**< magnitude of old gravitational force. Used in relative opening criterion */

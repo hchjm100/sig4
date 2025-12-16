@@ -1217,6 +1217,7 @@ void gwalk::doMultiScatterByVogel(scatter_part_data &bullet, int &totscat, doubl
         totSml += P->Hsml;
         P->indexNgb = bullet.bulletScaData.index4Ngb;
         P->kernelSizeNgb = bullet.bulletScaData.kernelSize4Ngb;
+        P->distance4bulletAndNgb = bullet.bulletScaData.dr4BulletAndNgb;
     } else if (bullet.bulletScaData.parType == NODE_TYPE_TREEPOINT_PARTICLE) {
         Terminate("--- SIDM‑ALERT: tree‑point particle not expected (bullet) in calScatterVogelsAlg");
     } else {
@@ -2330,6 +2331,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                     }
                     bullet.index4Ngb = exactSortedNgbIndex;
                     bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                    bullet.dr4BulletAndNgb = dr4ScNgb;
                     /* ----  partner side  ---- */
                     rec.setPartnerData = true;
                     partnerScatterData &partner = rec.partnerScaData;
@@ -2383,6 +2385,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                     }
                     bullet.index4Ngb = exactSortedNgbIndex;
                     bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                    bullet.dr4BulletAndNgb = dr4ScNgb;
                     /* ----  partner side  ---- */
                     rec.setPartnerData = true;
                     partnerScatterData &partner = rec.partnerScaData;
@@ -2578,6 +2581,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                         }
                         bullet.index4Ngb = exactSortedNgbIndex;
                         bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                        bullet.dr4BulletAndNgb = dr4ScNgb;
                         /* ----  partner side  ---- */
                         rec.setPartnerData = true;
                         partnerScatterData &partner = rec.partnerScaData;
@@ -2633,6 +2637,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
                         }
                         bullet.index4Ngb = exactSortedNgbIndex;
                         bullet.kernelSize4Ngb = dr4ScNgb / smoothingLenProb;
+                        bullet.dr4BulletAndNgb = dr4ScNgb;
                         /* ----  partner side  ---- */
                         rec.setPartnerData = true;
                         partnerScatterData &partner = rec.partnerScaData;
