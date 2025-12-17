@@ -48,6 +48,10 @@ POS4SC_NGB_FAC
     The factor for illustrating the distance between scattering neighbor and the bullet particle, i.e. the distance is
     closer when POS4SC_NGB_FAC is smaller, and vice versa.
 
+USE_SAME_RAND_IN_ALGO
+    In algorithm, there are two steps (selecting scattering event and scattering neighbor) and each step has a random
+    number. If on, these two random numbers are the same.
+
 -----------------------------------------------------------------------
 3) ADAPTIVE FORCE-SOFTENING LENGTH (FSL) FOR GRAVITY
 
