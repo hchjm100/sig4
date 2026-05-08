@@ -1,15 +1,36 @@
-/Applications/CLion.app/Contents/bin/cmake/mac/x64/bin/cmake -DCMAKE_BUILD_TYPE=Debug -G "Unix Makefiles" -S /Users/sanghaoyu/CLionProjects/sig4 -B /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug
-CMake Warning at /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.1/Modules/Platform/Darwin-Initialize.cmake:262 (message):
-  Ignoring CMAKE_OSX_SYSROOT value:
+/Applications/CLion.app/Contents/bin/cmake/mac/aarch64/bin/cmake -DCMAKE_BUILD_TYPE=Debug -G "Unix Makefiles" -S /Users/sanghaoyu/CLionProjects/sig4 -B /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug
+-- The C compiler identification is unknown
+-- The CXX compiler identification is unknown
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - failed
+-- Check for working C compiler: /usr/local/opt/llvm/bin/clang
+-- Check for working C compiler: /usr/local/opt/llvm/bin/clang - broken
+CMake Error at /Applications/CLion.app/Contents/bin/cmake/mac/aarch64/share/cmake-4.2/Modules/CMakeTestCCompiler.cmake:67 (message):
+  The C compiler
 
-   /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk
+    "/usr/local/opt/llvm/bin/clang"
 
-  because the directory does not exist.
+  is not able to compile a simple test program.
+
+  It fails with the following output:
+
+    Change Dir: '/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-u1JTlM'
+    
+    Run Build Command(s): /Applications/CLion.app/Contents/bin/cmake/mac/aarch64/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_627b3/fast
+    /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/cmTC_627b3.dir/build.make CMakeFiles/cmTC_627b3.dir/build
+    Building C object CMakeFiles/cmTC_627b3.dir/testCCompiler.c.o
+    /usr/local/opt/llvm/bin/clang   -arch arm64 -o CMakeFiles/cmTC_627b3.dir/testCCompiler.c.o -c /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/CMakeScratch/TryCompile-u1JTlM/testCCompiler.c
+    make[1]: /usr/local/opt/llvm/bin/clang: Bad CPU type in executable
+    make[1]: *** [CMakeFiles/cmTC_627b3.dir/testCCompiler.c.o] Error 1
+    make: *** [cmTC_627b3/fast] Error 2
+    
+    
+
+
+
+  CMake will not be able to correctly generate this project.
 Call Stack (most recent call first):
-  /Applications/CLion.app/Contents/bin/cmake/mac/x64/share/cmake-4.1/Modules/CMakeSystemSpecificInitialize.cmake:35 (include)
   CMakeLists.txt:2 (project)
 
 
--- Configuring done (10.7s)
--- Generating done (0.1s)
--- Build files have been written to: /Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug
+-- Configuring incomplete, errors occurred!

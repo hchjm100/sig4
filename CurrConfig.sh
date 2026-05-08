@@ -43,7 +43,7 @@ ADP_SML_SIDM                                  # use adaptive smoothing length wh
 THREEDIMS                                     # three dimensions for calculating the adaptive smoothing length for scattering
 ACTIVE_PTL_NGB_FIND_SIDM                      # use active particle for calculating the adaptive smoothing length for scattering
 EXPECT_NUM_NGB_SIDM=90                        # the maximum expectation number of neighbors for scattering calculation (equal to N_exp in paper)
-NGB_NUM_SC=65                                 # number of neighbors for each bullet is NOT NGB_NUM_SC (NOT equal to N_ngb in paper), one can find average number of neighbors for one timestep in output file, e.g. if one want to get average neighbr N_ngb around 106, NGB_NUM_SC can be set 65
+NGB_NUM_SC=65                                 # the number of neighbors for each bullet is NOT equal to NGB_NUM_SC (NOT equal to N_ngb in paper), the number of neighbors N_ngb is estimated to N_ngb = (6/pi) * (NGB_NUM_SC - 32/3), e.g. if one want to get average neighbr N_ngb around 104, NGB_NUM_SC can be set 65
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
 MAX_DETERMINE_NGB_NUM=38                      # the number of neighbors for determining if it's a scattering event
 POS4SC_NGB_FAC=0.15                           # factor for illustrating the distance between scattering neighbor and the bullet particle
@@ -75,12 +75,6 @@ TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing mu
 #OUTPUT_KERNELSIZENGB                         # output stored neighbour kernel relative size (dr/h_i) per bullet
 #OUTPUT_DISTANCE4BULLETANDNGB                  # output stored distance between bullet and its scattering particle per bullet
 #OUTPUT_SCNGBINFO                             # output info for scattering neighbor in log file
-
-#--------------------------------------- dt related
-#UPDATE_DT_BY_ADP_FSL_GRAV                     # update dt for adaptive FSL
-#UPDATE_DT_INCREASE_FACTOR=1.0                 # when using UPDATE_DT_BY_ADP_FSL_GRAV, the factor making dt larger
-#UPDATE_DT_MINIMUM_BOUND_RANGE=0.05            # set minimum dt = inital SL * UPDATE_DT_MINIMUM_BOUND_RANGE when updating dt
-#UPDATE_DT_USE_MINIMUM                         # use minimum FSL*UPDATE_DT_INCREASE_FACTOR to update dt
 
 #--------------------------------------- TreePM Options
 

@@ -201,34 +201,9 @@ integertime simparticles::get_timestep_grav(int p /*!< particle index */)
 //     softeningLenUpdate = All.SofteningTable[0];
 //#endif
 
-#ifdef UPDATE_DT_BY_ADP_FSL_GRAV
-    #if defined(ADP_FSL_GRAV) && defined(UPDATE_DT_INCREASE_FACTOR) && defined(UPDATE_DT_MINIMUM_BOUND_RANGE)
-         if (std::isfinite(All.CurrTimeStepByAdpFSL) && std::isfinite(All.CurrFSLByCouN)) {
-             #ifdef UPDATE_DT_USE_MINIMUM
-                 softeningLenUpdate = std::min(
-                         All.CurrTimeStepByAdpFSL, (All.CurrFSLByCouN / 2.8) * UPDATE_DT_INCREASE_FACTOR);
-                 softeningLenUpdate = std::max(
-                         softeningLenUpdate,
-                         All.SofteningTable[P[p].getSofteningClass()] * UPDATE_DT_MINIMUM_BOUND_RANGE);
-             #else
-                 softeningLenUpdate = std::min((All.CurrFSLByCouN / 2.8) * UPDATE_DT_INCREASE_FACTOR,
-                                               All.SofteningTable[P[p].getSofteningClass()]);
-                 softeningLenUpdate = std::max(
-                         softeningLenUpdate,
-                         All.SofteningTable[P[p].getSofteningClass()] * UPDATE_DT_MINIMUM_BOUND_RANGE);
-             #endif
-             All.CurrTimeStepByAdpFSL = softeningLenUpdate;
-         } else {
-             softeningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
-             All.CurrTimeStepByAdpFSL = softeningLenUpdate;
-         }
-    #else
-         #error "FSL-CHECK-TIMESTEP: ADP_FSL_GRAV, UPDATE_DT_INCREASE_FACTOR or UPDATE_DT_MINIMUM_BOUND_RANGE are not defined but UPDATE_DT_BY_ADP_FSL_GRAV is defined";
-    #endif
-#else
-     softeningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
-     All.CurrTimeStepByAdpFSL = softeningLenUpdate;
-#endif
+
+  softeningLenUpdate = All.SofteningTable[P[p].getSofteningClass()];
+  All.CurrTimeStepByAdpFSL = softeningLenUpdate;
 
     /* determine the "kinematic" timestep dt_grav, in physical units */
 #if NSOFTCLASSES > 1
