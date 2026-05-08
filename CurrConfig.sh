@@ -37,44 +37,45 @@ EVALPOTENTIAL                                # computes gravitational potential 
 
 #--------------------------------------- SIDM related
 USE_SIDM_MODULE                               # use sidm module
-ACTIVE_PTL_SIDM                               # use active particle for determining bullet particles
+ACTIVE_PTL_SIDM                               # restrict SIDM bullet/target particles to the active gravity-particle list; otherwise all local particles are considered
 
-ADP_SML_SIDM                                  # use adaptive smoothing length when considering the kernel of scattering
-THREEDIMS                                     # three dimensions for calculating the adaptive smoothing length for scattering
-ACTIVE_PTL_NGB_FIND_SIDM                      # use active particle for calculating the adaptive smoothing length for scattering
-EXPECT_NUM_NGB_SIDM=90                        # the maximum expectation number of neighbors for scattering calculation (equal to N_exp in paper)
-NGB_NUM_SC=65                                 # the number of neighbors for each bullet is NOT equal to NGB_NUM_SC (NOT equal to N_ngb in paper), the number of neighbors N_ngb is estimated to N_ngb = (6/pi) * (NGB_NUM_SC - 32/3), e.g. if one want to get average neighbr N_ngb around 104, NGB_NUM_SC can be set 65
-MAX_NUM_NGB_DEVIATION_SIDM=1                  # the deviation number of neighbors for calculating adaptive smoothing length
-MAX_DETERMINE_NGB_NUM=38                      # the number of neighbors for determining if it's a scattering event
-POS4SC_NGB_FAC=0.15                           # factor for illustrating the distance between scattering neighbor and the bullet particle
-#USE_SAME_RAND_IN_ALGO                        # use the same random number in step 1 and step 2 for scattering algorithm, i.e. selecting scattering event and scattering neighbor
+ADP_SML_SIDM                                  # use per-particle adaptive SIDM smoothing lengths as the scattering kernel radius; otherwise use the fixed gravitational softening length
+THREEDIMS                                     # required for SIDM adaptive smoothing-length calculations; 1D/2D SIDM SML is not supported
+ACTIVE_PTL_NGB_FIND_SIDM                      # when ADP_SML_SIDM is enabled, update SIDM smoothing lengths only for active particles; otherwise update all particles
+EXPECT_NUM_NGB_SIDM=90                        # maximum/expected number of sorted neighbours considered by the scattering algorithm for each bullet (equal to N_exp in paper)
+NGB_NUM_SC=65                                 # target kernel neighbour's number used to calculate adaptive SIDM Hsml when ADP_SML_SIDM is enabled (NOT equal to N_ngb in paper), the number of neighbors N_ngb is estimated to N_ngb = (6/pi) * (NGB_NUM_SC - 32/3), e.g. if one wants to get average neighbr N_ngb around 104, NGB_NUM_SC can be set 65
+MAX_NUM_NGB_DEVIATION_SIDM=1                  # allowed +/- tolerance around NGB_NUM_SC for adaptive SIDM Hsml calculation
 
-#ADP_FSL_GRAV                                  # calculate gravity using adaptive softening method
-#FSL_UPDATE_NUM                                # calculate adaptive force softening length (FSL)
-#ADAPTIVE_FSL                                  # use adaptive softening method, otherwise use equation to calculate softening length
-#NBINS_RS=80                                   # number of bins for calculating scale radius when using equation to update FSL
-#UPDATE_FSL_INTERVAL_SIDM=400                  # update FSL every interval timesteps
-#LOWER_THRESHOLD_UPDATE_EXPO_FACTOR=0.999      # lower threshold on the relative energy change that triggers down-adjustments of the exponential factor
-#UPPER_THRESHOLD_UPDATE_EXPO_FACTOR=1.01       # upper threshold on the relative energy change that triggers up-adjustments of the exponential factor
-#INTERVAL_UPDATE_EXPO_FACTOR=0.1               # increment applied when adjusting the exponential factor
-#LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR=0.6      # multiplier on the update interval used when relative energy < lower threshold
-#GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR=6     # multiplier on the update interval used when relative energy > upper threshold
-#SKIP_NUM_TIMESTEP_BEGIN=1000                  # skip number of timesteps from beginning of run in updating FSL
-#RADIUS_COUNT_UPDATE_FSL=0.01                  # radius for counting the number of particles in updating FSL, unit: kpc
-#EXPO_FAC_ADAP_FSL=-0.4                        # the initially exponential factor for updating FSL
+MAX_DETERMINE_NGB_NUM=38                      # number of nearest SIDM neighbours used to set the probability kernel radius and to evaluate scattering partner selection
+POS4SC_NGB_FAC=0.15                           # factor for illustrating the distance between scattering neighbor and the bullet particle (divides the cumulative partner-selection probability; smaller values make the selected partner come from closer sorted neighbours)
+#USE_SAME_RAND_IN_ALGO                        # use the same random draw for scattering-event acceptance and partner selection; otherwise use independent random draws
 
 FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 * g^-1
-#RUTHERFORD_SC_CROSS_SECTION                   # use Rutherford scattering viscosity cross section(velocity dependent)
-#MOLLER_SC_CROSS_SECTION                       # use Moller scattering viscosity cross section(velocity dependent)
-#SIGMA_M_0_TI_DEPENDENT=24000.0                # sigma_m0, unit: cm^2/g, facter in Rutherford and Moller scattering viscosity cross section
-#W_SC_TI_DEPENDENT_CROSS_SECTION=1             # w, unit: km/s, facter in Rutherford and Moller scattering viscosity cross section
-ALLOW_MULTI_SCATTER                           # allow multi-scattering happens
-TOLERATE_MULTI_SC_FAC=0.1                     # tolerant fraction of allowing multi-scattering happening
+#RUTHERFORD_SC_CROSS_SECTION                   # select the Rutherford-like velocity-dependent viscosity cross section (requires FIXED_SIGMA_M_SIDM to be undefined)
+#MOLLER_SC_CROSS_SECTION                       # select the Moller-like velocity-dependent viscosity cross section (requires FIXED_SIGMA_M_SIDM to be undefined)
+#SIGMA_M_0_TI_DEPENDENT=24000.0                # sigma_m0, unit: cm^2/g, parameter in Rutherford and Moller scattering viscosity cross section
+#W_SC_TI_DEPENDENT_CROSS_SECTION=1             # w, unit: km/s, parameter in Rutherford and Moller scattering viscosity cross section
+ALLOW_MULTI_SCATTER                           # allow particles that already scattered in this step to scatter again with probability TOLERATE_MULTI_SC_FAC
+TOLERATE_MULTI_SC_FAC=0.1                     # probability threshold for accepting an additional scattering when a candidate pair includes an already-scattered particle
 
-#OUTPUT_INDEXNGB                              # output stored neighbour index per bullet particle
-#OUTPUT_KERNELSIZENGB                         # output stored neighbour kernel relative size (dr/h_i) per bullet
-#OUTPUT_DISTANCE4BULLETANDNGB                  # output stored distance between bullet and its scattering particle per bullet
-#OUTPUT_SCNGBINFO                             # output info for scattering neighbor in log file
+#OUTPUT_INDEXNGB                              # add snapshot field IndexNgb with the sorted index of the selected SIDM scattering neighbour
+#OUTPUT_KERNELSIZENGB                         # add snapshot field KernelSizeNgb with dr/h for the selected SIDM scattering neighbour
+#OUTPUT_DISTANCE4BULLETANDNGB                  # add snapshot field Distance4bulletAndNgb with the physical distance between bullet and selected scattering neighbour
+#OUTPUT_SCNGBINFO                             # print info about scattering neighbor in log file
+
+#ADP_FSL_GRAV                                  # calculate gravity using adaptive softening method (use the current adaptive force-softening length for gravity)
+#FSL_UPDATE_NUM                                # enable periodic updates of the adaptive SIDM force-softening length (FSL) state
+#ADAPTIVE_FSL                                  # with FSL_UPDATE_NUM, update FSL from the count-based adaptive estimator; otherwise use the approximately analytic equation
+#NBINS_RS=80                                   # number of radial bins used to estimate halo scale radius for the approximately analytic equation
+#UPDATE_FSL_INTERVAL_SIDM=400                  # update adaptive FSL every interval timesteps
+#LOWER_THRESHOLD_UPDATE_EXPO_FACTOR=0.999      # lower |E|/|E_initial| threshold that triggers FSL adjustments
+#UPPER_THRESHOLD_UPDATE_EXPO_FACTOR=1.01       # upper |E|/|E_initial| threshold that triggers FSL adjustments
+#INTERVAL_UPDATE_EXPO_FACTOR=0.1               # increment applied when adjusting the adaptive FSL exponential factor
+#LESS1_TIMES_INTERVAL_ENE_DIFF_FACTOR=0.6      # factor used to rescale FSL when |E|/|E_initial| is below the lower threshold
+#GREATER1_TIMES_INTERVAL_ENE_DIFF_FACTOR=6     # factor used to rescale FSL when |E|/|E_initial| is above the upper threshold
+#SKIP_NUM_TIMESTEP_BEGIN=1000                  # skip this timestep number from beginning of run in updating FSL
+#RADIUS_COUNT_UPDATE_FSL=0.01                  # radius around the estimated centre used for particle counting in adaptive FSL updates, unit: kpc
+#EXPO_FAC_ADAP_FSL=-0.4                        # initial exponent used by the count-based adaptive FSL estimator
 
 #--------------------------------------- TreePM Options
 
