@@ -1,3 +1,0 @@
-/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/sig4.dir
-/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/edit_cache.dir
-/Users/sanghaoyu/CLionProjects/sig4/cmake-build-debug/CMakeFiles/rebuild_cache.dir
