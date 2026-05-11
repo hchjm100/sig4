@@ -4218,10 +4218,10 @@ void gwalk::initParams4CrossSectionAndMultiSc(double &fixed_sigma_m, bool &allow
     maxDetermineNgbNum = MAX_DETERMINE_NGB_NUM;
 #endif
 
-#ifndef POS4SC_NGB_FAC
-    Terminate("SIDM-SC-PARAMS: POS4SC_NGB_FAC is not defined");
+#ifndef SCALE_FAC4BULLET_ALPHA
+    Terminate("SIDM-SC-PARAMS: SCALE_FAC4BULLET_ALPHA is not defined");
 #else
-    pos4scNgbFac = POS4SC_NGB_FAC;
+    pos4scNgbFac = 1 / SCALE_FAC4BULLET_ALPHA;
 #endif
 
 #ifdef OUTPUT_SCNGBINFO

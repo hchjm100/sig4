@@ -32,9 +32,9 @@ MAX_NUM_NGB_DEVIATION_SIDM
 MAX_DETERMINE_NGB_NUM
     Number of nearest SIDM neighbours used to set the probability kernel radius and to evaluate scattering partner selection.
 
-POS4SC_NGB_FAC
-    Factor for illustrating the distance between scattering neighbor and the bullet particle
-    (divides the cumulative partner-selection probability; smaller values make the selected partner come from closer sorted neighbours).
+SCALE_FAC4BULLET_ALPHA
+    scale factor for illustrating the distance between scattering neighbor and the bullet particle
+    (alpha in Eq. 6 in paper; larger values make the selected partner come from closer sorted neighbours).
 
 USE_SAME_RAND_IN_ALGO
     Use the same random draw for scattering-event acceptance and partner selection; otherwise use independent random draws.
