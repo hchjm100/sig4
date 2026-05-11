@@ -47,7 +47,7 @@ NGB_NUM_SC=65                                 # target kernel neighbour's number
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # allowed +/- tolerance around NGB_NUM_SC for adaptive SIDM Hsml calculation
 
 MAX_DETERMINE_NGB_NUM=38                      # number of nearest SIDM neighbours used to set the probability kernel radius and to evaluate scattering partner selection
-POS4SC_NGB_FAC=0.15                           # factor for illustrating the distance between scattering neighbor and the bullet particle (divides the cumulative partner-selection probability; smaller values make the selected partner come from closer sorted neighbours)
+SCALE_FAC4BULLET_ALPHA=7.1                    # scale factor for illustrating the distance between scattering neighbor and the bullet particle (alpha in Eq. 6 in paper; larger values make the selected partner come from closer sorted neighbours)
 #USE_SAME_RAND_IN_ALGO                        # use the same random draw for scattering-event acceptance and partner selection; otherwise use independent random draws
 
 FIXED_SIGMA_M_SIDM=50                         # fixed cross section, unit: cm^2 * g^-1
