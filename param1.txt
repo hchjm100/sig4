@@ -1,10 +1,10 @@
 %  Relevant files
 
-InitCondFile	   /rhome/hsang012/bigdata/Gadget2/SIDM/input/input_testRun3/testRun3-gadget.bin
+InitCondFile	   /rhome/hsang012/bigdata/Gadget2/SIDM/input/input_high/inputHigh1-gadget.bin
 
-OutputDir          /rhome/hsang012/bigdata/SIDM_mod_g4/output_run1
+OutputDir          /rhome/hsang012/bigdata/g4/v67/sig4/output_run1
 
-% Added by Xingyu Zhang
+% Added by Xingyu ZhangG
 %ExternalPotential        0
 %DisplaceOnZXY            0
 %RestartOnZXY             0
@@ -31,7 +31,7 @@ TimeLimitCPU      720000000  % = 200 hours
 
 ICFormat                 1
 SnapFormat               1  %3=HDF5
-ComovingIntegrationOn    0  % With switch 0, it uses non-comoving coordinates 
+ComovingIntegrationOn    0  % With switch 0, it uses non-comoving coordinates
 
 %TypeOfTimestepCriterion  0
 OutputListOn             0
@@ -41,7 +41,7 @@ OutputListOn             0
 %  Better call scale factor begin, scale factor max
 
 TimeBegin           0.0    % With ComovingIntegrationOn=1, Begin of the simulation (z=63), a=1/(1+z)
-TimeMax	            12.0   % With ComovingIntegrationOn=0, 1 here = 1 Gyr roughly
+TimeMax	            6.0   % With ComovingIntegrationOn=0, 1 here = 1 Gyr roughly
 
 Omega0                0
 OmegaLambda           0
@@ -63,11 +63,11 @@ NumFilesPerSnapshot       1
 
 % Accuracy of time integration
 
-ErrTolIntAccuracy      0.01 
+ErrTolIntAccuracy      0.01
 
 %MaxRMSDisplacementFac  0.2
 
-CourantFac             0.15     
+CourantFac             0.15
 
 MaxSizeTimestep       0.03
 MinSizeTimestep       0
@@ -75,7 +75,7 @@ MinSizeTimestep       0
 % Tree algorithm, force accuracy, domain update frequency
 
 ErrTolTheta            0.5
-ErrTolThetaMax 	       1.0            
+ErrTolThetaMax 	       1.0
 TypeOfOpeningCriterion 1
 ErrTolForceAcc         0.005
 
@@ -105,11 +105,11 @@ MaxMemSize             2000    % in MByte
 
 % System of units
 
-UnitLength_in_cm         3.085678e21        %  1.0 kpc 
-UnitMass_in_g            1.989e43           %  1.0e10 solar masses 
-UnitVelocity_in_cm_per_s 1e5                %  1 km/sec 
+UnitLength_in_cm         3.085678e21        %  1.0 kpc
+UnitMass_in_g            1.989e43           %  1.0e10 solar masses
+UnitVelocity_in_cm_per_s 1e5                %  1 km/sec
 GravityConstantInternal  0
- 
+
 % Softening lengths
 
 %MinGasHsmlFractional 0.25
@@ -124,7 +124,7 @@ GravityConstantInternal  0
 %SofteningGasMaxPhys       0.007
 %SofteningHaloMaxPhys      0.002
 %SofteningDiskMaxPhys      0.007
-%SofteningBulgeMaxPhys     0.007       
+%SofteningBulgeMaxPhys     0.007
 %SofteningStarsMaxPhys     0.001
 %SofteningBndryMaxPhys     0.007
 
@@ -135,14 +135,14 @@ SofteningClassOfPartType3    0
 SofteningClassOfPartType4    0
 SofteningClassOfPartType5    0
 
-SofteningComovingClass0      0.002   % unit: kpc
+SofteningComovingClass0      3e-03   % unit: kpc
 SofteningComovingClass1      0
 SofteningComovingClass2      0
 SofteningComovingClass3      0
 SofteningComovingClass4      0
 SofteningComovingClass5      0
 
-SofteningMaxPhysClass0       0.002
+SofteningMaxPhysClass0       3e-03
 SofteningMaxPhysClass1       0
 SofteningMaxPhysClass2       0
 SofteningMaxPhysClass3       0
