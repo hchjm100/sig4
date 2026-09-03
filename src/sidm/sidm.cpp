@@ -31,7 +31,7 @@ inline int sidm::sidm_evaluate_particle_node_opening_criterion(pinfo &pdat, ngb_
     /* converts the integer distance to double point */
     posdiff[0] = ((nop->center)[0] - pdat.searchcenter[0]) * Tp->FacIntToCoord;
     posdiff[1] = ((nop->center)[1] - pdat.searchcenter[1]) * Tp->FacIntToCoord;
-    posdiff[0] = ((nop->center)[2] - pdat.searchcenter[2]) * Tp->FacIntToCoord;
+    posdiff[2] = ((nop->center)[2] - pdat.searchcenter[2]) * Tp->FacIntToCoord;
     double eff_dist = pdat.typicalDist + 0.5 * (intlen * Tp->FacIntToCoord);
     if (std::fabs(posdiff[0]) > eff_dist || std::fabs(posdiff[1]) > eff_dist || std::fabs(posdiff[2]) > eff_dist)
         return NODE_DISCARD;
