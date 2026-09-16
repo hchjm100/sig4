@@ -602,9 +602,11 @@ class gwalk : public gravtree<simparticles>
                             std::unordered_map<MyIDType, scPltOverlapData> &idPtlScOverlapMap, int &totscat,
                             std::vector<Msg> &reqBatch, std::vector<int> &repBatch);
 
-    void sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+    // False requests a larger search; no random draws or scattering state are
+    // consumed until a complete nearest-neighbor set is available.
+    bool sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                    std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                   bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
+                                   bool useProbConstraint, double MaxProbConstraint,
                                    double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
                                    double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum,
                                    double pos4scNgbFac, long long &sumMaxVrSortedNgbIndex,

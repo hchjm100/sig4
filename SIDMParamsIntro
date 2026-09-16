@@ -9,8 +9,11 @@ ACTIVE_PTL_SIDM
     Restrict SIDM bullet/target particles to the active gravity-particle list; otherwise all local particles are considered
 
 ADP_SML_SIDM
-    Use per-particle adaptive SIDM smoothing lengths as the scattering kernel radius;
-    otherwise use the fixed gravitational softening length.
+    Start the SIDM neighbor search at each particle's adaptive Hsml;
+    otherwise start at the fixed gravitational softening length.
+    CPNS expands incomplete searches automatically in either mode, without changing
+    the stored density Hsml or gravitational softening. The probability kernel radius
+    is the distance to the kth nearest neighbor, where k = MAX_DETERMINE_NGB_NUM.
 
 THREEDIMS
     Required for SIDM adaptive smoothing-length calculations; 1D/2D SIDM SML is not supported.
@@ -19,7 +22,9 @@ ACTIVE_PTL_NGB_FIND_SIDM
     When ADP_SML_SIDM is enabled, update SIDM smoothing lengths only for active particles; otherwise update all particles.
 
 EXPECT_NUM_NGB_SIDM
-    Maximum/expected number of sorted neighbours considered by the scattering algorithm for each bullet (equal to N_exp in paper).
+    Legacy neighbor cap retained for the alternative overlap routines.
+    The active CPNS routine ignores this cap and examines all collected candidates
+    before retaining the nearest MAX_DETERMINE_NGB_NUM particles.
 
 NGB_NUM_SC
     Target kernel neighbour's number used to calculate adaptive SIDM Hsml when ADP_SML_SIDM is enabled (NOT equal to N_ngb in paper).
@@ -30,7 +35,17 @@ MAX_NUM_NGB_DEVIATION_SIDM
     Allowed +/- tolerance around NGB_NUM_SC for adaptive SIDM Hsml calculation.
 
 MAX_DETERMINE_NGB_NUM
-    Number of nearest SIDM neighbours used to set the probability kernel radius and to evaluate scattering partner selection.
+    Required number of nearest SIDM neighbors used to set the probability kernel
+    radius and evaluate scattering partner selection. Must be positive and smaller
+    than the total particle count. If too few valid neighbors lie inside the search
+    sphere, double its radius (up to the coordinate-region diagonal) and repeat the
+    tree walk, including remote branches. Incomplete passes consume no scattering
+    random numbers. If a search covering the entire region still cannot supply
+    enough neighbors, stop with an error instead of using a softening-length kernel.
+    Coincident positions remain excluded, consistent with the SIDM tree walk.
+    The log reports the total number of search-radius expansions per timestep.
+    The logged average neighbor count refers to the final complete cube candidate
+    lists, before spherical filtering; it is not the number of CPNS partners.
 
 SCALE_FAC4BULLET_ALPHA
     scale factor for illustrating the distance between scattering neighbor and the bullet particle
