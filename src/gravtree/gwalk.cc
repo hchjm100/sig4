@@ -36,6 +36,7 @@
 #include "../pm/pm.h"
 #include "../sort/cxxsort.h"
 #include "../sort/peano.h"
+#include "../sidm/cpns_neighbors.h"
 #include "../system/system.h"
 #include "../time_integration/timestep.h"
 
@@ -54,8 +55,7 @@ inline void gwalk::sidm_grav_eval_pp_interaction(
         std::unordered_map<MyIDType, std::vector<ngbdata_sidm_grav>> &bulletWithFetchedNgbsMap) {
 
     if (vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV) {
-//        Terminate("SIDM-Grav: vecNgbSIDM.size() >= MAX_NGBS_SIDM_GRAV");
-        return;
+        Terminate("SIDM-Grav: neighbor buffer limit reached; refusing to truncate the CPNS candidate list");
     }
 
     if(jtype == NODE_TYPE_LOCAL_PARTICLE)
@@ -390,6 +390,12 @@ inline int gwalk::sidm_grav_eval_node_opening_criterion2(
 inline int gwalk::sidm_grav_eval_node_opening_criterion(pinfo &pdat, gravnode *nop) {
 
     if(nop->level <= LEVEL_ALWAYS_OPEN)  // always open the root node (note: full node length does not fit in the integer type)
+        return NODE_OPEN;
+
+    // Enlarged searches can approach the size of the coordinate region. Avoid
+    // overflowing the signed integer conversion/range; the particle check will
+    // still apply the requested search radius after these nodes are opened.
+    if (pdat.typicalDist >= 0.25 * Tp->RegionLen)
         return NODE_OPEN;
 
     MyIntPosType search_min[3], search_range[3];
@@ -2073,9 +2079,9 @@ void gwalk::sidm_mod_overlap_alg(pinfo &pdat, std::vector<ngbdata_sidm_grav> &ve
     }
 }
 
-void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
+bool gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav> &vecNgbSIDM,
                                       std::unordered_map<MyIDType, scatter_part_data> &scatterMemo,
-                                      bool useProbConstraint, double MaxProbConstraint, double DesNumNgbSIDM,
+                                      bool useProbConstraint, double MaxProbConstraint,
                                       double fixed_sigma_m, bool useVelDependentCrossSection, double sigma_m0,
                                       double w_cs, bool useRutherfordSCTIDependCroSec, int maxDetermineNgbNum,
                                       double pos4scNgbFac, long long &sumMaxVrSortedNgbIndex,
@@ -2086,85 +2092,28 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
     MyFloat bulletVel[3];
     for (int i = 0; i < 3; i++) bulletVel[i] = pdat.bulletVel[i];
 
-    int totNgb = vecNgbSIDM.size(), exptScaNgbNum;
-    if (DesNumNgbSIDM <= totNgb) {
-        exptScaNgbNum = DesNumNgbSIDM;
-    } else {
-        exptScaNgbNum = totNgb;
-    }
+    const int MAXNGBS = maxDetermineNgbNum;
+    if (MAXNGBS <= 0)
+        Terminate("SIDM-CPNS: MAX_DETERMINE_NGB_NUM must be positive");
+
+    auto vecNgbNew = sidm_cpns::nearest_neighbors<Candidate>(
+            vecNgbSIDM, static_cast<std::size_t>(MAXNGBS), pdat.typicalDist,
+            [this, &pdat](const ngbdata_sidm_grav &neighbor) {
+                double posdiff[3];
+                Tp->nearest_image_intpos_to_pos(neighbor.IntPos, pdat.intpos, posdiff);
+                return posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
+            });
+
+    // The caller will enlarge the search and walk the tree again. This must
+    // precede all random draws and changes to scatterMemo or scattering stats.
+    if (vecNgbNew.size() < static_cast<std::size_t>(MAXNGBS))
+        return false;
+
+    const double smoothingLenProb = vecNgbNew.back().dr;
 
     int timebin = pdat.timeBinGrav;
     integertime ti_step = timebin ? (((integertime) 1) << timebin) : 0;
     if (ti_step < 0) Terminate("SIDM-CHECK: ti_step < 0, timebin: %d", timebin);
-
-    const int MAXNGBS = maxDetermineNgbNum;  // maximum number of neighbors
-    // Use a priority queue (max-heap) to keep track of the best candidates
-    std::priority_queue<Candidate, std::vector<Candidate>, CandidateComparator> candidateQueue;
-    for (int n = 0; n < exptScaNgbNum; n++) {
-        ngbdata_sidm_grav *target_dat = &vecNgbSIDM[n];
-        double posdiff[3];
-        /* converts the integer distance to double point */
-        Tp->nearest_image_intpos_to_pos(target_dat->IntPos, pdat.intpos, posdiff);
-        double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
-        double eff_dist = pdat.typicalDist;
-        if (dr2 > eff_dist * eff_dist) continue;
-        double dr = std::sqrt(dr2);
-        // If we haven't reached the maximum number, simply add the candidate.
-        if (candidateQueue.size() < static_cast<size_t>(MAXNGBS)) {
-            candidateQueue.push(Candidate{dr, target_dat});
-        }
-            // Otherwise, if the current candidate is closer than the farthest candidate in our heap,
-            // remove the farthest and add the new candidate
-        else if (dr < candidateQueue.top().dr) {
-            candidateQueue.pop();
-            candidateQueue.push(Candidate{dr, target_dat});
-        }
-    }
-    // Transfer the selected candidates from the heap to a vector
-    std::vector<Candidate> vecNgbNew;
-    vecNgbNew.reserve(candidateQueue.size());
-    while (!candidateQueue.empty()) {
-        vecNgbNew.push_back(candidateQueue.top());
-        candidateQueue.pop();
-    }
-
-    std::sort(vecNgbNew.begin(), vecNgbNew.end(), [](const Candidate &a, const Candidate &b) {
-        return a.dr < b.dr;
-    });
-
-    double smoothingLenProb;
-    if (vecNgbNew.size() >= MAXNGBS) {
-        smoothingLenProb = vecNgbNew[MAXNGBS - 1].dr;
-    } else {
-        if (totNgb >= MAXNGBS) {
-            std::vector<double> tmpResidualNgb;
-            int rsd = totNgb - exptScaNgbNum;
-            if (rsd > 0) {
-                for (int tmpRnd = exptScaNgbNum; tmpRnd < totNgb; tmpRnd++) {
-                    ngbdata_sidm_grav *tmp_target_dat = &vecNgbSIDM[tmpRnd];
-                    double posdiff[3];
-                    Tp->nearest_image_intpos_to_pos(tmp_target_dat->IntPos, pdat.intpos, posdiff);
-                    double dr2 = posdiff[0] * posdiff[0] + posdiff[1] * posdiff[1] + posdiff[2] * posdiff[2];
-                    double eff_dist = pdat.typicalDist;
-                    if (dr2 <= eff_dist * eff_dist) {
-                        double dr = std::sqrt(dr2);
-                        tmpResidualNgb.push_back(dr);
-                    }
-                }
-                int lenRsdNgb = tmpResidualNgb.size();
-                if (lenRsdNgb + vecNgbNew.size() >= MAXNGBS) {
-                    std::sort(tmpResidualNgb.begin(), tmpResidualNgb.end(), [](const double &a, const double &b) {
-                        return a < b;
-                    });
-                    smoothingLenProb = tmpResidualNgb[MAXNGBS - vecNgbNew.size() - 1];
-                } else {
-                    smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
-                }
-            } else smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
-        } else {
-            smoothingLenProb = All.ForceSoftening[Tp->P[pdat.bullet].getSofteningClass()];
-        }
-    }
 
     // Generate a random number in [0,1) using the GSL random generator
     double randgsl = gsl_rng_uniform(random_generator);
@@ -2660,7 +2609,7 @@ void gwalk::sidm_scat_modified_vogels(pinfo &pdat, std::vector<ngbdata_sidm_grav
             }
         }
     }
-
+    return true;
 }
 
 void gwalk::sidm_grav_scatter_kernel(pinfo &pdat, int &totscat,
@@ -4303,6 +4252,9 @@ void gwalk::grav_tree_sidm(int &totscat) {
                                       useVelDependentCrossSection, sigma_m0, w_cs, useRutherfordSCTIDependCroSec,
                                       useMollerSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac,
                                       calMaxSigmaVrInfo, useSameRandInAlgo);
+    if (maxDetermineNgbNum <= 0 || Tp->TotNumPart <= maxDetermineNgbNum)
+        Terminate("SIDM-CPNS: need a positive MAX_DETERMINE_NGB_NUM smaller than the total particle count (required=%d, total=%lld)",
+                  maxDetermineNgbNum, Tp->TotNumPart);
     if (allowMultiScatter) {
         if (!All.printSIDMParam1) {
             D->mpi_printf("SIDM parameters-1: useActivePtl=%d sigma/m=%g  multiSc=%d  tol=%g maxDetermineNgbNum=%d pos4scNgbFac=%g calMaxSigmaVrInfo=%d useSameRandInAlgo=%d\n",
@@ -4462,124 +4414,164 @@ void gwalk::grav_tree_sidm(int &totscat) {
     std::unordered_map<MyIDType, int> bulletIDToIdxMap;
     bulletIDToIdxMap.reserve(NumOnWorkStack);
 
-    D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
-    while(NumOnWorkStack > 0)  // repeat until we are out of work
-    {
-        NewOnWorkStack  = 0;  // gives the new entries
-        NumOnFetchStack = 0;
-        MaxOnWorkStack  = std::min<int>(AllocWorkStackBaseLow + max_ncycles * TREE_MIN_WORKSTACK_SIZE, AllocWorkStackBaseHigh);
+    // Search radii are temporary, per-bullet values. Keep the density Hsml and
+    // gravitational softening unchanged; CPNS uses the true kth distance below.
+    std::unordered_map<int, double> sidmSearchRadii;
+    std::vector<int> retrySIDMTargets;
+    long long sidmSearchExpansions = 0;
+    const double maximumSIDMSearchRadius = std::sqrt(3.0) * Tp->RegionLen;
 
-        TIMER_START(CPU_SIDM_WALK);
-
-        int item = 0;
-
-        while(item < NumOnWorkStack)
-        {
-            int committed = 8 * TREE_NUM_BEFORE_NODESPLIT;
-            int min_buffer_space =
-                    std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack), MaxOnFetchStack - NumOnFetchStack);
-            if(min_buffer_space >= committed)
-            {
-                int target     = WorkStack[item].Target;
-                int no         = WorkStack[item].Node;
-                int shmrank    = WorkStack[item].ShmRank;
-                int mintopleaf = WorkStack[item].MinTopLeafNode;
-                item++;
-
-                pinfo pdat;
-                int ptype = get_pinfo(
-                        target, pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
-                vecNgbSIDM.clear();
-                if(!useAdpSmLSIDM) forceSftLen = pdat.typicalDist;
-
-                if(no == MaxPart)
-                {
-                    // we have a pristine particle that's processed for the first time
-                    sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed,
-                                   vecNgbSIDM, bulletWithFetchedNgbsMap);
-                }
-                else
-                {
-                    // we have a node that we previously could not open
-                    gravnode *nop = get_nodep(no, shmrank);
-
-                    if(nop->cannot_be_opened_locally)
-                    {
-                        Terminate("SIDM-SCA: item=%d:  no=%d  now we should be able to open it!", item, no);
-                    }
-                    else {
-                        sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed, vecNgbSIDM,
-                                             bulletWithFetchedNgbsMap);
-                    }
-                }
-
-                int nngbloc = vecNgbSIDM.size();
-                particle_data *bullet_dat = &Tp->P[pdat.bullet];
-                MyIDType bulletID = bullet_dat->ID.get();
-                bulletIDToIdxMap.emplace(bulletID, target);
-                if (nngbloc > 0) {
-                    if (bulletWithFetchedNgbsMap.find(bulletID) == bulletWithFetchedNgbsMap.end()) {
-                        npnz++;
-                        totngbn += nngbloc;
-                    }
-                }
-                if (useVogelsAlg) {
-                    if (bulletWithFetchedNgbsMap.find(bulletID) == bulletWithFetchedNgbsMap.end()) {
-                        sidm_scat_modified_vogels(pdat, vecNgbSIDM, scatterMemo, useProbConstraint,
-                                                  MaxProbConstraint, DesNumNgbSIDM, fixed_sigma_m,
-                                                  useVelDependentCrossSection, sigma_m0, w_cs,
-                                                  useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac,
-                                                  sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb,
-                                                  sumMaxSigmaVrSortedNgbIndex, calMaxSigmaVrInfo,
-                                                  sumIndex4SelectedScatNgb,sumCount4SelectedScatNgb,
-                                                  sumKernelSize4SortedNgb, useSameRandInAlgo);
-                    }
-                }
-            }
-            else {
-//                D->mpi_printf("SIDM-CHECK-WARN-SCA: min_buffer_space(%d) < committed(%d)\n", min_buffer_space, committed);
-                break;
-            }
-        }
-
-        if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM: Can't even process a single particle");
-
-        TIMER_STOP(CPU_SIDM_WALK);
-
-        TIMER_START(CPU_SIDM_FETCH);
-
-        tree_fetch_foreign_nodes(FETCH_SDIM);
-
-        TIMER_STOP(CPU_SIDM_FETCH);
-
-        /* now reorder the workstack such that we are first going to do residual pristine particles, and then
-         * imported nodes that hang below the first leaf nodes */
-        NumOnWorkStack = NumOnWorkStack - item + NewOnWorkStack;
-        memmove(WorkStack, WorkStack + item, NumOnWorkStack * sizeof(workstack_data));
-
-        /* now let's sort such that we can go deep on top-level node branches, allowing us to clear them out eventually */
-        mycxxsort(WorkStack, WorkStack + NumOnWorkStack, compare_workstack);
-
-        max_ncycles++;
-    }
-
-    if (useVogelsAlg) {
-        for (auto &kv: bulletWithFetchedNgbsMap) {
-            MyIDType bulletID = kv.first;
-            std::vector<ngbdata_sidm_grav> &ngbs = kv.second;
+    auto processSIDMNeighbors = [&](pinfo &pdat, std::vector<ngbdata_sidm_grav> &neighbors) {
+        const bool complete = sidm_scat_modified_vogels(
+                pdat, neighbors, scatterMemo, useProbConstraint, MaxProbConstraint,
+                fixed_sigma_m, useVelDependentCrossSection, sigma_m0, w_cs,
+                useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac,
+                sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb, sumMaxSigmaVrSortedNgbIndex,
+                calMaxSigmaVrInfo, sumIndex4SelectedScatNgb, sumCount4SelectedScatNgb,
+                sumKernelSize4SortedNgb, useSameRandInAlgo);
+        if (complete) {
+            // Count only the final complete search, not discarded retry lists.
             npnz++;
-            totngbn += ngbs.size();
-            pinfo pdat;
-            int ptype = get_pinfo(bulletIDToIdxMap[bulletID], pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav,
-                                  totNumAdpFSLGrav, totNumFSLGrav);
-            sidm_scat_modified_vogels(pdat, ngbs, scatterMemo, useProbConstraint, MaxProbConstraint, DesNumNgbSIDM,
-                                      fixed_sigma_m, useVelDependentCrossSection, sigma_m0, w_cs,
-                                      useRutherfordSCTIDependCroSec, maxDetermineNgbNum, pos4scNgbFac,
-                                      sumMaxVrSortedNgbIndex, sumNumMaxVrSortedNgb, sumMaxSigmaVrSortedNgbIndex,
-                                      calMaxSigmaVrInfo, sumIndex4SelectedScatNgb,sumCount4SelectedScatNgb,
-                                      sumKernelSize4SortedNgb, useSameRandInAlgo);
+            totngbn += neighbors.size();
+            return;
         }
 
+        double nextRadius;
+        if (!sidm_cpns::grow_search_radius(pdat.typicalDist, maximumSIDMSearchRadius, nextRadius))
+            Terminate("SIDM-CPNS: unable to find %d noncoincident neighbors for ID=%llu on task=%d even with search radius=%g (region size=%g)",
+                      maxDetermineNgbNum, (unsigned long long) Tp->P[pdat.bullet].ID.get(),
+                      D->ThisTask, pdat.typicalDist, Tp->RegionLen);
+        sidmSearchRadii[pdat.bullet] = nextRadius;
+        retrySIDMTargets.push_back(pdat.bullet);
+        sidmSearchExpansions++;
+    };
+
+    D->mpi_printf("SIDM-CHECK: NumOnWorkStack: %d\n", NumOnWorkStack);
+    do {
+        retrySIDMTargets.clear();
+        bulletWithFetchedNgbsMap.clear();
+        bulletIDToIdxMap.clear();
+
+        while(NumOnWorkStack > 0)  // repeat until we are out of work
+        {
+            NewOnWorkStack  = 0;  // gives the new entries
+            NumOnFetchStack = 0;
+            MaxOnWorkStack  = std::min<int>(AllocWorkStackBaseLow + max_ncycles * TREE_MIN_WORKSTACK_SIZE, AllocWorkStackBaseHigh);
+
+            TIMER_START(CPU_SIDM_WALK);
+
+            int item = 0;
+
+            while(item < NumOnWorkStack)
+            {
+                int committed = 8 * TREE_NUM_BEFORE_NODESPLIT;
+                int min_buffer_space =
+                        std::min<int>(MaxOnWorkStack - (NumOnWorkStack + NewOnWorkStack), MaxOnFetchStack - NumOnFetchStack);
+                if(min_buffer_space >= committed)
+                {
+                    int target     = WorkStack[item].Target;
+                    int no         = WorkStack[item].Node;
+                    int shmrank    = WorkStack[item].ShmRank;
+                    int mintopleaf = WorkStack[item].MinTopLeafNode;
+                    item++;
+
+                    pinfo pdat;
+                    int ptype = get_pinfo(
+                            target, pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav, totNumAdpFSLGrav, totNumFSLGrav);
+                    vecNgbSIDM.clear();
+                    if(!useAdpSmLSIDM) forceSftLen = pdat.typicalDist;
+                    auto radius = sidmSearchRadii.find(target);
+                    if (radius != sidmSearchRadii.end())
+                        pdat.typicalDist = radius->second;
+
+                    if(no == MaxPart)
+                    {
+                        // we have a pristine particle that's processed for the first time
+                        sidm_walk_grav(pdat, target, no, ptype, NODE_TYPE_LOCAL_NODE, shmrank, mintopleaf, committed,
+                                       vecNgbSIDM, bulletWithFetchedNgbsMap);
+                    }
+                    else
+                    {
+                        // we have a node that we previously could not open
+                        gravnode *nop = get_nodep(no, shmrank);
+
+                        if(nop->cannot_be_opened_locally)
+                        {
+                            Terminate("SIDM-SCA: item=%d:  no=%d  now we should be able to open it!", item, no);
+                        }
+                        else {
+                            sidm_gwalk_open_node(pdat, target, ptype, nop, mintopleaf, committed, vecNgbSIDM,
+                                                 bulletWithFetchedNgbsMap);
+                        }
+                    }
+
+                    particle_data *bullet_dat = &Tp->P[pdat.bullet];
+                    MyIDType bulletID = bullet_dat->ID.get();
+                    bulletIDToIdxMap.emplace(bulletID, target);
+                    if (useVogelsAlg && bulletWithFetchedNgbsMap.find(bulletID) == bulletWithFetchedNgbsMap.end())
+                        processSIDMNeighbors(pdat, vecNgbSIDM);
+
+                }
+                else {
+                    break;
+                }
+            }
+
+            if(item == 0 && NumOnWorkStack > 0) Terminate("SIDM: Can't even process a single particle");
+
+            TIMER_STOP(CPU_SIDM_WALK);
+
+            TIMER_START(CPU_SIDM_FETCH);
+
+            tree_fetch_foreign_nodes(FETCH_SDIM);
+
+            TIMER_STOP(CPU_SIDM_FETCH);
+
+            /* now reorder the workstack such that we are first going to do residual pristine particles, and then
+             * imported nodes that hang below the first leaf nodes */
+            NumOnWorkStack = NumOnWorkStack - item + NewOnWorkStack;
+            memmove(WorkStack, WorkStack + item, NumOnWorkStack * sizeof(workstack_data));
+
+            /* now let's sort such that we can go deep on top-level node branches, allowing us to clear them out eventually */
+            mycxxsort(WorkStack, WorkStack + NumOnWorkStack, compare_workstack);
+
+            max_ncycles++;
+        }
+
+        if (useVogelsAlg) {
+            // Delayed branches must all finish before judging this bullet's
+            // neighbor count. Include locally found and fetched particles.
+            for (auto &kv : bulletWithFetchedNgbsMap) {
+                const int target = bulletIDToIdxMap.at(kv.first);
+                pinfo pdat;
+                get_pinfo(target, pdat, useAdpSmLSIDM, false, totAdpFSLGrav, totFSLGrav,
+                          totNumAdpFSLGrav, totNumFSLGrav);
+                auto radius = sidmSearchRadii.find(target);
+                if (radius != sidmSearchRadii.end())
+                    pdat.typicalDist = radius->second;
+                processSIDMNeighbors(pdat, kv.second);
+            }
+        }
+
+        // Start each incomplete bullet again at the root. Previously fetched
+        // tree nodes remain available, but candidate lists are rebuilt so that
+        // particles are not counted twice across radius expansions.
+        NumOnWorkStack = 0;
+        for (int target : retrySIDMTargets) {
+            if (NumOnWorkStack >= MaxOnWorkStack)
+                Terminate("SIDM-CPNS: insufficient work stack for neighbor-search retries");
+            WorkStack[NumOnWorkStack].Target = target;
+            WorkStack[NumOnWorkStack].Node = MaxPart;
+            WorkStack[NumOnWorkStack].ShmRank = Shmem.Island_ThisTask;
+            WorkStack[NumOnWorkStack].MinTopLeafNode = MaxPart + D->NTopnodes;
+            NumOnWorkStack++;
+        }
+    } while (NumOnWorkStack > 0);
+
+    // A rank with a complete list must not change shared particle velocities
+    // while another rank is still collecting neighbors for an enlarged search.
+    MPI_Barrier(D->Communicator);
+    if (useVogelsAlg) {
         calScatterVogelsAlg(totscat, scatterMemo, nonActivePScaMemo, totSml, totProbConstraint, totDiffEgy, totDiffMtm,
                             totProbGrt1, allowMultiScatter, tolerateMultiScFac, vecResExpFetchGrav);
     }
@@ -4607,7 +4599,10 @@ void gwalk::grav_tree_sidm(int &totscat) {
     } else {
         D->mpi_printf("SIDM-CHECK-SCAT: non-adaptive sml for SIDM: %f\n", forceSftLen);
     }
-    double avgNgbNum = glob_npnz == 0 ? 0 : glob_totngbn/glob_npnz;
+    long long globalSIDMSearchExpansions = 0;
+    sumup_longs(1, &sidmSearchExpansions, &globalSIDMSearchExpansions, D->Communicator);
+    D->mpi_printf("SIDM-CPNS: search-radius expansions: %lld\n", globalSIDMSearchExpansions);
+    double avgNgbNum = glob_npnz == 0 ? 0 : static_cast<double>(glob_totngbn) / glob_npnz;
     D->mpi_printf("SIDM-CHECK-SCAT: tot num par of non-zero ngb: %lld, tot num of ngb: %lld, avg. num of ngb: %f\n",
                   glob_npnz, glob_totngbn, avgNgbNum);
     D->mpi_printf("SIDM-CHECK-SCAT: tot prob for calculating constraint: %f\n", glob_totProbConstraint);

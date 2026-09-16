@@ -39,14 +39,14 @@ EVALPOTENTIAL                                # computes gravitational potential 
 USE_SIDM_MODULE                               # use sidm module
 ACTIVE_PTL_SIDM                               # restrict SIDM bullet/target particles to the active gravity-particle list; otherwise all local particles are considered, todo: need to remove
 
-ADP_SML_SIDM                                  # use per-particle adaptive SIDM smoothing lengths as the scattering kernel radius; otherwise use the fixed gravitational softening length
+ADP_SML_SIDM                                  # start the SIDM neighbor search at the adaptive Hsml; otherwise start at the gravitational softening length. Incomplete searches expand automatically
 THREEDIMS                                     # required for SIDM adaptive smoothing-length calculations; 1D/2D SIDM SML is not supported
 ACTIVE_PTL_NGB_FIND_SIDM                      # when ADP_SML_SIDM is enabled, update SIDM smoothing lengths only for active particles; otherwise update all particles
-EXPECT_NUM_NGB_SIDM=90                        # maximum/expected number of sorted neighbours considered by the scattering algorithm for each bullet
+EXPECT_NUM_NGB_SIDM=90                        # legacy overlap-method setting; CPNS examines all collected candidates regardless of this value
 NGB_NUM_SC=65                                 # target kernel neighbour's number used to calculate adaptive SIDM Hsml when ADP_SML_SIDM is enabled (NOT equal to N_ngb in paper), the number of neighbors N_ngb is estimated to N_ngb = (6/pi) * (NGB_NUM_SC - 32/3), e.g. if one wants to get average neighbr N_ngb around 104, NGB_NUM_SC can be set 65
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # allowed +/- tolerance around NGB_NUM_SC for adaptive SIDM Hsml calculation
 
-MAX_DETERMINE_NGB_NUM=38                      # number of nearest SIDM neighbours used to set the probability kernel radius and to evaluate scattering partner selection
+MAX_DETERMINE_NGB_NUM=38                      # required number of nearest SIDM neighbors; expand the search until available, then use the kth distance as the probability kernel radius
 SCALE_FAC4BULLET_ALPHA=1                      # scale factor for illustrating the distance between scattering neighbor and the bullet particle (alpha in Eq. 6 in paper; larger values make the selected partner come from closer sorted neighbours)
 #USE_SAME_RAND_IN_ALGO                        # use the same random draw for scattering-event acceptance and partner selection; otherwise use independent random draws
 
