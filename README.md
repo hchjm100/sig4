@@ -71,6 +71,13 @@ backend, including delayed remote branches and ranks with no active particles.
 Full MPI simulations should additionally be checked on the target cluster with
 the normal SIG4 build.
 
+For the homogeneous scattering-rate test, use physical elapsed time in the
+analytical prediction. With the example kpc and km/s units, one code-time unit
+is **0.977792354298 Gyr**, not exactly one Gyr. The comparison utility requires
+an explicit input time unit to avoid a 2.22% normalization error or converting
+times twice. See [the benchmark guide](documentation/sidm-scattering-benchmark.md)
+for the calculation, usage and standalone normalization checks.
+
 ## Compilation
 
 After modifying the configuration file, the code can be compiled using:

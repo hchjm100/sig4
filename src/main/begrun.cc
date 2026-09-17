@@ -406,6 +406,9 @@ void sim::set_units(void)
   mpi_printf("BEGRUN: UnitMass_in_g            = %g\n", All.UnitMass_in_g);
   mpi_printf("BEGRUN: UnitLenth_in_cm          = %g\n", All.UnitLength_in_cm);
   mpi_printf("BEGRUN: UnitTime_in_s            = %g\n", All.UnitTime_in_s);
+  if(!All.ComovingIntegrationOn)
+    mpi_printf("BEGRUN: Non-comoving time unit   = %.12g Gyr (Time and timesteps are in code units)\n",
+               All.UnitTime_in_years / 1.0e9);
   mpi_printf("BEGRUN: UnitVelocity_in_cm_per_s = %g\n", All.UnitVelocity_in_cm_per_s);
   mpi_printf("BEGRUN: UnitDensity_in_cgs       = %g\n", All.UnitDensity_in_cgs);
   mpi_printf("BEGRUN: UnitEnergy_in_cgs        = %g\n", All.UnitEnergy_in_cgs);

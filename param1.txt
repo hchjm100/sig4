@@ -41,7 +41,7 @@ OutputListOn             0
 %  Better call scale factor begin, scale factor max
 
 TimeBegin           0.0    % With ComovingIntegrationOn=1, Begin of the simulation (z=63), a=1/(1+z)
-TimeMax	            6.0   % With ComovingIntegrationOn=0, 1 here = 1 Gyr roughly
+TimeMax	            6.0   % Non-comoving code time; for the units below, 1 = 0.977792354298 Gyr
 
 Omega0                0
 OmegaLambda           0
