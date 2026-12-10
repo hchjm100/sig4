@@ -43,7 +43,7 @@ ADP_SML_SIDM                                  # start the SIDM neighbor search a
 THREEDIMS                                     # required for SIDM adaptive smoothing-length calculations; 1D/2D SIDM SML is not supported
 ACTIVE_PTL_NGB_FIND_SIDM                      # when ADP_SML_SIDM is enabled, update SIDM smoothing lengths only for active particles; otherwise update all particles
 EXPECT_NUM_NGB_SIDM=90                        # legacy overlap-method setting; CPNS examines all collected candidates regardless of this value
-NGB_NUM_SC=65                                 # target kernel neighbour's number used to calculate adaptive SIDM Hsml when ADP_SML_SIDM is enabled (NOT equal to N_ngb in paper), the number of neighbors N_ngb is estimated to N_ngb = (6/pi) * (NGB_NUM_SC - 32/3), e.g. if one wants to get average neighbr N_ngb around 104, NGB_NUM_SC can be set 65
+NGB_NUM_SC=90                                 # the effective number of neighbors when ADP_SML_SIDM is enabled (It's not the real number of neighbors! i.e. NOT equal to N_ngb in paper). The exact number of neighber, i.e. N_ngb, can be found in output file.
 MAX_NUM_NGB_DEVIATION_SIDM=1                  # allowed +/- tolerance around NGB_NUM_SC for adaptive SIDM Hsml calculation
 
 MAX_DETERMINE_NGB_NUM=38                      # required number of nearest SIDM neighbors; expand the search until available, then use the kth distance as the probability kernel radius
