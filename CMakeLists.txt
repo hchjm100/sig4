@@ -240,6 +240,7 @@ add_executable(sig4
         src/ngbtree_sidm/ngbtree_sidm.h
         src/ngbtree_sidm/ngbtree_sidm_build.cpp
         src/ngbtree_sidm/ngbtree_sidm.cpp
+        src/gravtree/gwalk.cc
 )
 
 # Link your target with MPI (C interface) and GSL libraries

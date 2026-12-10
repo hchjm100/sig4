@@ -52,24 +52,9 @@ After modifying `CurrConfig.sh`, the code should be recompiled.
 CPNS examines the full neighbor list and retains the nearest
 `MAX_DETERMINE_NGB_NUM` particles (38 by default). If the initial search does not
 contain enough valid particles, SIG4 enlarges the search and repeats the tree walk
-before drawing scattering random numbers. `EXPECT_NUM_NGB_SIDM` no longer caps
-CPNS candidates. See `SIDMParamsIntro` for the distinction between search radius,
+before drawing scattering random numbers. `NGB_NUM_SC` is the effective number of neighbors in the neighbor-search algorithm.
+See `SIDMParamsIntro` for the distinction between search radius,
 probability kernel radius, and the logged neighbor count.
-
-The standalone neighbor-selection regression tests require only a C++11 compiler:
-
-```bash
-c++ -std=c++11 -O2 -Wall -Wextra -pedantic tests/test_cpns_neighbors.cc -o /tmp/test_cpns_neighbors
-/tmp/test_cpns_neighbors
-python3 tests/test_cpns_search_flow.py
-```
-
-These tests cover candidate ordering, spherical filtering, radius expansion,
-periodic distances, and insufficient-neighbor handling. The Python test compiles
-the production retry controller and selection prefix with a simulated tree
-backend, including delayed remote branches and ranks with no active particles.
-Full MPI simulations should additionally be checked on the target cluster with
-the normal SIG4 build.
 
 ## Compilation
 

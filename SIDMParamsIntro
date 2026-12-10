@@ -27,9 +27,8 @@ EXPECT_NUM_NGB_SIDM
     before retaining the nearest MAX_DETERMINE_NGB_NUM particles.
 
 NGB_NUM_SC
-    Target kernel neighbour's number used to calculate adaptive SIDM Hsml when ADP_SML_SIDM is enabled (NOT equal to N_ngb in paper).
-    The number of neighbors N_ngb is estimated to N_ngb = (6/pi) * (NGB_NUM_SC - 32/3).
-    E.g. if one want to get average neighbr N_ngb around 104, NGB_NUM_SC can be set 65.
+    The effective number of neighbors when ADP_SML_SIDM is enabled (It's not the real number of neighbors!
+    i.e. NOT equal to N_ngb in paper). The exact number of neighber, i.e. N_ngb, can be found in output file.
 
 MAX_NUM_NGB_DEVIATION_SIDM
     Allowed +/- tolerance around NGB_NUM_SC for adaptive SIDM Hsml calculation.
