@@ -4,7 +4,7 @@ SIG4 is a **Self-Interacting Dark Matter (SIDM)** module for non-cosmological si
 
 The name **SIG4** refers to a SIDM module implemented in GADGET-4.
 
-The related paper is https://arxiv.org/pdf/2612.17603
+The related paper is https://arxiv.org/abs/2612.17603
 
 ## Overview
 
@@ -93,4 +93,4 @@ Before submitting the job, make sure that `run1.sh` points to the correct execut
 
 ## Citation
 
-If you use SIG4 in your research, please cite the relevant paper: https://arxiv.org/pdf/2612.17603
+If you use SIG4 in your research, please cite the relevant paper: https://arxiv.org/abs/2612.17603
