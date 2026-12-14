@@ -4,6 +4,8 @@ SIG4 is a **Self-Interacting Dark Matter (SIDM)** module for non-cosmological si
 
 The name **SIG4** refers to a SIDM module implemented in GADGET-4.
 
+The related paper is https://arxiv.org/pdf/2612.17603
+
 ## Overview
 
 To improve the modeling of SIDM scattering, SIG4 implements a modified version of the cumulative-probability neighbor-sampling method, referred to as **Mod-CPNS**. This method is based on the CPNS scattering approach and is designed to better control the selection of scattering partners.
@@ -91,4 +93,4 @@ Before submitting the job, make sure that `run1.sh` points to the correct execut
 
 ## Citation
 
-If you use SIG4 in your research, please cite the relevant paper.
+If you use SIG4 in your research, please cite the relevant paper: https://arxiv.org/pdf/2612.17603
